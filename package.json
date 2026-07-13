@@ -1,0 +1,8 @@
+{
+  "name": "adaptive-api-gateway",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
