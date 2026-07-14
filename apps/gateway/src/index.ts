@@ -2,11 +2,14 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import {
+  getLimiter,
   NaiveTokenBucketRateLimiter,
-  TokenBucketRateLimiter,
 } from '@adaptive-api-gateway/rate-limiter';
+import { EwmaAnomalyDetector } from '@adaptive-api-gateway/anomaly-detection';
+import { ReputationScorer } from '@adaptive-api-gateway/reputation';
 import { pool } from './config/db';
 import { redis } from './config/redis';
+import { resolveStrategy } from './services/resolveStrategy';
 
 dotenv.config();
 
@@ -16,9 +19,9 @@ const instanceId = process.env.HOSTNAME || 'local';
 const rateLimiterMode = process.env.RATE_LIMITER_MODE === 'naive' ? 'naive' : 'atomic';
 const demoRateLimit = 100;
 const demoWindowMs = 60_000;
-const demoLimiter = rateLimiterMode === 'naive'
-  ? new NaiveTokenBucketRateLimiter(redis)
-  : new TokenBucketRateLimiter(redis);
+const naiveDemoLimiter = new NaiveTokenBucketRateLimiter(redis);
+const reputationScorer = new ReputationScorer(redis);
+const anomalyDetector = new EwmaAnomalyDetector(redis);
 
 app.use(cors());
 app.use(express.json());
@@ -70,6 +73,50 @@ app.get('/health', async (req, res) => {
   res.status(statusCode).json(healthStatus);
 });
 
+function getDemoResponseStatus(value: unknown): number {
+  if (typeof value !== 'string' || !/^\d{3}$/.test(value)) {
+    return 200;
+  }
+
+  const statusCode = Number(value);
+  return statusCode >= 200 && statusCode <= 599 ? statusCode : 200;
+}
+
+async function recordCompletedRequest(
+  apiKeyId: string,
+  endpoint: string,
+  statusCode: number,
+): Promise<void> {
+  const timestamp = Date.now();
+  try {
+    const [reputation, anomaly] = await Promise.all([
+      reputationScorer.recordOutcome(apiKeyId, endpoint, { statusCode, timestamp }),
+      anomalyDetector.detectAnomaly(apiKeyId, {
+        errorRate: statusCode >= 400 && statusCode <= 599 ? 1 : 0,
+        timestamp,
+      }),
+    ]);
+
+    if (!anomaly.flagged) return;
+
+    await pool.query(
+      `INSERT INTO decision_log
+        (api_key_id, endpoint, decision, reason_features, reputation_score_at_time)
+       VALUES ($1, $2, $3, $4::jsonb, $5)`,
+      [
+        apiKeyId,
+        endpoint,
+        statusCode === 429 ? 'throttle' : 'allow',
+        JSON.stringify({ anomaly: anomaly.triggers }),
+        reputation.overall,
+      ]
+    );
+  } catch (error: unknown) {
+    // Detection and audit logging must not turn a completed gateway response into an error.
+    console.error('Error recording request behaviour:', error);
+  }
+}
+
 // Temporary Phase 3 endpoint. It is intentionally separate from the production API surface.
 app.get('/demo/limited/:runId', async (req, res) => {
   const apiKeyId = req.header('x-api-key');
@@ -85,40 +132,66 @@ app.get('/demo/limited/:runId', async (req, res) => {
     return;
   }
 
-  const decision = await demoLimiter.checkLimit(
-    apiKeyId,
-    req.path,
-    demoRateLimit,
-    demoWindowMs
-  );
+  res.once('finish', () => {
+    void recordCompletedRequest(apiKeyId, req.path, res.statusCode);
+  });
 
-  res.setHeader('X-RateLimit-Limit', String(demoRateLimit));
-  res.setHeader('X-RateLimit-Remaining', String(decision.tokensRemaining));
-  res.setHeader('X-Gateway-Instance', instanceId);
+  try {
+    const strategy = await resolveStrategy(apiKeyId, req.path);
+    const reputation = await reputationScorer.getReputationScore(apiKeyId);
+    const effectiveLimit = Math.max(
+      1,
+      Math.round(strategy.baseLimit * (0.5 + reputation.overall / 200))
+    );
+    const limiter = rateLimiterMode === 'naive'
+      ? naiveDemoLimiter
+      : getLimiter(strategy.strategy, redis);
+    const decision = await limiter.checkLimit(
+      apiKeyId,
+      req.path,
+      effectiveLimit,
+      demoWindowMs
+    );
 
-  if (!decision.allowed) {
-    if (decision.retryAfterMs !== undefined) {
-      res.setHeader('Retry-After', String(Math.ceil(decision.retryAfterMs / 1000)));
+    res.setHeader('X-RateLimit-Limit', String(strategy.baseLimit));
+    res.setHeader('X-Effective-Limit', String(effectiveLimit));
+    res.setHeader('X-Reputation-Score', String(reputation.overall));
+    res.setHeader('X-RateLimit-Remaining', String(decision.tokensRemaining));
+    res.setHeader('X-Gateway-Instance', instanceId);
+
+    if (!decision.allowed) {
+      if (decision.retryAfterMs !== undefined) {
+        res.setHeader('Retry-After', String(Math.ceil(decision.retryAfterMs / 1000)));
+      }
+      res.status(429).json({
+        allowed: false,
+        instanceId,
+        mode: rateLimiterMode,
+        retryAfterMs: decision.retryAfterMs,
+      });
+      return;
     }
-    res.status(429).json({
-      allowed: false,
+
+    const responseStatus = getDemoResponseStatus(req.query.responseStatus);
+    res.status(responseStatus).json({
+      allowed: true,
       instanceId,
       mode: rateLimiterMode,
-      retryAfterMs: decision.retryAfterMs,
+      remaining: decision.tokensRemaining,
     });
-    return;
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('Error handling limited request:', error);
+    res.status(500).json({ error: 'Unable to evaluate request', detail: message });
   }
+});
 
-  res.status(200).json({
-    allowed: true,
-    instanceId,
-    mode: rateLimiterMode,
-    remaining: decision.tokensRemaining,
+export { app };
+
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Gateway service starting on port ${port}`);
+    console.log(`Healthcheck endpoint available at http://localhost:${port}/health`);
+    console.log(`Rate limiter mode: ${rateLimiterMode}; instance: ${instanceId}`);
   });
-});
-
-app.listen(port, () => {
-  console.log(`Gateway service starting on port ${port}`);
-  console.log(`Healthcheck endpoint available at http://localhost:${port}/health`);
-  console.log(`Rate limiter mode: ${rateLimiterMode}; instance: ${instanceId}`);
-});
+}

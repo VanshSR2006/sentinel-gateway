@@ -134,7 +134,7 @@ CREATE TABLE reputation_history (
 | Key pattern | Type | Purpose |
 |---|---|---|
 | `ratelimit:{api_key_id}:{endpoint}` | String/Sorted Set (per algorithm) | Current window counter / token bucket state |
-| `reputation:{api_key_id}` | Hash | Live behavior score components (error_rate, timing_variance, sequence_score) |
+| `reputation:{api_key_id}` | Hash | Live behavior score components (error_rate, timing_variance, sequence_score: ratio of unique endpoints in the last 5 requests to window size) |
 | `blocklist:{api_key_id}` | String with TTL | Active temporary block, auto-expires |
 | `anomaly:{api_key_id}:events` | List (capped) | Recent anomaly events for dashboard drill-down |
 
@@ -310,7 +310,7 @@ CREATE TABLE reputation_history (
 | Key pattern | Type | Purpose |
 |---|---|---|
 | `ratelimit:{api_key_id}:{endpoint}` | String/Sorted Set (per algorithm) | Current window counter / token bucket state |
-| `reputation:{api_key_id}` | Hash | Live behavior score components (error_rate, timing_variance, sequence_score) |
+| `reputation:{api_key_id}` | Hash | Live behavior score components (error_rate, timing_variance, sequence_score: ratio of unique endpoints in the last 5 requests to window size) |
 | `blocklist:{api_key_id}` | String with TTL | Active temporary block, auto-expires |
 | `anomaly:{api_key_id}:events` | List (capped) | Recent anomaly events for dashboard drill-down |
 
