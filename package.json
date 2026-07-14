@@ -4,5 +4,12 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "test:concurrency": "node scripts/concurrency-test.js"
+  },
+  "devDependencies": {
+    "autocannon": "^8.0.0"
+  }
 }

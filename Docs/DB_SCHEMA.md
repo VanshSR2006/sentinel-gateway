@@ -23,13 +23,13 @@ tenants (1) ──< (many) api_keys (1) ──< (many) decision_log
                      │
                      ├──< (many) reputation_history
                      │
-endpoint_costs (standalone, referenced by path_pattern match, not FK)
+endpoint_costs (standalone, referenced by exact path match, not FK)
 ```
 
 - One tenant has many API keys.
 - One API key has many decision log entries (every request evaluated against it).
 - One API key has many reputation history snapshots (time series).
-- `endpoint_costs` is intentionally not foreign-keyed to a specific tenant — cost weights are global per endpoint pattern in this scope (see TRD §3 for why this is deliberately simple, not a gap).
+- `endpoint_costs` is intentionally not foreign-keyed to a specific tenant — cost weights are global per exact endpoint path in this scope (see TRD §3 for why this is deliberately simple, not a gap).
 
 ---
 
@@ -80,7 +80,7 @@ CREATE INDEX idx_api_keys_active ON api_keys (active) WHERE active = true;
 -- ============================================================
 CREATE TABLE endpoint_costs (
   id           SERIAL PRIMARY KEY,
-  path_pattern TEXT NOT NULL UNIQUE,        -- e.g. '/search', '/bulk-export'
+  path_pattern TEXT NOT NULL UNIQUE,        -- exact path match only, e.g. '/search', '/bulk-export'
   cost         INT NOT NULL DEFAULT 1 CHECK (cost > 0),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -89,7 +89,7 @@ CREATE TABLE endpoint_costs (
 CREATE TABLE endpoint_strategy_overrides (
   id           SERIAL PRIMARY KEY,
   api_key_id   UUID NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
-  path_pattern TEXT NOT NULL,
+  path_pattern TEXT NOT NULL,               -- exact path match only
   strategy     TEXT NOT NULL
                CHECK (strategy IN ('token_bucket', 'sliding_window_log', 'sliding_window_counter')),
   base_limit   INT,   -- nullable: if null, inherit the key's default base_limit
@@ -159,7 +159,8 @@ CREATE INDEX idx_reputation_history_key_time ON reputation_history (api_key_id, 
 | `tenants.id` → `api_keys.tenant_id` | 1-to-many | CASCADE (deleting a tenant removes their keys) |
 | `api_keys.id` → `decision_log.api_key_id` | 1-to-many | CASCADE |
 | `api_keys.id` → `reputation_history.api_key_id` | 1-to-many | CASCADE |
-| `endpoint_costs.path_pattern` | Matched at runtime against `decision_log.endpoint`, no FK | — |
+| `endpoint_costs.path_pattern` | Exact path match at runtime against `decision_log.endpoint`, no FK | — |
+| `endpoint_strategy_overrides.path_pattern` | Exact path match at runtime against request endpoint, per `api_key_id`, no FK | — |
 
 CASCADE on `api_keys`/`tenants` deletion is a deliberate choice for a student-project scope — in a real production system you'd more likely soft-delete and retain logs for compliance, which is worth a one-line callout in your report as a known simplification.
 

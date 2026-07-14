@@ -2,35 +2,44 @@ import { pool } from '../config/db';
 import * as fs from 'fs';
 import * as path from 'path';
 
-async function runMigrations() {
-  console.log('Running migrations...');
-  
+function resolveMigrationsDir(): string {
   const pathsToTry = [
-    path.join(__dirname, '../migrations/001_initial_schema.sql'),
-    path.join(process.cwd(), 'src/migrations/001_initial_schema.sql'),
-    path.join(process.cwd(), 'apps/gateway/src/migrations/001_initial_schema.sql')
+    path.join(__dirname, '../migrations'),
+    path.join(process.cwd(), 'src/migrations'),
+    path.join(process.cwd(), 'apps/gateway/src/migrations'),
   ];
 
-  let sql = '';
-  let foundPath = '';
-
-  for (const p of pathsToTry) {
-    if (fs.existsSync(p)) {
-      sql = fs.readFileSync(p, 'utf8');
-      foundPath = p;
-      break;
+  for (const dir of pathsToTry) {
+    if (fs.existsSync(dir)) {
+      return dir;
     }
   }
 
-  if (!sql) {
-    console.error(`Could not locate 001_initial_schema.sql. Tried:\n${pathsToTry.join('\n')}`);
+  console.error(`Could not locate migrations directory. Tried:\n${pathsToTry.join('\n')}`);
+  process.exit(1);
+}
+
+async function runMigrations() {
+  console.log('Running migrations...');
+
+  const migrationsDir = resolveMigrationsDir();
+  const migrationFiles = fs
+    .readdirSync(migrationsDir)
+    .filter((file) => file.endsWith('.sql'))
+    .sort();
+
+  if (migrationFiles.length === 0) {
+    console.error(`No migration files found in: ${migrationsDir}`);
     process.exit(1);
   }
 
-  console.log(`Found migration file at: ${foundPath}`);
-
   try {
-    await pool.query(sql);
+    for (const file of migrationFiles) {
+      const filePath = path.join(migrationsDir, file);
+      const sql = fs.readFileSync(filePath, 'utf8');
+      console.log(`Applying migration: ${file}`);
+      await pool.query(sql);
+    }
     console.log('Migrations applied successfully!');
   } catch (error) {
     console.error('Error applying migrations:', error);

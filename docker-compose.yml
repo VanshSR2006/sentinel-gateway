@@ -1,0 +1,46 @@
+x-gateway-common: &gateway-common
+  build:
+    context: .
+    dockerfile: apps/gateway/Dockerfile
+  env_file:
+    - .env
+  environment:
+    NODE_ENV: production
+    PORT: "3000"
+    DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+    RATE_LIMITER_MODE: ${RATE_LIMITER_MODE:-atomic}
+    # Every gateway uses this one shared Upstash database; Compose reads it from .env.
+    UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:?Set UPSTASH_REDIS_REST_URL in .env}
+    UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:?Set UPSTASH_REDIS_REST_TOKEN in .env}
+  restart: unless-stopped
+
+services:
+  gateway-1:
+    <<: *gateway-common
+    container_name: adaptive-gateway-1
+    ports:
+      - "3001:3000"
+
+  gateway-2:
+    <<: *gateway-common
+    container_name: adaptive-gateway-2
+    ports:
+      - "3002:3000"
+
+  gateway-3:
+    <<: *gateway-common
+    container_name: adaptive-gateway-3
+    ports:
+      - "3003:3000"
+
+  gateway-proxy:
+    image: nginx:1.27-alpine
+    container_name: adaptive-gateway-proxy
+    depends_on:
+      - gateway-1
+      - gateway-2
+      - gateway-3
+    ports:
+      - "3000:80"
+    volumes:
+      - ./nginx/gateway.conf:/etc/nginx/conf.d/default.conf:ro
