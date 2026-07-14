@@ -9,6 +9,7 @@ import { EwmaAnomalyDetector } from '@adaptive-api-gateway/anomaly-detection';
 import { ReputationScorer } from '@adaptive-api-gateway/reputation';
 import { pool } from './config/db';
 import { redis } from './config/redis';
+import { authRouter, tenantRouter } from './routes/tenant';
 import { resolveStrategy } from './services/resolveStrategy';
 
 dotenv.config();
@@ -25,6 +26,8 @@ const anomalyDetector = new EwmaAnomalyDetector(redis);
 
 app.use(cors());
 app.use(express.json());
+app.use('/auth', authRouter);
+app.use(tenantRouter);
 
 app.get('/health', async (req, res) => {
   const healthStatus: {
