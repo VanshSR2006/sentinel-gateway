@@ -4,7 +4,13 @@ import jwt, { JwtPayload } from 'jsonwebtoken';
 const developmentJwtSecret = 'development-only-change-me';
 
 export function getJwtSecret(): string {
-  return process.env.JWT_SECRET ?? developmentJwtSecret;
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be set when NODE_ENV is production');
+  }
+  return developmentJwtSecret;
 }
 
 export function issueTenantToken(tenantId: string): string {
