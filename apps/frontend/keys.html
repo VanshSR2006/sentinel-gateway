@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>API Key Management — API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318", "secondary-container": "#444652",
+          "surface-container-lowest": "#0c0e13", "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25", "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a", "surface-variant": "#33353a",
+          "on-secondary-fixed": "#181b25", "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "surface-bright": "#37393f", "tertiary-container": "#db761d",
+          "on-surface": "#e2e2e9", "secondary-fixed": "#e0e2f0",
+          "outline-variant": "#454654", "background": "#111318",
+          "error-container": "#93000a", "error": "#ffb4ab", "on-error": "#690005",
+          "primary-container": "#7586ff", "secondary": "#c4c6d4",
+          "on-secondary": "#2d303b", "on-surface-variant": "#c5c5d7",
+          "on-error-container": "#ffdad6", "on-primary-container": "#001587",
+          "on-secondary-container": "#b2b4c2", "outline": "#8f8fa0",
+          "on-background": "#e2e2e9", "on-primary": "#001999"
+        },
+        borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+        spacing: {
+          "gutter": "16px", "container-max": "1600px", "stack-xs": "4px",
+          "margin-page": "32px", "sidebar-width": "240px", "stack-sm": "8px", "stack-md": "16px"
+        },
+        fontFamily: {
+          "body-sm": ["Inter"], "label-caps": ["Inter"], "headline-md": ["Inter"],
+          "mono-sm": ["JetBrains Mono"], "display-lg": ["Inter"],
+          "title-sm": ["Inter"], "mono-md": ["JetBrains Mono"], "body-md": ["Inter"]
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+          "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }]
+        }
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+  body { background-color: #111318; color: #e2e2e9; overflow-x: hidden; }
+  .sidebar-active-indicator { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background-color: #bcc2ff; }
+  .clinical-table th { text-transform: uppercase; letter-spacing: 0.05em; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #1a1b21; }
+  ::-webkit-scrollbar-thumb { background: #33353a; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #454654; }
+</style>
+</head>
+<body class="font-body-md text-body-md">
+
+<!-- Sidebar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-6 mb-8">
+    <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+    <p class="text-on-surface-variant font-mono-sm text-mono-sm opacity-60">Prod-Region-1</p>
+  </div>
+  <nav class="flex-1 px-3 space-y-1">
+    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="dashboard.html">
+      <span class="material-symbols-outlined mr-3">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="relative flex items-center px-3 py-2 bg-secondary-container text-on-secondary-container font-bold rounded" href="keys.html">
+      <span class="material-symbols-outlined mr-3">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+      <div class="sidebar-active-indicator"></div>
+    </a>
+    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="decision.html">
+      <span class="material-symbols-outlined mr-3">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+  </nav>
+  <div class="mt-auto px-6 py-4 border-t border-outline-variant">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs">T</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold truncate" id="userLabel">Tenant</p>
+      </div>
+      <button onclick="signOut()" class="text-on-surface-variant hover:text-error transition-colors" title="Sign out">
+        <span class="material-symbols-outlined text-sm">logout</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Canvas -->
+<main class="ml-sidebar-width min-h-screen flex flex-col">
+  <!-- TopAppBar -->
+  <header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface border-b border-outline-variant">
+    <div class="flex items-center gap-4">
+      <div class="relative group">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+        <input id="searchInput" class="bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-4 py-1.5 text-sm w-64 focus:outline-none focus:border-primary transition-all" placeholder="Search API keys…" type="text" oninput="filterTable()"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button class="text-on-surface-variant hover:text-primary transition-all duration-200">
+        <span class="material-symbols-outlined">help</span>
+      </button>
+      <div class="w-px h-6 bg-outline-variant mx-1"></div>
+      <button id="newKeyBtn" class="px-4 py-1.5 bg-primary text-on-primary rounded font-bold text-sm hover:opacity-90 transition-opacity active:scale-95" onclick="openCreateModal()">
+        Generate new key
+      </button>
+    </div>
+  </header>
+
+  <!-- Content Area -->
+  <div class="p-8 max-w-container-max w-full mx-auto">
+    <header class="mb-8">
+      <h2 class="font-display-lg text-display-lg text-on-surface mb-2">API Key Management</h2>
+      <p class="text-on-surface-variant">Create and manage cryptographic keys for secure access to the production API infrastructure.</p>
+    </header>
+
+    <!-- Error banner -->
+    <div id="keysError" class="hidden mb-6 bg-error-container/20 border border-error-container/40 rounded-xl p-4 flex gap-3 items-center">
+      <span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">warning</span>
+      <p id="keysErrorMsg" class="text-on-error-container text-body-sm flex-1"></p>
+      <button onclick="loadKeys()" class="text-primary text-body-sm font-bold hover:underline">Retry</button>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full clinical-table border-collapse">
+          <thead>
+            <tr class="bg-surface-container-high border-b border-outline-variant">
+              <th class="px-6 py-4 text-left font-label-caps text-label-caps text-on-surface-variant">Label</th>
+              <th class="px-6 py-4 text-left font-label-caps text-label-caps text-on-surface-variant">Key Identifier</th>
+              <th class="px-6 py-4 text-left font-label-caps text-label-caps text-on-surface-variant">Limit / Strategy</th>
+              <th class="px-6 py-4 text-left font-label-caps text-label-caps text-on-surface-variant">Status</th>
+              <th class="px-6 py-4 text-left font-label-caps text-label-caps text-on-surface-variant">Created</th>
+              <th class="px-6 py-4 text-right font-label-caps text-label-caps text-on-surface-variant">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="keysTableBody" class="divide-y divide-outline-variant">
+            <tr>
+              <td colspan="6" class="px-6 py-8 text-center text-on-surface-variant text-body-sm">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-sm animate-spin">progress_activity</span> Loading keys…
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="keysFooter" class="px-6 py-3 bg-surface-container-high border-t border-outline-variant flex items-center justify-between">
+        <span id="keysCount" class="text-xs text-on-surface-variant">Loading…</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: Create new key
+══════════════════════════════════════════════════════════════════ -->
+<div id="createKeyModal" class="fixed inset-0 z-[100] flex items-center justify-center p-gutter bg-black/60 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="createKeyContainer" class="bg-surface-container-low border border-outline-variant rounded-xl max-w-md w-full shadow-2xl scale-95 transition-transform duration-300">
+    <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+      <h3 class="font-title-sm text-title-sm text-on-surface">Generate New API Key</h3>
+      <button onclick="closeCreateModal()" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">LABEL <span class="font-normal">(optional)</span></label>
+        <input id="newKeyLabel" type="text" placeholder="e.g. Production Service A"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"/>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">STRATEGY</label>
+        <select id="newKeyStrategy" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all">
+          <option value="sliding_window_counter">Sliding Window Counter</option>
+          <option value="sliding_window_log">Sliding Window Log</option>
+          <option value="token_bucket">Token Bucket</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">BASE LIMIT <span class="font-normal">(req/window)</span></label>
+        <input id="newKeyLimit" type="number" value="100" min="1"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"/>
+      </div>
+      <div id="createError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
+        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">warning</span>
+        <p id="createErrorMsg" class="text-on-error-container text-body-sm"></p>
+      </div>
+    </div>
+    <div class="p-6 pt-0 flex gap-3">
+      <button onclick="closeCreateModal()" class="flex-1 py-2.5 border border-outline-variant rounded font-bold text-body-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
+      <button id="createKeySubmitBtn" onclick="submitCreateKey()" class="flex-1 py-2.5 bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+        <span id="createBtnText">Generate Key</span>
+        <span id="createBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: One-time key reveal  (PRD §7.5 — shown only once)
+══════════════════════════════════════════════════════════════════ -->
+<div id="revealKeyModal" class="fixed inset-0 z-[110] flex items-center justify-center p-gutter bg-black/70 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="revealKeyContainer" class="bg-surface-container-low border border-outline-variant rounded-xl max-w-md w-full shadow-2xl scale-95 transition-transform duration-300">
+    <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+      <h3 class="font-title-sm text-title-sm text-on-surface">New API Key Created</h3>
+    </div>
+    <div class="p-6">
+      <!-- PRD warning — one-time reveal -->
+      <div class="bg-error-container/20 border border-error-container/40 rounded p-4 flex gap-4 mb-6">
+        <span class="material-symbols-outlined text-error flex-shrink-0" style="font-variation-settings: 'FILL' 1;">warning</span>
+        <div class="space-y-1">
+          <p class="text-on-error-container text-sm font-bold">Important Security Notice</p>
+          <p class="text-on-error-container/80 text-xs leading-relaxed">
+            For security reasons, this key is shown <strong>only once</strong> and is never stored in plaintext.
+            Copy it now and store it in a secure password manager or vault.
+            If you lose it, you must revoke this key and generate a new one.
+          </p>
+        </div>
+      </div>
+
+      <!-- Key display — raw key, shown only here, discarded on close -->
+      <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">SECRET KEY</label>
+      <div class="relative group">
+        <div id="rawKeyDisplay" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 pr-12 font-mono-md text-mono-md text-primary tracking-tight overflow-hidden break-all leading-relaxed select-all"></div>
+        <button onclick="copyRawKey()" title="Copy to clipboard"
+          class="absolute right-3 top-3 p-2 bg-primary/10 hover:bg-primary/20 text-primary rounded transition-all active:scale-90">
+          <span class="material-symbols-outlined text-sm" id="copyRevealIcon">content_copy</span>
+        </button>
+      </div>
+
+      <!-- Key metadata -->
+      <div class="mt-6 flex flex-col gap-3">
+        <div class="flex justify-between text-xs border-b border-outline-variant pb-2">
+          <span class="text-on-surface-variant">Label:</span>
+          <span id="revealLabel" class="font-bold">—</span>
+        </div>
+        <div class="flex justify-between text-xs border-b border-outline-variant pb-2">
+          <span class="text-on-surface-variant">Prefix:</span>
+          <span id="revealPrefix" class="font-mono-sm">—</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-on-surface-variant">Created at:</span>
+          <span id="revealCreatedAt" class="font-mono-sm">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="p-6 pt-0">
+      <button onclick="dismissReveal()" class="w-full py-2.5 bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-opacity">
+        I have saved this key securely
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: Edit key (PATCH /keys/:id)
+══════════════════════════════════════════════════════════════════ -->
+<div id="editKeyModal" class="fixed inset-0 z-[100] flex items-center justify-center p-gutter bg-black/60 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="editKeyContainer" class="bg-surface-container-low border border-outline-variant rounded-xl max-w-sm w-full shadow-2xl scale-95 transition-transform duration-300">
+    <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+      <h3 class="font-title-sm text-title-sm text-on-surface">Edit Key — <span id="editKeyPrefix" class="font-mono-md text-on-surface-variant"></span></h3>
+      <button onclick="closeModal('editKeyModal', 'editKeyContainer')" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="p-6 space-y-4">
+      <input type="hidden" id="editKeyId"/>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">STRATEGY</label>
+        <select id="editKeyStrategy" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all">
+          <option value="sliding_window_counter">Sliding Window Counter</option>
+          <option value="sliding_window_log">Sliding Window Log</option>
+          <option value="token_bucket">Token Bucket</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">BASE LIMIT</label>
+        <input id="editKeyLimit" type="number" min="1"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"/>
+      </div>
+      <div id="editError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2">
+        <span class="material-symbols-outlined text-error text-sm" style="font-variation-settings: 'FILL' 1;">warning</span>
+        <p id="editErrorMsg" class="text-on-error-container text-body-sm"></p>
+      </div>
+    </div>
+    <div class="p-6 pt-0 flex gap-3">
+      <button onclick="closeModal('editKeyModal', 'editKeyContainer')" class="flex-1 py-2.5 border border-outline-variant rounded font-bold text-body-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
+      <button id="editSaveBtn" onclick="submitEditKey()" class="flex-1 py-2.5 bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+        <span id="editBtnText">Save Changes</span>
+        <span id="editBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  if (!getToken()) window.location.href = 'index.html';
+
+  function signOut() { clearToken(); window.location.href = 'index.html'; }
+
+  // Token decode for user label
+  try {
+    const p = JSON.parse(atob(getToken().split('.')[1]));
+    document.getElementById('userLabel').textContent = 'Tenant ' + p.tenantId.slice(0, 8) + '…';
+  } catch {}
+
+  // ── Modal helpers ──────────────────────────────────────────────
+  function openModal(id, containerId) {
+    const m = document.getElementById(id);
+    m.classList.remove('hidden');
+    setTimeout(() => {
+      m.classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById(containerId).classList.remove('scale-95');
+    }, 10);
+  }
+
+  function closeModal(id, containerId) {
+    const m = document.getElementById(id);
+    m.classList.add('opacity-0', 'pointer-events-none');
+    document.getElementById(containerId).classList.add('scale-95');
+    setTimeout(() => m.classList.add('hidden'), 300);
+  }
+
+  // ── Load key list ──────────────────────────────────────────────
+  let allKeys = [];
+
+  async function loadKeys() {
+    document.getElementById('keysError').classList.add('hidden');
+    try {
+      const res = await apiFetch('/keys');
+      if (!res.ok) throw new Error((await res.json()).error);
+      const { keys } = await res.json();
+      allKeys = keys;
+      renderKeys(keys);
+    } catch (err) {
+      if (err.message === 'Not authenticated') return;
+      document.getElementById('keysError').classList.remove('hidden');
+      document.getElementById('keysErrorMsg').textContent = err.message || 'Failed to load keys.';
+      renderKeys([]);
+    }
+  }
+
+  function renderKeys(keys) {
+    const tbody = document.getElementById('keysTableBody');
+    if (keys.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-on-surface-variant text-body-sm">
+        No API keys yet — click <strong>Generate new key</strong> to create one.
+      </td></tr>`;
+      document.getElementById('keysCount').textContent = '0 keys';
+      return;
+    }
+
+    document.getElementById('keysCount').textContent = `${keys.length} key${keys.length === 1 ? '' : 's'}`;
+
+    tbody.innerHTML = keys.map(k => {
+      const isActive = k.active && !k.revoked_at;
+      const statusDot = isActive ? 'bg-[#52ffb8]' : 'bg-[#ff5252]';
+      const statusLabel = isActive ? 'Active' : 'Revoked';
+      const rowOpacity = isActive ? '' : 'opacity-60';
+      // Key identifier: prefix + bullets — raw key is NEVER shown in list view
+      const maskedId = `${k.key_prefix}••••••••••••`;
+      const strategyLabel = (k.strategy || '').replace(/_/g, ' ');
+      const created = new Date(k.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      return `<tr class="hover:bg-surface-container-highest transition-colors group ${rowOpacity}" data-label="${(k.label || '').toLowerCase()}" data-prefix="${k.key_prefix.toLowerCase()}">
+        <td class="px-6 py-4 font-title-sm text-title-sm text-on-surface">${k.label || '<span class="text-on-surface-variant italic">—</span>'}</td>
+        <td class="px-6 py-4 font-mono-sm text-mono-sm text-on-surface-variant">${maskedId}</td>
+        <td class="px-6 py-4">
+          <span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-mono-sm text-[10px] uppercase tracking-wider border border-outline-variant">${strategyLabel}</span>
+          <span class="ml-1 text-on-surface-variant text-[10px] font-mono-sm">${k.base_limit}/win</span>
+        </td>
+        <td class="px-6 py-4">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full ${statusDot}"></div>
+            <span class="text-sm">${statusLabel}</span>
+          </div>
+        </td>
+        <td class="px-6 py-4 text-sm text-on-surface-variant">${created}</td>
+        <td class="px-6 py-4 text-right">
+          ${isActive ? `<button onclick="openEditModal('${k.id}','${k.key_prefix}','${k.strategy}',${k.base_limit})" class="p-1 hover:bg-surface-container-low rounded transition-colors text-on-surface-variant">
+            <span class="material-symbols-outlined">more_vert</span>
+          </button>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = q
+      ? allKeys.filter(k => (k.label || '').toLowerCase().includes(q) || k.key_prefix.toLowerCase().includes(q))
+      : allKeys;
+    renderKeys(filtered);
+  }
+
+  // ── Create key flow ────────────────────────────────────────────
+  function openCreateModal() {
+    document.getElementById('newKeyLabel').value = '';
+    document.getElementById('newKeyLimit').value = '100';
+    document.getElementById('createError').classList.add('hidden');
+    openModal('createKeyModal', 'createKeyContainer');
+  }
+
+  function closeCreateModal() {
+    closeModal('createKeyModal', 'createKeyContainer');
+  }
+
+  async function submitCreateKey() {
+    document.getElementById('createError').classList.add('hidden');
+    const label = document.getElementById('newKeyLabel').value.trim() || undefined;
+    const strategy = document.getElementById('newKeyStrategy').value;
+    const baseLimit = parseInt(document.getElementById('newKeyLimit').value, 10);
+
+    document.getElementById('createKeySubmitBtn').disabled = true;
+    document.getElementById('createBtnText').textContent = 'Generating…';
+    document.getElementById('createBtnSpinner').classList.remove('hidden');
+
+    try {
+      const res = await apiFetch('/keys', {
+        method: 'POST',
+        body: JSON.stringify({ label, strategy, baseLimit }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      closeCreateModal();
+      // Show the one-time reveal modal immediately
+      showRevealModal(data.key);
+      // Refresh the list (new key appears without raw key)
+      await loadKeys();
+    } catch (err) {
+      if (err.message === 'Not authenticated') return;
+      document.getElementById('createError').classList.remove('hidden');
+      document.getElementById('createErrorMsg').textContent = err.message || 'Failed to create key.';
+    } finally {
+      document.getElementById('createKeySubmitBtn').disabled = false;
+      document.getElementById('createBtnText').textContent = 'Generate Key';
+      document.getElementById('createBtnSpinner').classList.add('hidden');
+    }
+  }
+
+  // ── One-time reveal modal (PRD §7.5) ──────────────────────────
+  let _rawKeyBuffer = null; // held only while modal is open
+
+  function showRevealModal(key) {
+    _rawKeyBuffer = key.rawKey; // store temporarily in memory only
+
+    document.getElementById('rawKeyDisplay').textContent = key.rawKey;
+    document.getElementById('revealLabel').textContent = key.label || '—';
+    document.getElementById('revealPrefix').textContent = key.key_prefix + '••••••••';
+    document.getElementById('revealCreatedAt').textContent = new Date(key.created_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+    document.getElementById('copyRevealIcon').textContent = 'content_copy';
+
+    openModal('revealKeyModal', 'revealKeyContainer');
+  }
+
+  function dismissReveal() {
+    // Immediately wipe the raw key from DOM and memory
+    document.getElementById('rawKeyDisplay').textContent = '';
+    _rawKeyBuffer = null;
+    closeModal('revealKeyModal', 'revealKeyContainer');
+  }
+
+  function copyRawKey() {
+    if (!_rawKeyBuffer) return;
+    navigator.clipboard.writeText(_rawKeyBuffer).then(() => {
+      const icon = document.getElementById('copyRevealIcon');
+      icon.textContent = 'check';
+      icon.classList.add('text-[#52ffb8]');
+      setTimeout(() => {
+        icon.textContent = 'content_copy';
+        icon.classList.remove('text-[#52ffb8]');
+      }, 2000);
+    });
+  }
+
+  // ── Edit key flow (PATCH /keys/:id) ───────────────────────────
+  function openEditModal(id, prefix, strategy, limit) {
+    document.getElementById('editKeyId').value = id;
+    document.getElementById('editKeyPrefix').textContent = prefix + '••••';
+    document.getElementById('editKeyStrategy').value = strategy;
+    document.getElementById('editKeyLimit').value = limit;
+    document.getElementById('editError').classList.add('hidden');
+    openModal('editKeyModal', 'editKeyContainer');
+  }
+
+  async function submitEditKey() {
+    document.getElementById('editError').classList.add('hidden');
+    const id = document.getElementById('editKeyId').value;
+    const strategy = document.getElementById('editKeyStrategy').value;
+    const baseLimit = parseInt(document.getElementById('editKeyLimit').value, 10);
+
+    document.getElementById('editSaveBtn').disabled = true;
+    document.getElementById('editBtnText').textContent = 'Saving…';
+    document.getElementById('editBtnSpinner').classList.remove('hidden');
+
+    try {
+      const res = await apiFetch(`/keys/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ strategy, baseLimit }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      closeModal('editKeyModal', 'editKeyContainer');
+      await loadKeys();
+    } catch (err) {
+      if (err.message === 'Not authenticated') return;
+      document.getElementById('editError').classList.remove('hidden');
+      document.getElementById('editErrorMsg').textContent = err.message || 'Failed to update key.';
+    } finally {
+      document.getElementById('editSaveBtn').disabled = false;
+      document.getElementById('editBtnText').textContent = 'Save Changes';
+      document.getElementById('editBtnSpinner').classList.add('hidden');
+    }
+  }
+
+  // Search micro-interaction
+  document.getElementById('searchInput').addEventListener('focus', e => {
+    e.target.parentElement.classList.add('ring-1', 'ring-primary/30');
+  });
+  document.getElementById('searchInput').addEventListener('blur', e => {
+    e.target.parentElement.classList.remove('ring-1', 'ring-primary/30');
+  });
+
+  loadKeys();
+</script>
+</body>
+</html>

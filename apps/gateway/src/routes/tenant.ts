@@ -217,6 +217,34 @@ tenantRouter.get('/dashboard/tenant/usage', requireAuth, async (req: Request, re
   }
 });
 
+tenantRouter.get('/dashboard/tenant/decisions', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         dl.id,
+         dl.endpoint,
+         dl.decision,
+         dl.reason_features,
+         dl.reputation_score_at_time,
+         dl.created_at,
+         ak.key_prefix
+       FROM decision_log dl
+       INNER JOIN api_keys ak
+         ON ak.id = dl.api_key_id
+        AND ak.tenant_id = $1
+       WHERE dl.reason_features IS NOT NULL
+       ORDER BY dl.created_at DESC
+       LIMIT 20`,
+      [req.tenantId]
+    );
+    res.json({ decisions: result.rows });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('Error reading decision log:', message);
+    res.status(500).json({ error: 'Unable to read decision log' });
+  }
+});
+
 tenantRouter.get('/dashboard/tenant/reputation', requireAuth, async (req: Request, res: Response) => {
   const keyId = typeof req.query.keyId === 'string' ? req.query.keyId : undefined;
   if (!keyId) {

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>API Gateway — Tenant Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318", "secondary-container": "#444652",
+          "surface-container-lowest": "#0c0e13", "primary-fixed": "#dfe0ff",
+          "inverse-surface": "#e2e2e9", "surface-dim": "#111318",
+          "surface-container-highest": "#33353a", "surface-container-low": "#1a1b21",
+          "surface-variant": "#33353a", "on-secondary-fixed": "#181b25",
+          "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "on-tertiary-fixed-variant": "#713700", "surface-bright": "#37393f",
+          "tertiary-container": "#db761d", "on-surface": "#e2e2e9",
+          "surface-tint": "#bcc2ff", "secondary-fixed": "#e0e2f0",
+          "outline-variant": "#454654", "inverse-primary": "#3b4ed6",
+          "background": "#111318", "on-primary-fixed": "#000c61",
+          "error-container": "#93000a", "error": "#ffb4ab", "on-error": "#690005",
+          "on-secondary-fixed-variant": "#444652", "primary-container": "#7586ff",
+          "on-tertiary-container": "#451f00", "tertiary-fixed-dim": "#ffb784",
+          "secondary-fixed-dim": "#c4c6d4", "primary-fixed-dim": "#bcc2ff",
+          "secondary": "#c4c6d4", "on-tertiary": "#502500", "on-secondary": "#2d303b",
+          "on-surface-variant": "#c5c5d7", "on-tertiary-fixed": "#301400",
+          "on-error-container": "#ffdad6", "on-primary-container": "#001587",
+          "on-secondary-container": "#b2b4c2", "tertiary-fixed": "#ffdcc6",
+          "outline": "#8f8fa0", "on-background": "#e2e2e9",
+          "surface-container-high": "#282a2f", "surface-container": "#1e1f25",
+          "inverse-on-surface": "#2e3036", "on-primary-fixed-variant": "#1c32be",
+          "on-primary": "#001999"
+        },
+        borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+        spacing: {
+          "gutter": "16px", "container-max": "1600px", "stack-xs": "4px",
+          "margin-page": "32px", "sidebar-width": "240px", "stack-sm": "8px", "stack-md": "16px"
+        },
+        fontFamily: {
+          "body-sm": ["Inter"], "label-caps": ["Inter"], "headline-md": ["Inter"],
+          "mono-sm": ["JetBrains Mono"], "display-lg": ["Inter"],
+          "title-sm": ["Inter"], "mono-md": ["JetBrains Mono"], "body-md": ["Inter"]
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+          "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }]
+        }
+      },
+    },
+  }
+</script>
+<style>
+  body { background-color: #111318; color: #e2e2e9; font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .grid-bg { background-image: radial-gradient(#23283B 0.5px, transparent 0.5px); background-size: 24px 24px; }
+  .custom-border { border: 1px solid #23283B; }
+  .sidebar-active { background-color: #444652; color: #b2b4c2; font-weight: 700; border-right: 2px solid #bcc2ff; }
+  /* skeleton pulse */
+  .skeleton { background: linear-gradient(90deg, #1e1f25 25%, #282a2f 50%, #1e1f25 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body class="flex overflow-hidden">
+
+<!-- SideNavBar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-gutter mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+  </nav>
+  <div class="mt-auto px-gutter pt-stack-md border-t border-outline-variant">
+    <div class="flex items-center gap-3 py-2">
+      <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-xs" id="userAvatar">--</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-body-sm font-bold truncate" id="userEmail">Loading…</p>
+        <p class="text-[10px] text-on-surface-variant" id="userPlan">—</p>
+      </div>
+      <button onclick="signOut()" class="text-on-surface-variant hover:text-error transition-colors" title="Sign out">
+        <span class="material-symbols-outlined text-sm">logout</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content Wrapper -->
+<main class="ml-sidebar-width flex-1 h-screen overflow-y-auto scrollbar-hide flex flex-col">
+  <!-- TopAppBar -->
+  <header class="sticky top-0 z-40 h-14 bg-surface border-b border-outline-variant flex items-center justify-between px-gutter">
+    <div class="flex items-center gap-4 flex-1">
+      <div class="relative w-full max-w-md">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+        <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-10 pr-4 py-1.5 text-body-sm focus:outline-none focus:border-primary transition-all" placeholder="Search events, keys, or logs…" type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button class="hover:text-primary transition-all duration-200"><span class="material-symbols-outlined">help</span></button>
+      <div class="h-6 w-px bg-outline-variant mx-2"></div>
+      <div class="flex items-center gap-2 cursor-pointer group">
+        <span class="text-title-sm font-title-sm group-hover:text-primary transition-colors">API Gateway</span>
+        <span class="material-symbols-outlined text-sm">expand_more</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content Canvas -->
+  <div class="flex-1 p-margin-page space-y-stack-md grid-bg">
+    <div class="flex justify-between items-end mb-2">
+      <div>
+        <h2 class="font-display-lg text-display-lg text-on-surface">Organization Overview</h2>
+        <p class="text-on-surface-variant text-body-md">Real-time gateway metrics and health status</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="window.location.href='keys.html'" class="px-4 py-2 bg-primary text-on-primary-container rounded-lg text-body-sm font-bold flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">add</span> New Key
+        </button>
+      </div>
+    </div>
+
+    <!-- Error banner -->
+    <div id="dashError" class="hidden bg-error-container/20 border border-error-container/40 rounded-xl p-4 flex gap-3 items-center">
+      <span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">warning</span>
+      <p id="dashErrorMsg" class="text-on-error-container text-body-sm"></p>
+      <button onclick="loadDashboard()" class="ml-auto text-primary text-body-sm font-bold hover:underline">Retry</button>
+    </div>
+
+    <!-- Top Row Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-stack-md">
+      <!-- Usage vs Quota -->
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-on-surface-variant font-label-caps text-label-caps uppercase">Monthly Quota Usage</span>
+            <span class="material-symbols-outlined text-primary text-xl">data_usage</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-1">
+            <span id="totalRequests" class="text-2xl font-bold font-mono-md skeleton min-w-[3rem] h-7">​</span>
+            <span class="text-on-surface-variant text-body-sm">total requests</span>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+            <div id="throttleBar" class="bg-error h-full w-0 transition-all duration-700"></div>
+          </div>
+          <p id="throttleLabel" class="text-[10px] text-on-surface-variant mt-2">Loading…</p>
+        </div>
+      </div>
+
+      <!-- Reputation Score -->
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-on-surface-variant font-label-caps text-label-caps uppercase">Reputation Score</span>
+            <span class="material-symbols-outlined text-tertiary text-xl">verified_user</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="reputationScore" class="text-2xl font-bold font-mono-md text-tertiary skeleton min-w-[3rem] h-7">​</span>
+            <div id="reputationTrend" class="flex items-center text-primary text-body-sm bg-primary/10 px-1.5 py-0.5 rounded hidden">
+              <span class="material-symbols-outlined text-sm">trending_up</span>
+              <span id="reputationTrendVal"></span>
+            </div>
+          </div>
+          <!-- X-Effective-Limit / X-Reputation-Score from actual request header -->
+          <div id="headerBadges" class="mt-2 flex gap-2 flex-wrap hidden">
+            <span class="px-2 py-0.5 bg-surface-container-highest border border-outline-variant rounded font-mono-sm text-[10px]">
+              X-Effective-Limit: <span id="effectiveLimit">—</span>
+            </span>
+            <span class="px-2 py-0.5 bg-surface-container-highest border border-outline-variant rounded font-mono-sm text-[10px]">
+              X-Reputation-Score: <span id="reputationHeader">—</span>
+            </span>
+          </div>
+        </div>
+        <div class="mt-4 flex gap-1">
+          <div class="h-8 w-full flex items-end gap-[2px]" id="repSparkline">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Keys -->
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-on-surface-variant font-label-caps text-label-caps uppercase">Active API Keys</span>
+            <span class="material-symbols-outlined text-on-surface-variant text-xl">key</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="activeKeyCount" class="text-2xl font-bold font-mono-md skeleton min-w-[2rem] h-7">​</span>
+            <span class="text-on-surface-variant text-body-sm">Active</span>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div id="keyPrefixes" class="flex flex-wrap gap-1">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Tier -->
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-on-surface-variant font-label-caps text-label-caps uppercase">Current Plan</span>
+            <span class="material-symbols-outlined text-on-surface-variant text-xl">workspace_premium</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="planTier" class="text-2xl font-bold capitalize skeleton min-w-[5rem] h-7">​</span>
+          </div>
+        </div>
+        <button onclick="window.location.href='keys.html'" class="mt-4 w-full py-1.5 border border-outline-variant rounded text-body-sm font-bold hover:bg-surface-container-highest transition-colors">Manage Keys</button>
+      </div>
+    </div>
+
+    <!-- Live Chart placeholder (static SVG preserved from Stitch) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-stack-md">
+      <div class="bg-surface-container-low custom-border rounded-xl overflow-hidden flex flex-col lg:col-span-3">
+        <div class="px-gutter py-4 border-b border-outline-variant flex justify-between items-center bg-surface-container">
+          <div>
+            <h3 class="font-title-sm text-title-sm flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> Live Gateway Throughput (24h)
+            </h3>
+          </div>
+          <div class="flex gap-2" id="throughputBadges">
+            <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">Loading…</span>
+          </div>
+        </div>
+        <div class="flex-1 relative h-64 p-gutter overflow-hidden">
+          <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 800 200">
+            <defs>
+              <linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#bcc2ff" stop-opacity="0.3"></stop>
+                <stop offset="100%" stop-color="#bcc2ff" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path id="chartArea" d="M0,150 Q50,140 100,160 T200,130 T300,145 T400,100 T500,110 T600,80 T700,90 T800,70 L800,200 L0,200 Z" fill="url(#chartGradient)"></path>
+            <path id="chartLine" d="M0,150 Q50,140 100,160 T200,130 T300,145 T400,100 T500,110 T600,80 T700,90 T800,70" fill="none" stroke="#bcc2ff" stroke-width="2"></path>
+            <line stroke="#23283B" stroke-dasharray="4" x1="0" x2="800" y1="50" y2="50"></line>
+            <line stroke="#23283B" stroke-dasharray="4" x1="0" x2="800" y1="100" y2="100"></line>
+            <line stroke="#23283B" stroke-dasharray="4" x1="0" x2="800" y1="150" y2="150"></line>
+          </svg>
+          <div class="absolute bottom-4 left-gutter right-gutter flex justify-between text-[10px] text-on-surface-variant font-mono-sm">
+            <span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>NOW</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-Key Usage Table -->
+    <div class="bg-surface-container-low custom-border rounded-xl overflow-hidden">
+      <div class="px-gutter py-4 border-b border-outline-variant bg-surface-container flex justify-between items-center">
+        <h3 class="font-title-sm text-title-sm flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">history</span> Per-Key Usage
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-lowest border-b border-outline-variant">
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Key Prefix</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Requests</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Throttled</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Throttle Rate</th>
+            </tr>
+          </thead>
+          <tbody id="usageTableBody" class="divide-y divide-outline-variant/30">
+            <tr>
+              <td colspan="4" class="px-gutter py-6 text-center text-on-surface-variant text-body-sm">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-sm animate-spin">progress_activity</span> Loading usage data…
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="api.js"></script>
+<script>
+  if (!getToken()) window.location.href = 'index.html';
+
+  function signOut() { clearToken(); window.location.href = 'index.html'; }
+
+  function removeSkeleton(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('skeleton');
+  }
+
+  async function loadDashboard() {
+    document.getElementById('dashError').classList.add('hidden');
+
+    try {
+      // 1. Fetch usage data
+      const usageRes = await apiFetch('/dashboard/tenant/usage');
+      if (!usageRes.ok) throw new Error((await usageRes.json()).error);
+      const { usage } = await usageRes.json();
+
+      // 2. Compute totals
+      const totalReqs = usage.reduce((s, r) => s + (r.request_count || 0), 0);
+      const totalThrottled = usage.reduce((s, r) => s + (r.throttle_count || 0), 0);
+      const throttleRate = totalReqs > 0 ? ((totalThrottled / totalReqs) * 100).toFixed(1) : 0;
+      const activeKeys = usage.filter(r => r.request_count > 0 || true); // all keys returned
+
+      removeSkeleton('totalRequests');
+      document.getElementById('totalRequests').textContent = totalReqs.toLocaleString();
+      document.getElementById('throttleBar').style.width = `${Math.min(throttleRate, 100)}%`;
+      document.getElementById('throttleLabel').textContent = `${throttleRate}% throttle rate across ${usage.length} key(s)`;
+
+      removeSkeleton('activeKeyCount');
+      document.getElementById('activeKeyCount').textContent = usage.length;
+
+      // Key prefix chips
+      const prefixEl = document.getElementById('keyPrefixes');
+      prefixEl.innerHTML = usage.slice(0, 4).map(r =>
+        `<span class="px-2 py-0.5 bg-surface-container-highest border border-outline-variant rounded font-mono-sm text-[10px] text-on-surface-variant">${r.key_prefix}…</span>`
+      ).join('');
+
+      // Usage table
+      const tbody = document.getElementById('usageTableBody');
+      if (usage.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-gutter py-6 text-center text-on-surface-variant text-body-sm">No API keys yet. <a href="keys.html" class="text-primary hover:underline">Create your first key →</a></td></tr>`;
+      } else {
+        tbody.innerHTML = usage.map(row => {
+          const rate = row.request_count > 0 ? ((row.throttle_count / row.request_count) * 100).toFixed(1) : '0.0';
+          const rateColor = parseFloat(rate) > 10 ? 'text-error' : parseFloat(rate) > 2 ? 'text-tertiary' : 'text-primary';
+          return `<tr class="hover:bg-surface-container-highest/20 transition-colors">
+            <td class="px-gutter py-3 font-mono-sm text-on-surface">${row.key_prefix}••••••••</td>
+            <td class="px-gutter py-3 font-mono-sm">${row.request_count.toLocaleString()}</td>
+            <td class="px-gutter py-3 font-mono-sm text-error">${row.throttle_count.toLocaleString()}</td>
+            <td class="px-gutter py-3 font-mono-sm ${rateColor}">${rate}%</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // 3. If there are keys, fetch reputation for first one AND probe demo endpoint for headers
+      if (usage.length > 0) {
+        const firstKeyId = usage[0].api_key_id;
+        const repRes = await apiFetch(`/dashboard/tenant/reputation?keyId=${firstKeyId}`);
+        if (repRes.ok) {
+          const { history } = await repRes.json();
+          if (history.length > 0) {
+            const latest = history[history.length - 1].score;
+            const prev = history.length > 1 ? history[history.length - 2].score : latest;
+            const delta = (latest - prev).toFixed(1);
+
+            removeSkeleton('reputationScore');
+            document.getElementById('reputationScore').textContent = parseFloat(latest).toFixed(1);
+            if (delta !== '0.0') {
+              const trendEl = document.getElementById('reputationTrend');
+              const trendIcon = trendEl.querySelector('.material-symbols-outlined');
+              trendIcon.textContent = parseFloat(delta) > 0 ? 'trending_up' : 'trending_down';
+              trendEl.classList.toggle('text-error', parseFloat(delta) < 0);
+              document.getElementById('reputationTrendVal').textContent = `${parseFloat(delta) > 0 ? '+' : ''}${delta}`;
+              trendEl.classList.remove('hidden');
+            }
+
+            // Sparkline from history (last 8 data points)
+            const sparkline = document.getElementById('repSparkline');
+            const pts = history.slice(-8).map(h => h.score);
+            const maxPt = Math.max(...pts, 1);
+            sparkline.innerHTML = pts.map((p, i) => {
+              const h = Math.max(8, Math.round((p / maxPt) * 32));
+              const opacity = 0.2 + (i / pts.length) * 0.8;
+              return `<div class="bg-tertiary w-full" style="height:${h}px;opacity:${opacity}"></div>`;
+            }).join('');
+          } else {
+            removeSkeleton('reputationScore');
+            document.getElementById('reputationScore').textContent = '—';
+          }
+        }
+      } else {
+        removeSkeleton('reputationScore');
+        document.getElementById('reputationScore').textContent = '—';
+      }
+
+      // 4. Probe demo endpoint to capture X-Effective-Limit and X-Reputation-Score response headers
+      //    (uses the first key's prefix as the run ID for demo purposes)
+      if (usage.length > 0) {
+        try {
+          const token = getToken();
+          const demoRes = await fetch(`http://localhost:3000/demo/limited/dashboard-probe`, {
+            headers: {
+              'x-api-key': usage[0].api_key_id,
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          const effectiveLimit = demoRes.headers.get('X-Effective-Limit');
+          const repScore = demoRes.headers.get('X-Reputation-Score');
+          if (effectiveLimit || repScore) {
+            document.getElementById('effectiveLimit').textContent = effectiveLimit || '—';
+            document.getElementById('reputationHeader').textContent = repScore || '—';
+            document.getElementById('headerBadges').classList.remove('hidden');
+          }
+          // Update throughput badges
+          const remaining = demoRes.headers.get('X-RateLimit-Remaining');
+          const limit = demoRes.headers.get('X-RateLimit-Limit');
+          if (limit && remaining) {
+            document.getElementById('throughputBadges').innerHTML = `
+              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">limit: ${limit}</span>
+              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">remaining: ${remaining}</span>
+              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">effective: ${effectiveLimit || '—'}</span>`;
+          }
+        } catch { /* demo probe is best-effort */ }
+      }
+
+      // 5. Populate user info from token decode (JWT payload is base64, no signature check needed client-side)
+      try {
+        const payload = JSON.parse(atob(getToken().split('.')[1]));
+        document.getElementById('userEmail').textContent = 'Tenant ' + payload.tenantId.slice(0, 8) + '…';
+        document.getElementById('userAvatar').textContent = 'T';
+        removeSkeleton('planTier');
+        // plan_tier isn't in the JWT — use usage length as proxy label
+        document.getElementById('planTier').textContent = 'Active';
+      } catch { /* ignore */ }
+
+    } catch (err) {
+      if (err.message === 'Not authenticated') return; // apiFetch already redirected
+      document.getElementById('dashError').classList.remove('hidden');
+      document.getElementById('dashErrorMsg').textContent = err.message || 'Failed to load dashboard data — check your session.';
+    }
+  }
+
+  // Hover border micro-interaction (preserved from Stitch)
+  document.querySelectorAll('.custom-border').forEach(card => {
+    card.addEventListener('mouseenter', () => { card.style.borderColor = '#5B6EF5'; card.style.transition = 'border-color 0.2s ease'; });
+    card.addEventListener('mouseleave', () => { card.style.borderColor = '#23283B'; });
+  });
+  setInterval(() => {
+    document.querySelectorAll('.animate-pulse').forEach(el => { el.style.opacity = el.style.opacity === '0.5' ? '1' : '0.5'; });
+  }, 1000);
+
+  loadDashboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Decision Drill-down | API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318", "secondary-container": "#444652",
+          "surface-container-lowest": "#0c0e13", "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25", "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a", "surface-variant": "#33353a",
+          "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "surface-bright": "#37393f", "tertiary-container": "#db761d",
+          "on-surface": "#e2e2e9", "outline-variant": "#454654",
+          "background": "#111318", "error-container": "#93000a",
+          "error": "#ffb4ab", "on-error": "#690005",
+          "primary-container": "#7586ff", "secondary": "#c4c6d4",
+          "on-secondary": "#2d303b", "on-surface-variant": "#c5c5d7",
+          "on-error-container": "#ffdad6", "on-primary-container": "#001587",
+          "on-secondary-container": "#b2b4c2", "outline": "#8f8fa0",
+          "on-background": "#e2e2e9", "on-primary": "#001999"
+        },
+        borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+        spacing: {
+          "gutter": "16px", "container-max": "1600px", "stack-xs": "4px",
+          "margin-page": "32px", "sidebar-width": "240px", "stack-sm": "8px", "stack-md": "16px"
+        },
+        fontFamily: {
+          "body-sm": ["Inter"], "label-caps": ["Inter"], "headline-md": ["Inter"],
+          "mono-sm": ["JetBrains Mono"], "display-lg": ["Inter"],
+          "title-sm": ["Inter"], "mono-md": ["JetBrains Mono"], "body-md": ["Inter"]
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+          "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }]
+        }
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+  .monospaced-labels { font-family: 'JetBrains Mono', monospace; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: #111318; }
+  ::-webkit-scrollbar-thumb { background: #33353a; border-radius: 2px; }
+  .decision-node::after { content: ''; position: absolute; right: -24px; top: 50%; width: 24px; height: 1px; background: #454654; }
+  .decision-node:last-child::after { display: none; }
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-x-hidden">
+
+<!-- SideNavBar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant z-50 flex flex-col py-stack-md">
+  <div class="px-6 mb-8">
+    <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+    <p class="text-on-surface-variant font-mono-sm text-mono-sm">Prod-Region-1</p>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="flex items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="flex items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="flex items-center px-6 py-3 space-x-3 bg-secondary-container text-on-secondary-container font-bold" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+  </nav>
+  <div class="px-6 mt-auto">
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-surface-container">
+      <div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary-container font-bold">T</div>
+      <div class="overflow-hidden flex-1">
+        <p class="text-body-sm font-bold truncate" id="userLabel">Tenant</p>
+      </div>
+      <button onclick="signOut()" class="text-on-surface-variant hover:text-error transition-colors" title="Sign out">
+        <span class="material-symbols-outlined text-sm">logout</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- TopAppBar -->
+<header id="topBar" class="flex items-center justify-between h-14 px-gutter ml-sidebar-width bg-surface border-b border-outline-variant sticky top-0 z-40">
+  <div class="flex items-center space-x-4">
+    <button onclick="history.back()" class="text-on-surface-variant hover:text-primary transition-all duration-200">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h2 class="font-title-sm text-title-sm text-primary font-bold">
+      Decision ID: <span id="decisionId" class="font-mono-md text-on-surface-variant">—</span>
+    </h2>
+  </div>
+  <div class="flex items-center space-x-6">
+    <div class="flex items-center space-x-2 text-on-surface-variant font-mono-sm text-mono-sm">
+      <span class="material-symbols-outlined text-[18px]">schedule</span>
+      <span id="decisionTime">—</span>
+    </div>
+    <div class="flex items-center space-x-4">
+      <span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">help</span>
+      <span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">account_tree</span>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width p-margin-page min-h-screen">
+
+  <!-- Loading state -->
+  <div id="loadingState" class="flex flex-col items-center justify-center py-24 gap-4">
+    <span class="material-symbols-outlined text-4xl text-on-surface-variant animate-spin">progress_activity</span>
+    <p class="text-on-surface-variant text-body-md">Fetching decision log…</p>
+  </div>
+
+  <!-- Empty state -->
+  <div id="emptyState" class="hidden flex flex-col items-center justify-center py-24 gap-4">
+    <span class="material-symbols-outlined text-5xl text-primary/40">verified_user</span>
+    <p class="text-on-surface text-title-sm font-bold">No anomalies flagged yet</p>
+    <p class="text-on-surface-variant text-body-md">Your traffic looks clean. Anomaly detections will appear here once the system flags a request pattern.</p>
+    <a href="dashboard.html" class="mt-4 px-4 py-2 bg-primary text-on-primary rounded font-bold text-body-sm hover:opacity-90 transition-opacity">Return to Dashboard</a>
+  </div>
+
+  <!-- Error state -->
+  <div id="errorState" class="hidden">
+    <div class="bg-error-container/20 border border-error-container/40 rounded-xl p-6 flex gap-4 items-center max-w-xl">
+      <span class="material-symbols-outlined text-error text-2xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+      <div>
+        <p class="text-on-error-container font-bold">Failed to load decision log</p>
+        <p id="errorMsg" class="text-on-error-container/80 text-body-sm mt-1"></p>
+      </div>
+      <button onclick="loadDecisions()" class="ml-auto text-primary font-bold hover:underline">Retry</button>
+    </div>
+  </div>
+
+  <!-- Decision content (hidden until data loads) -->
+  <div id="decisionContent" class="hidden">
+
+    <!-- Pagination controls -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <span class="text-on-surface-variant text-body-sm">Decision</span>
+        <span id="currentIndex" class="font-mono-md text-on-surface font-bold">1</span>
+        <span class="text-on-surface-variant text-body-sm">of</span>
+        <span id="totalDecisions" class="font-mono-md text-on-surface font-bold">?</span>
+      </div>
+      <div class="flex gap-2">
+        <button id="prevBtn" onclick="navigate(-1)" class="px-3 py-1.5 border border-outline-variant rounded text-body-sm hover:bg-surface-container-highest transition-colors disabled:opacity-30" disabled>
+          <span class="material-symbols-outlined text-sm">chevron_left</span> Older
+        </button>
+        <button id="nextBtn" onclick="navigate(1)" class="px-3 py-1.5 border border-outline-variant rounded text-body-sm hover:bg-surface-container-highest transition-colors disabled:opacity-30" disabled>
+          Newer <span class="material-symbols-outlined text-sm">chevron_right</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Decision Hero Banner (preserved from Stitch) -->
+    <div class="mb-stack-md flex items-end justify-between border-b border-outline-variant pb-stack-md">
+      <div class="flex items-center space-x-6">
+        <div id="decisionBadge" class="bg-error-container/20 border border-error px-6 py-4 rounded flex flex-col items-center justify-center">
+          <span class="text-error font-bold font-label-caps tracking-widest mb-1">DECISION</span>
+          <span id="decisionVerdict" class="text-error font-black text-2xl">—</span>
+        </div>
+        <div>
+          <h3 class="font-headline-md text-headline-md text-on-surface mb-1" id="decisionEndpoint">—</h3>
+          <p class="text-on-surface-variant max-w-2xl" id="decisionSummary">Loading…</p>
+        </div>
+      </div>
+      <div class="flex space-x-3">
+        <button class="px-4 py-2 bg-surface-container-highest border border-outline-variant rounded font-body-md text-on-surface hover:bg-surface-bright transition-colors">
+          False Positive Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-12 gap-stack-md">
+
+      <!-- Decision Chain (Stitch layout preserved) -->
+      <div class="col-span-12 bg-surface-container-low border border-outline-variant p-stack-md rounded-lg">
+        <h4 class="font-label-caps text-on-surface-variant mb-6 uppercase">Logical Execution Chain</h4>
+        <div class="flex items-center justify-between relative px-4">
+          <div class="decision-node relative flex flex-col items-center flex-1">
+            <div class="w-12 h-12 rounded bg-surface-container-highest border border-outline flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-primary">verified_user</span>
+            </div>
+            <span class="font-mono-sm text-mono-sm text-on-surface">Auth</span>
+            <span class="font-mono-sm text-[10px] text-green-400">PASS</span>
+          </div>
+          <div class="flex-1 h-px bg-outline-variant/40 mx-2"></div>
+          <div class="decision-node relative flex flex-col items-center flex-1">
+            <div class="w-12 h-12 rounded bg-surface-container-highest border border-outline flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-primary">speed</span>
+            </div>
+            <span class="font-mono-sm text-mono-sm text-on-surface">Rate Limit</span>
+            <span id="chainRateLimit" class="font-mono-sm text-[10px] text-green-400">—</span>
+          </div>
+          <div class="flex-1 h-px bg-outline-variant/40 mx-2"></div>
+          <div class="decision-node relative flex flex-col items-center flex-1">
+            <div id="chainAnomalyNode" class="w-12 h-12 rounded bg-error-container border border-error flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-on-error">robot</span>
+            </div>
+            <span class="font-mono-sm text-mono-sm text-on-surface font-bold">Anomaly Detection</span>
+            <span id="chainAnomalyLabel" class="font-mono-sm text-[10px] text-error">TRIGGERED</span>
+          </div>
+          <div class="flex-1 h-px bg-outline-variant/40 mx-2"></div>
+          <div class="decision-node relative flex flex-col items-center flex-1">
+            <div id="chainDecisionNode" class="w-12 h-12 rounded bg-error-container border border-error flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-on-error">gavel</span>
+            </div>
+            <span class="font-mono-sm text-mono-sm text-on-surface font-bold">Decision Engine</span>
+            <span id="chainDecisionLabel" class="font-mono-sm text-[10px] text-error">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Column: Quota + Reputation -->
+      <div class="col-span-12 lg:col-span-4 space-y-stack-md">
+        <!-- Reputation Score (real value from DB) -->
+        <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+          <h4 class="font-label-caps text-on-surface-variant mb-4 uppercase">Reputation at Decision Time</h4>
+          <div class="flex items-center justify-center py-6">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="absolute inset-0 w-full h-full transform -rotate-90">
+                <circle class="text-surface-container-highest" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-width="8"></circle>
+                <circle id="repCircle" class="text-error" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-dasharray="364.4" stroke-dashoffset="248" stroke-width="8"></circle>
+              </svg>
+              <div class="text-center">
+                <span id="repScore" class="block text-2xl font-black text-on-surface">—</span>
+                <span id="repLabel" class="block text-[10px] text-on-surface-variant uppercase tracking-tighter">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trigger summary -->
+        <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+          <h4 class="font-label-caps text-on-surface-variant mb-4 uppercase">Key Prefix</h4>
+          <p id="keyPrefixDisplay" class="font-mono-md text-primary">—</p>
+          <h4 class="font-label-caps text-on-surface-variant mt-4 mb-2 uppercase">Endpoint</h4>
+          <p id="endpointDisplay" class="font-mono-md text-on-surface text-body-sm break-all">—</p>
+          <h4 class="font-label-caps text-on-surface-variant mt-4 mb-2 uppercase">Decision</h4>
+          <p id="decisionLabel" class="font-mono-md text-error font-bold">—</p>
+        </div>
+      </div>
+
+      <!-- Right Column: Anomaly Feature Table + Raw Features -->
+      <div class="col-span-12 lg:col-span-8 space-y-stack-md">
+        <!-- Anomaly Feature Table — real reason_features from DB -->
+        <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="font-label-caps text-on-surface-variant uppercase">Anomaly Detection Features</h4>
+            <div class="flex space-x-2">
+              <span class="px-2 py-1 bg-error-container/10 border border-error/20 text-error text-[10px] font-mono-sm rounded">Flagged</span>
+              <span class="px-2 py-1 bg-surface-container-highest border border-outline-variant text-on-surface-variant text-[10px] font-mono-sm rounded">EWMA Anomaly Engine</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant text-on-surface-variant font-mono-sm">
+                  <th class="py-2 px-3 font-normal">Feature</th>
+                  <th class="py-2 px-3 font-normal">Observed Value</th>
+                  <th class="py-2 px-3 font-normal">Baseline (EWMA)</th>
+                  <th class="py-2 px-3 font-normal">Z-Score</th>
+                </tr>
+              </thead>
+              <tbody id="featureTableBody" class="text-body-sm font-mono-sm">
+                <tr>
+                  <td colspan="4" class="py-6 text-center text-on-surface-variant">Loading features…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Raw reason_features JSON dump -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <div class="bg-surface-container px-stack-md py-2 flex items-center justify-between border-b border-outline-variant">
+            <span class="font-mono-sm text-on-surface-variant uppercase text-[10px] font-bold">Raw reason_features (JSONB)</span>
+            <button onclick="copyRawFeatures()" class="material-symbols-outlined text-[16px] text-on-surface-variant hover:text-primary">content_copy</button>
+          </div>
+          <pre id="rawFeaturesDisplay" class="p-stack-md font-mono-sm text-primary text-[12px] leading-relaxed overflow-x-auto whitespace-pre-wrap">{ }</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="api.js"></script>
+<script>
+  if (!getToken()) window.location.href = 'index.html';
+
+  function signOut() { clearToken(); window.location.href = 'index.html'; }
+
+  try {
+    const p = JSON.parse(atob(getToken().split('.')[1]));
+    document.getElementById('userLabel').textContent = 'Tenant ' + p.tenantId.slice(0, 8) + '…';
+  } catch {}
+
+  let decisions = [];
+  let currentIdx = 0;
+
+  async function loadDecisions() {
+    document.getElementById('loadingState').classList.remove('hidden');
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('errorState').classList.add('hidden');
+    document.getElementById('decisionContent').classList.add('hidden');
+
+    try {
+      const res = await apiFetch('/dashboard/tenant/decisions');
+      if (!res.ok) throw new Error((await res.json()).error);
+      const { decisions: data } = await res.json();
+
+      document.getElementById('loadingState').classList.add('hidden');
+
+      if (!data || data.length === 0) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+
+      decisions = data;
+      currentIdx = 0;
+      document.getElementById('totalDecisions').textContent = data.length;
+      renderDecision(currentIdx);
+      document.getElementById('decisionContent').classList.remove('hidden');
+    } catch (err) {
+      if (err.message === 'Not authenticated') return;
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('errorState').classList.remove('hidden');
+      document.getElementById('errorMsg').textContent = err.message || 'Unknown error.';
+    }
+  }
+
+  function navigate(delta) {
+    const next = currentIdx + delta;
+    if (next < 0 || next >= decisions.length) return;
+    currentIdx = next;
+    renderDecision(currentIdx);
+  }
+
+  function renderDecision(idx) {
+    const d = decisions[idx];
+    document.getElementById('currentIndex').textContent = idx + 1;
+    document.getElementById('prevBtn').disabled = idx >= decisions.length - 1;
+    document.getElementById('nextBtn').disabled = idx === 0;
+
+    // Header bar
+    document.getElementById('decisionId').textContent = String(d.id);
+    document.getElementById('decisionTime').textContent = new Date(d.created_at).toISOString().replace('T', ' ').slice(0, 23) + ' UTC';
+
+    // Hero banner
+    const verdict = (d.decision || 'unknown').toUpperCase();
+    const isBlock = d.decision === 'block' || d.decision === 'throttle';
+    const verdictColor = isBlock ? 'text-error' : 'text-primary';
+    const badgeBorder = isBlock ? 'border-error' : 'border-primary';
+    const badgeBg = isBlock ? 'bg-error-container/20' : 'bg-primary/10';
+    document.getElementById('decisionBadge').className = `${badgeBg} border ${badgeBorder} px-6 py-4 rounded flex flex-col items-center justify-center`;
+    document.getElementById('decisionVerdict').className = `${verdictColor} font-black text-2xl`;
+    document.getElementById('decisionVerdict').textContent = verdict;
+    document.getElementById('decisionEndpoint').textContent = d.endpoint || '—';
+    document.getElementById('decisionSummary').textContent =
+      `Anomaly detected at ${new Date(d.created_at).toLocaleString()}. ` +
+      `Reputation score at time: ${d.reputation_score_at_time ?? '—'}. ` +
+      `Key: ${d.key_prefix}…`;
+
+    // Left column
+    const rep = parseFloat(d.reputation_score_at_time) || 0;
+    const repDashoffset = 364.4 - (rep / 100) * 364.4;
+    document.getElementById('repCircle').style.strokeDashoffset = repDashoffset;
+    document.getElementById('repCircle').className = rep < 40 ? 'text-error' : rep < 70 ? 'text-tertiary' : 'text-green-400';
+    document.getElementById('repScore').textContent = rep.toFixed(1);
+    document.getElementById('repLabel').textContent = rep < 40 ? 'Poor' : rep < 70 ? 'Fair' : 'Good';
+    document.getElementById('keyPrefixDisplay').textContent = d.key_prefix + '••••••••';
+    document.getElementById('endpointDisplay').textContent = d.endpoint || '—';
+    document.getElementById('decisionLabel').textContent = verdict;
+
+    // Chain labels
+    document.getElementById('chainDecisionLabel').textContent = verdict;
+
+    // Anomaly feature table — real reason_features from DB
+    const rawFeatures = d.reason_features;
+    document.getElementById('rawFeaturesDisplay').textContent = JSON.stringify(rawFeatures, null, 2);
+
+    const tbody = document.getElementById('featureTableBody');
+    // reason_features shape from index.ts: { anomaly: triggers[] }
+    // Each trigger from EwmaAnomalyDetector should have: feature, value, baseline, zScore
+    const triggers = (rawFeatures && rawFeatures.anomaly) ? rawFeatures.anomaly : [];
+
+    if (triggers.length === 0) {
+      // Fallback: render raw feature keys as individual rows
+      const entries = rawFeatures ? Object.entries(rawFeatures).filter(([k]) => k !== 'anomaly') : [];
+      if (entries.length > 0) {
+        tbody.innerHTML = entries.map(([key, val]) => `
+          <tr class="border-b border-outline-variant/30 hover:bg-surface-container-highest/30 transition-colors">
+            <td class="py-3 px-3 text-on-surface">${key}</td>
+            <td class="py-3 px-3">${typeof val === 'object' ? JSON.stringify(val) : val}</td>
+            <td class="py-3 px-3 text-on-surface-variant">—</td>
+            <td class="py-3 px-3 text-on-surface-variant">—</td>
+          </tr>`).join('');
+      } else {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-on-surface-variant">No individual feature breakdown available in this entry.</td></tr>`;
+      }
+    } else {
+      tbody.innerHTML = triggers.map(t => {
+        const zs = t.zScore != null ? parseFloat(t.zScore).toFixed(2) : '—';
+        const zColor = Math.abs(parseFloat(zs)) > 2.5 ? 'text-error' : 'text-tertiary';
+        return `<tr class="border-b border-outline-variant/30 hover:bg-surface-container-highest/30 transition-colors">
+          <td class="py-3 px-3 text-on-surface">${t.feature ?? '—'}</td>
+          <td class="py-3 px-3">${t.value != null ? t.value : '—'}</td>
+          <td class="py-3 px-3 text-on-surface-variant">${t.baseline != null ? t.baseline : '—'}</td>
+          <td class="py-3 px-3 ${zColor} font-bold">${zs}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Chain state for anomaly node
+    const anyFlagged = triggers.length > 0 || (rawFeatures && Object.keys(rawFeatures).length > 0);
+    document.getElementById('chainAnomalyLabel').textContent = anyFlagged ? 'TRIGGERED' : 'PASS';
+    document.getElementById('chainRateLimit').textContent = 'PASS';
+  }
+
+  function copyRawFeatures() {
+    const text = document.getElementById('rawFeaturesDisplay').textContent;
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+
+  // Decision-node hover micro-interaction (preserved from Stitch)
+  document.querySelectorAll('.decision-node').forEach(node => {
+    const inner = node.querySelector('div');
+    if (!inner) return;
+    node.addEventListener('mouseenter', () => { inner.style.transform = 'scale(1.05)'; inner.style.transition = 'transform 0.2s ease-out'; });
+    node.addEventListener('mouseleave', () => { inner.style.transform = 'scale(1)'; });
+  });
+
+  loadDecisions();
+</script>
+</body>
+</html>

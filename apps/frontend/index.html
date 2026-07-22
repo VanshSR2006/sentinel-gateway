@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign In — API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318",
+          "surface-container-lowest": "#0c0e13",
+          "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25",
+          "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a",
+          "surface-variant": "#33353a",
+          "on-surface": "#e2e2e9",
+          "on-surface-variant": "#c5c5d7",
+          "outline-variant": "#454654",
+          "outline": "#8f8fa0",
+          "primary": "#bcc2ff",
+          "primary-container": "#7586ff",
+          "on-primary": "#001999",
+          "on-primary-container": "#001587",
+          "secondary-container": "#444652",
+          "on-secondary-container": "#b2b4c2",
+          "error": "#ffb4ab",
+          "error-container": "#93000a",
+          "on-error-container": "#ffdad6",
+          "tertiary": "#ffb784",
+        },
+        spacing: {
+          "sidebar-width": "240px",
+          "gutter": "16px",
+          "margin-page": "32px",
+          "stack-md": "16px",
+          "stack-sm": "8px",
+        },
+        fontFamily: {
+          "mono-md": ["JetBrains Mono"],
+          "body-md": ["Inter"],
+        },
+        fontSize: {
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { background-color: #111318; color: #e2e2e9; font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+  .grid-bg { background-image: radial-gradient(#23283B 0.5px, transparent 0.5px); background-size: 24px 24px; }
+  .custom-border { border: 1px solid #23283B; }
+</style>
+</head>
+<body class="min-h-screen grid-bg flex items-center justify-center p-8">
+<div class="w-full max-w-md">
+  <!-- Logo -->
+  <div class="flex items-center gap-3 mb-10 justify-center">
+    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+      <span class="material-symbols-outlined text-on-primary-container text-2xl" style="font-variation-settings: 'FILL' 1;">api</span>
+    </div>
+    <div>
+      <h1 class="text-title-sm font-bold text-on-surface">API Gateway</h1>
+      <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="bg-surface-container-low custom-border rounded-xl overflow-hidden">
+    <!-- Tab bar -->
+    <div class="flex border-b border-outline-variant">
+      <button id="tabLogin" onclick="switchTab('login')"
+        class="flex-1 py-3 text-body-sm font-bold text-on-surface border-b-2 border-primary transition-all">
+        Sign In
+      </button>
+      <button id="tabSignup" onclick="switchTab('signup')"
+        class="flex-1 py-3 text-body-sm font-bold text-on-surface-variant border-b-2 border-transparent transition-all hover:text-on-surface">
+        Create Account
+      </button>
+    </div>
+
+    <!-- Login form -->
+    <form id="loginForm" class="p-8 space-y-5" onsubmit="handleLogin(event)">
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">EMAIL</label>
+        <input id="loginEmail" type="email" required autocomplete="email"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
+          placeholder="you@company.com"/>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">PASSWORD</label>
+        <input id="loginPassword" type="password" required autocomplete="current-password"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
+          placeholder="••••••••"/>
+      </div>
+      <div id="loginError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
+        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">warning</span>
+        <p id="loginErrorMsg" class="text-on-error-container text-body-sm"></p>
+      </div>
+      <button type="submit" id="loginBtn"
+        class="w-full py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90 transition-opacity active:scale-95 flex items-center justify-center gap-2">
+        <span id="loginBtnText">Sign In</span>
+        <span id="loginBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+      </button>
+    </form>
+
+    <!-- Signup form -->
+    <form id="signupForm" class="hidden p-8 space-y-5" onsubmit="handleSignup(event)">
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">EMAIL</label>
+        <input id="signupEmail" type="email" required autocomplete="email"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
+          placeholder="you@company.com"/>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">PASSWORD <span class="text-on-surface-variant font-normal">(min 8 chars)</span></label>
+        <input id="signupPassword" type="password" required autocomplete="new-password" minlength="8"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
+          placeholder="••••••••"/>
+      </div>
+      <div id="signupError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
+        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">warning</span>
+        <p id="signupErrorMsg" class="text-on-error-container text-body-sm"></p>
+      </div>
+      <button type="submit" id="signupBtn"
+        class="w-full py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90 transition-opacity active:scale-95 flex items-center justify-center gap-2">
+        <span id="signupBtnText">Create Account</span>
+        <span id="signupBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+      </button>
+    </form>
+  </div>
+
+  <p class="text-center text-on-surface-variant text-body-sm mt-6">
+    Adaptive API Gateway — BMS College of Engineering
+  </p>
+</div>
+
+<script src="api.js"></script>
+<script>
+  // If already logged in, skip to dashboard
+  if (getToken()) window.location.href = 'dashboard.html';
+
+  function switchTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLogin').classList.toggle('border-primary', isLogin);
+    document.getElementById('tabLogin').classList.toggle('text-on-surface', isLogin);
+    document.getElementById('tabLogin').classList.toggle('text-on-surface-variant', !isLogin);
+    document.getElementById('tabLogin').classList.toggle('border-transparent', !isLogin);
+    document.getElementById('tabSignup').classList.toggle('border-primary', !isLogin);
+    document.getElementById('tabSignup').classList.toggle('text-on-surface', !isLogin);
+    document.getElementById('tabSignup').classList.toggle('text-on-surface-variant', isLogin);
+    document.getElementById('tabSignup').classList.toggle('border-transparent', isLogin);
+  }
+
+  function setLoading(formId, loading) {
+    const btn = document.getElementById(formId + 'Btn');
+    const text = document.getElementById(formId + 'BtnText');
+    const spinner = document.getElementById(formId + 'BtnSpinner');
+    btn.disabled = loading;
+    text.textContent = loading ? (formId === 'login' ? 'Signing in…' : 'Creating…') : (formId === 'login' ? 'Sign In' : 'Create Account');
+    spinner.classList.toggle('hidden', !loading);
+  }
+
+  function showError(formId, msg) {
+    document.getElementById(formId + 'Error').classList.remove('hidden');
+    document.getElementById(formId + 'ErrorMsg').textContent = msg;
+  }
+
+  function hideError(formId) {
+    document.getElementById(formId + 'Error').classList.add('hidden');
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    hideError('login');
+    setLoading('login', true);
+    try {
+      const res = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showError('login', data.error || 'Login failed'); return; }
+      setToken(data.token);
+      window.location.href = 'dashboard.html';
+    } catch {
+      showError('login', 'Cannot reach the gateway — is the server running?');
+    } finally {
+      setLoading('login', false);
+    }
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    hideError('signup');
+    setLoading('signup', true);
+    try {
+      const res = await fetch('http://localhost:3000/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('signupEmail').value,
+          password: document.getElementById('signupPassword').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showError('signup', data.error || 'Signup failed'); return; }
+      setToken(data.token);
+      window.location.href = 'dashboard.html';
+    } catch {
+      showError('signup', 'Cannot reach the gateway — is the server running?');
+    } finally {
+      setLoading('signup', false);
+    }
+  }
+</script>
+</body>
+</html>
