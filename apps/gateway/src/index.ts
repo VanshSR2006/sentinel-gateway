@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
 import {
   getLimiter,
   NaiveTokenBucketRateLimiter,
@@ -28,6 +29,9 @@ app.use(cors());
 app.use(express.json());
 app.use('/auth', authRouter);
 app.use(tenantRouter);
+
+const frontendDirectory = path.resolve(__dirname, '../../frontend');
+app.use(express.static(frontendDirectory));
 
 app.get('/health', async (req, res) => {
   const healthStatus: {
@@ -159,6 +163,9 @@ app.get('/demo/limited/:runId', async (req, res) => {
     res.setHeader('X-RateLimit-Limit', String(strategy.baseLimit));
     res.setHeader('X-Effective-Limit', String(effectiveLimit));
     res.setHeader('X-Reputation-Score', String(reputation.overall));
+    res.setHeader('X-Reputation-Error-Rate', String(reputation.errorRate));
+    res.setHeader('X-Reputation-Timing-Variance', String(reputation.timingVariance));
+    res.setHeader('X-Reputation-Sequence-Score', String(reputation.sequenceScore));
     res.setHeader('X-RateLimit-Remaining', String(decision.tokensRemaining));
     res.setHeader('X-Gateway-Instance', instanceId);
 

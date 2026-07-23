@@ -7,7 +7,9 @@ x-gateway-common: &gateway-common
   environment:
     NODE_ENV: production
     PORT: "3000"
+    NODE_OPTIONS: "--dns-result-order=ipv4first --no-network-family-autoselection"
     DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     RATE_LIMITER_MODE: ${RATE_LIMITER_MODE:-atomic}
     # Every gateway uses this one shared Upstash database; Compose reads it from .env.
     UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:?Set UPSTASH_REDIS_REST_URL in .env}

@@ -116,7 +116,7 @@ authRouter.post('/login', async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error('Error logging in tenant:', message);
+    console.error('Error logging in tenant:', error);
     res.status(500).json({ error: 'Unable to log in' });
   }
 });
