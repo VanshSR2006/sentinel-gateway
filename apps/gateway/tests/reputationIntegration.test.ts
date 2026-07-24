@@ -43,6 +43,7 @@ interface TestResponse {
 }
 
 const mockedResolveStrategy = resolveStrategy as jest.MockedFunction<typeof resolveStrategy>;
+const queryMock = pool.query as jest.MockedFunction<typeof pool.query>;
 const mockedGetLimiter = getLimiter as jest.MockedFunction<typeof getLimiter>;
 const mockedReputationScorer = ReputationScorer as jest.MockedClass<typeof ReputationScorer>;
 const reputation = mockedReputationScorer.mock.results[0].value as unknown as {
@@ -106,6 +107,7 @@ describe('gateway reputation integration', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    queryMock.mockResolvedValue({ rows: [] } as never);
     mockedResolveStrategy.mockResolvedValue({ strategy: 'token_bucket', baseLimit: 100 });
     mockedGetLimiter.mockReturnValue(limiter as unknown as ReturnType<typeof getLimiter>);
     limiter.checkLimit.mockResolvedValue({
@@ -212,5 +214,42 @@ describe('gateway reputation integration', () => {
         100,
       ]
     );
+  });
+
+  test('suppresses an anomaly log while the API key is whitelisted', async () => {
+    const anomaly: AnomalyDetectionResult = {
+      flagged: true,
+      requestRate: 45,
+      errorRate: 0,
+      sampleCount: 7,
+      triggers: [],
+    };
+    reputation.getReputationScore.mockResolvedValue(score(100));
+    reputation.recordOutcome.mockResolvedValue(score(100));
+    anomalyDetector.detectAnomaly.mockResolvedValue(anomaly);
+    queryMock.mockResolvedValueOnce({ rows: [{ exists: 1 }] } as never);
+
+    const response = await request(port, '/demo/limited/whitelisted-anomaly');
+    await waitForFinishHandler();
+    await waitForFinishHandler();
+
+    expect(response.statusCode).toBe(200);
+    expect(queryMock).toHaveBeenCalledWith(
+      expect.stringContaining('whitelisted_until > now()'),
+      ['reputation-test-key']
+    );
+    expect(queryMock).not.toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO decision_log'),
+      expect.anything()
+    );
+  });
+
+  test('rejects an inactive key before consulting the rate limiter', async () => {
+    mockedResolveStrategy.mockRejectedValueOnce(new Error('API key is inactive: reputation-test-key'));
+
+    const response = await request(port, '/demo/limited/blocked-key');
+
+    expect(response.statusCode).toBe(500);
+    expect(limiter.checkLimit).not.toHaveBeenCalled();
   });
 });

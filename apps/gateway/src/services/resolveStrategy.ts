@@ -8,6 +8,10 @@ export interface ResolvedStrategy {
   baseLimit: number;
 }
 
+interface CachedStrategy extends ResolvedStrategy {
+  active: boolean;
+}
+
 const CACHE_TTL_SECONDS = 30;
 
 function buildCacheKey(apiKeyId: string, endpoint: string): string {
@@ -21,7 +25,8 @@ async function fetchStrategyFromDb(
   const result = await query(
     `SELECT
        COALESCE(o.strategy, ak.strategy) AS strategy,
-       COALESCE(o.base_limit, ak.base_limit) AS base_limit
+       COALESCE(o.base_limit, ak.base_limit) AS base_limit,
+       ak.active
      FROM api_keys ak
      LEFT JOIN endpoint_strategy_overrides o
        ON o.api_key_id = ak.id AND o.path_pattern = $2
@@ -33,7 +38,11 @@ async function fetchStrategyFromDb(
     throw new Error(`API key not found: ${apiKeyId}`);
   }
 
-  const row = result.rows[0] as { strategy: StrategyName; base_limit: number };
+  const row = result.rows[0] as { strategy: StrategyName; base_limit: number; active: boolean };
+
+  if (!row.active) {
+    throw new Error(`API key is inactive: ${apiKeyId}`);
+  }
 
   return {
     strategy: row.strategy,
@@ -48,9 +57,12 @@ export async function resolveStrategy(
   const cacheKey = buildCacheKey(apiKeyId, endpoint);
 
   try {
-    const cached = await redis.get<ResolvedStrategy>(cacheKey);
-    if (cached) {
-      return cached;
+    const cached = await redis.get<CachedStrategy>(cacheKey);
+    if (cached && typeof cached.active === 'boolean') {
+      if (!cached.active) {
+        throw new Error(`API key is inactive: ${apiKeyId}`);
+      }
+      return { strategy: cached.strategy, baseLimit: cached.baseLimit };
     }
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
@@ -60,7 +72,7 @@ export async function resolveStrategy(
   const resolved = await fetchStrategyFromDb(apiKeyId, endpoint);
 
   try {
-    await redis.set(cacheKey, resolved, { ex: CACHE_TTL_SECONDS });
+    await redis.set(cacheKey, { ...resolved, active: true }, { ex: CACHE_TTL_SECONDS });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error('Error writing strategy resolve cache:', message);

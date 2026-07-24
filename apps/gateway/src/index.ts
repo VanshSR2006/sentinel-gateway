@@ -11,6 +11,7 @@ import { ReputationScorer } from '@adaptive-api-gateway/reputation';
 import { pool } from './config/db';
 import { redis } from './config/redis';
 import { authRouter, tenantRouter } from './routes/tenant';
+import { operatorRouter } from './routes/operator';
 import { resolveStrategy } from './services/resolveStrategy';
 
 dotenv.config();
@@ -29,6 +30,7 @@ app.use(cors());
 app.use(express.json());
 app.use('/auth', authRouter);
 app.use(tenantRouter);
+app.use(operatorRouter);
 
 const frontendDirectory = path.resolve(__dirname, '../../frontend');
 app.use(express.static(frontendDirectory));
@@ -105,6 +107,13 @@ async function recordCompletedRequest(
     ]);
 
     if (!anomaly.flagged) return;
+
+    const whitelist = await pool.query(
+      `SELECT 1 FROM api_keys
+       WHERE id = $1 AND whitelisted_until > now()`,
+      [apiKeyId]
+    );
+    if (whitelist.rows.length > 0) return;
 
     await pool.query(
       `INSERT INTO decision_log

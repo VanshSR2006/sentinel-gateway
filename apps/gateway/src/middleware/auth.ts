@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import jwt, { JwtPayload } from 'jsonwebtoken';
+import { pool } from '../config/db';
 
 const developmentJwtSecret = 'development-only-change-me';
 
@@ -39,4 +40,32 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     console.error('Error verifying JWT:', message);
     res.status(401).json({ error: 'Invalid or expired authentication token' });
   }
+}
+
+export function requireOperator(req: Request, res: Response, next: NextFunction): void {
+  requireAuth(req, res, () => {
+    const tenantId = req.tenantId;
+    if (!tenantId) {
+      res.status(401).json({ error: 'Invalid authentication token' });
+      return;
+    }
+
+    void (async () => {
+      try {
+        const result = await pool.query(
+          'SELECT is_operator FROM tenants WHERE id = $1',
+          [tenantId]
+        );
+        if (result.rows.length === 0 || result.rows[0].is_operator !== true) {
+          res.status(403).json({ error: 'Operator authorization is required' });
+          return;
+        }
+        next();
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error('Error verifying operator authorization:', message);
+        res.status(500).json({ error: 'Unable to verify operator authorization' });
+      }
+    })();
+  });
 }
