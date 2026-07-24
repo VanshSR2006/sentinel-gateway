@@ -31,7 +31,8 @@ operatorRouter.get('/operator/overview', async (_req: Request, res: Response) =>
            AND created_at >= now() - INTERVAL '1 hour'`
       ),
       pool.query(
-        `SELECT t.email,
+        `SELECT ak.id AS api_key_id,
+                t.email,
                 ak.key_prefix,
                 COUNT(dl.id)::int AS request_count,
                 COALESCE((

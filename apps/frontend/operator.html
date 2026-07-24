@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Operator Control — API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318", "secondary-container": "#444652",
+          "surface-container-lowest": "#0c0e13", "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25", "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a", "surface-variant": "#33353a",
+          "on-secondary-fixed": "#181b25", "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "surface-bright": "#37393f", "tertiary-container": "#db761d",
+          "on-surface": "#e2e2e9", "outline-variant": "#454654",
+          "background": "#111318", "error-container": "#93000a",
+          "error": "#ffb4ab", "on-error": "#690005",
+          "primary-container": "#7586ff", "secondary": "#c4c6d4",
+          "on-secondary": "#2d303b", "on-surface-variant": "#c5c5d7",
+          "on-error-container": "#ffdad6", "on-primary-container": "#001587",
+          "on-secondary-container": "#b2b4c2", "outline": "#8f8fa0",
+          "on-background": "#e2e2e9", "on-primary": "#001999",
+          "primary-fixed": "#dfe0ff", "inverse-primary": "#3b4ed6"
+        },
+        borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+        spacing: {
+          "gutter": "16px", "container-max": "1600px", "stack-xs": "4px",
+          "margin-page": "32px", "sidebar-width": "240px", "stack-sm": "8px", "stack-md": "16px"
+        },
+        fontFamily: {
+          "body-sm": ["Inter"], "label-caps": ["Inter"], "headline-md": ["Inter"],
+          "mono-sm": ["JetBrains Mono"], "display-lg": ["Inter"],
+          "title-sm": ["Inter"], "mono-md": ["JetBrains Mono"], "body-md": ["Inter"]
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+          "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }]
+        }
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+  body { background-color: #111318; color: #e2e2e9; font-family: 'Inter', sans-serif; }
+  .monospaced-labels { font-family: 'JetBrains Mono', monospace; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #111318; }
+  ::-webkit-scrollbar-thumb { background: #33353a; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #454654; }
+  /* anomaly row — left accent border matching Stitch design */
+  .anomaly-row { border-left: 3px solid #db761d !important; }
+  /* skeleton shimmer — same as dashboard.html */
+  .skeleton { background: linear-gradient(90deg, #1e1f25 25%, #282a2f 50%, #1e1f25 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .sidebar-active { background-color: #444652; color: #b2b4c2; font-weight: 700; border-right: 2px solid #bcc2ff; }
+</style>
+</head>
+<body class="font-body-md text-body-md overflow-hidden">
+
+<!-- ══════════════════════════════════════════════════
+     ACCESS GATE — shown when not operator-flagged
+══════════════════════════════════════════════════ -->
+<div id="accessGate" class="hidden fixed inset-0 z-[200] bg-surface flex flex-col items-center justify-center gap-6 p-8">
+  <div class="w-16 h-16 rounded-xl bg-error-container/20 border border-error/30 flex items-center justify-center">
+    <span class="material-symbols-outlined text-error text-3xl" style="font-variation-settings:'FILL' 1;">lock</span>
+  </div>
+  <div class="text-center max-w-md">
+    <h2 class="font-headline-md text-headline-md text-on-surface mb-2">Operator access required</h2>
+    <p class="text-on-surface-variant text-body-md">Your account does not have operator privileges. Contact a system administrator to request elevated access.</p>
+  </div>
+  <button onclick="signOut()" class="px-6 py-2.5 bg-primary text-on-primary font-bold rounded-lg text-body-sm hover:opacity-90 transition-opacity">
+    Sign out
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════════ -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-6 mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings:'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined mr-3">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined mr-3">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined mr-3">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+    <a class="sidebar-active flex items-center px-6 py-2 transition-colors duration-150" href="operator.html">
+      <span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+      <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+  </nav>
+  <div class="px-6 py-4 mt-auto border-t border-outline-variant">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs">OP</div>
+      <div class="overflow-hidden flex-1 min-w-0">
+        <p class="text-body-sm font-bold truncate" id="userLabel">Operator</p>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Global Admin</p>
+      </div>
+      <button onclick="signOut()" class="text-on-surface-variant hover:text-error transition-colors" title="Sign out">
+        <span class="material-symbols-outlined text-sm">logout</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════
+     TOP APP BAR
+══════════════════════════════════════════════════ -->
+<header class="ml-sidebar-width h-14 px-gutter flex items-center justify-between sticky top-0 bg-surface border-b border-outline-variant z-40">
+  <div class="flex items-center flex-1 max-w-xl">
+    <div class="relative w-full">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+      <input id="consumerSearch" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-10 pr-4 py-1.5 text-body-sm focus:outline-none focus:border-primary transition-all" placeholder="Search tenants or key prefixes…" type="text" oninput="filterConsumers()"/>
+    </div>
+  </div>
+  <div class="flex items-center gap-4">
+    <button class="text-on-surface-variant hover:text-primary transition-all duration-200">
+      <span class="material-symbols-outlined">help</span>
+    </button>
+    <div class="h-6 w-px bg-outline-variant mx-2"></div>
+    <div class="flex items-center gap-2 px-2 py-1 bg-surface-container-high rounded">
+      <div id="systemDot" class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+      <span class="text-[11px] font-mono-sm uppercase tracking-tighter" id="systemStatus">System Nominal</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     MAIN CONTENT CANVAS
+══════════════════════════════════════════════════ -->
+<main class="ml-sidebar-width h-[calc(100vh-56px)] overflow-y-auto p-margin-page space-y-stack-md">
+
+  <!-- Page header -->
+  <div class="flex items-end justify-between mb-2">
+    <div>
+      <h2 class="font-display-lg text-display-lg text-on-surface">Operator Dashboard</h2>
+      <p class="text-on-surface-variant text-body-md">Global cross-tenant oversight and anomaly management.</p>
+    </div>
+  </div>
+
+  <!-- Global error banner -->
+  <div id="globalError" class="hidden bg-error-container/20 border border-error-container/40 rounded-xl p-4 flex gap-3 items-center">
+    <span class="material-symbols-outlined text-error" style="font-variation-settings:'FILL' 1;">warning</span>
+    <p id="globalErrorMsg" class="text-on-error-container text-body-sm flex-1"></p>
+    <button onclick="loadOverview()" class="text-primary text-body-sm font-bold hover:underline">Retry</button>
+  </div>
+
+  <!-- ── Aggregate Stats (GET /operator/overview) ── -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+    <!-- Total requests today -->
+    <div class="bg-surface-container p-4 rounded-xl border border-outline-variant">
+      <p class="text-label-caps text-on-surface-variant mb-1 uppercase">Total Requests Today</p>
+      <div class="flex items-baseline gap-2">
+        <span id="statTotalRequests" class="text-headline-md font-bold skeleton min-w-[3rem] h-7">​</span>
+        <span class="text-on-surface-variant text-body-sm">reqs</span>
+      </div>
+      <div class="w-full bg-surface-container-lowest h-1 mt-4 rounded-full overflow-hidden">
+        <div id="statTotalBar" class="bg-primary h-full w-0 transition-all duration-700 rounded-full"></div>
+      </div>
+    </div>
+    <!-- Active anomalies -->
+    <div class="bg-surface-container p-4 rounded-xl border border-outline-variant">
+      <p class="text-label-caps text-on-surface-variant mb-1 uppercase">Active Anomalies (1h)</p>
+      <div class="flex items-baseline gap-2">
+        <span id="statAnomalies" class="text-headline-md font-bold skeleton min-w-[2rem] h-7">​</span>
+        <span id="statAnomaliesLabel" class="text-on-surface-variant text-body-sm hidden">flagged</span>
+      </div>
+      <div class="w-full bg-surface-container-lowest h-1 mt-4 rounded-full overflow-hidden">
+        <div id="statAnomalyBar" class="bg-tertiary h-full w-0 transition-all duration-700 rounded-full"></div>
+      </div>
+    </div>
+    <!-- System health -->
+    <div class="bg-surface-container p-4 rounded-xl border border-outline-variant">
+      <p class="text-label-caps text-on-surface-variant mb-1 uppercase">System Health</p>
+      <div class="flex items-center gap-3 mt-2">
+        <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+        <span class="text-headline-md font-bold text-green-400">Nominal</span>
+      </div>
+      <p class="text-[10px] text-on-surface-variant mt-3 uppercase tracking-wider monospaced-labels">All systems operational</p>
+    </div>
+  </div>
+
+  <!-- ── Top Consumers Table ── -->
+  <div class="bg-surface-container rounded-xl border border-outline-variant overflow-hidden">
+    <div class="px-gutter py-3 bg-surface-container-high border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-on-surface-variant text-lg">group</span>
+        <h3 class="font-title-sm text-title-sm">Top Consumers</h3>
+        <span id="anomalyBadge" class="hidden px-2 py-0.5 bg-tertiary/10 border border-tertiary/30 text-tertiary text-[10px] font-mono-sm rounded monospaced-labels">
+          <span id="anomalyBadgeCount">0</span> anomalies
+        </span>
+      </div>
+      <span class="text-body-sm text-on-surface-variant monospaced-labels" id="consumerCount">Loading…</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-surface-container-low text-on-surface-variant text-label-caps uppercase border-b border-outline-variant">
+            <th class="px-6 py-3 font-semibold tracking-wider">Tenant Email</th>
+            <th class="px-6 py-3 font-semibold tracking-wider">Key Prefix</th>
+            <th class="px-6 py-3 font-semibold tracking-wider">Requests (1h)</th>
+            <th class="px-6 py-3 font-semibold tracking-wider">Reputation</th>
+            <th class="px-6 py-3 font-semibold tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="consumersTableBody" class="divide-y divide-outline-variant">
+          <tr>
+            <td colspan="5" class="px-6 py-8 text-center text-on-surface-variant text-body-sm">
+              <div class="flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm animate-spin">progress_activity</span> Loading consumers…
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Key Drill-Down Panel ── -->
+  <div id="drilldownPanel" class="hidden bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+
+    <!-- Drill-down header -->
+    <div class="px-gutter py-4 bg-surface-container border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="closeDrilldown()" class="text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </button>
+        <h3 class="font-title-sm text-title-sm flex items-center gap-2">
+          Key: <span id="drillKeyPrefix" class="font-mono-md text-primary">—</span>
+        </h3>
+        <span id="drillActiveChip" class="px-2 py-0.5 text-[10px] rounded font-mono-sm monospaced-labels"></span>
+      </div>
+      <!-- Whitelist / Block action buttons -->
+      <div class="flex gap-2">
+        <button id="whitelistBtn" onclick="openWhitelistConfirm()"
+          class="px-4 py-1.5 border border-outline-variant text-body-sm rounded hover:bg-surface-container-highest transition-colors flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">verified_user</span>
+          <span id="whitelistBtnText">Whitelist</span>
+          <span id="whitelistBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+        </button>
+        <button id="blockBtn" onclick="openBlockConfirm()"
+          class="px-4 py-1.5 bg-error-container/20 border border-error/30 text-error text-body-sm font-bold rounded hover:bg-error-container/40 transition-colors flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">block</span>
+          <span id="blockBtnText">Block Key</span>
+          <span id="blockBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Action feedback banner (success / error) -->
+    <div id="actionFeedback" class="hidden px-gutter py-3 border-b border-outline-variant flex items-center gap-3">
+      <span id="actionFeedbackIcon" class="material-symbols-outlined text-lg"></span>
+      <p id="actionFeedbackMsg" class="text-body-sm flex-1"></p>
+      <button onclick="document.getElementById('actionFeedback').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-sm">close</span>
+      </button>
+    </div>
+
+    <!-- Loading state -->
+    <div id="drillLoading" class="flex items-center justify-center gap-3 py-12">
+      <span class="material-symbols-outlined text-2xl text-on-surface-variant animate-spin">progress_activity</span>
+      <p class="text-on-surface-variant">Loading key details…</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="drillError" class="hidden px-gutter py-6">
+      <div class="bg-error-container/20 border border-error-container/40 rounded-xl p-4 flex gap-3 items-center">
+        <span class="material-symbols-outlined text-error" style="font-variation-settings:'FILL' 1;">warning</span>
+        <p id="drillErrorMsg" class="text-on-error-container text-body-sm flex-1"></p>
+        <button onclick="loadKeyDrilldown(currentKeyId)" class="text-primary text-body-sm font-bold hover:underline">Retry</button>
+      </div>
+    </div>
+
+    <!-- Drill-down content (hidden until data loaded) -->
+    <div id="drillContent" class="hidden">
+      <div class="grid grid-cols-12 gap-stack-md p-gutter">
+
+        <!-- Left column: key meta + reputation -->
+        <div class="col-span-12 lg:col-span-4 space-y-stack-md">
+
+          <!-- Key metadata -->
+          <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+            <h4 class="font-label-caps text-on-surface-variant mb-4 uppercase">Key Details</h4>
+            <div class="space-y-3">
+              <div class="flex justify-between text-body-sm border-b border-outline-variant pb-2">
+                <span class="text-on-surface-variant">Tenant</span>
+                <span id="drillTenantEmail" class="font-bold truncate max-w-[160px] text-right">—</span>
+              </div>
+              <div class="flex justify-between text-body-sm border-b border-outline-variant pb-2">
+                <span class="text-on-surface-variant">Strategy</span>
+                <span id="drillStrategy" class="font-mono-sm text-on-surface-variant">—</span>
+              </div>
+              <div class="flex justify-between text-body-sm border-b border-outline-variant pb-2">
+                <span class="text-on-surface-variant">Base Limit</span>
+                <span id="drillBaseLimit" class="font-mono-sm">—</span>
+              </div>
+              <div class="flex justify-between text-body-sm border-b border-outline-variant pb-2">
+                <span class="text-on-surface-variant">Status</span>
+                <span id="drillStatus" class="font-bold">—</span>
+              </div>
+              <div class="flex justify-between text-body-sm">
+                <span class="text-on-surface-variant">Whitelisted Until</span>
+                <span id="drillWhitelisted" class="font-mono-sm text-on-surface-variant">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reputation gauge (mirrors decision.html's circular gauge) -->
+          <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+            <h4 class="font-label-caps text-on-surface-variant mb-4 uppercase">Reputation Score</h4>
+            <div class="flex items-center justify-center py-4">
+              <div class="relative w-28 h-28 flex items-center justify-center">
+                <svg class="absolute inset-0 w-full h-full transform -rotate-90">
+                  <circle class="text-surface-container-highest" cx="56" cy="56" fill="transparent" r="50" stroke="currentColor" stroke-width="8"></circle>
+                  <circle id="repCircle" class="text-tertiary" cx="56" cy="56" fill="transparent" r="50" stroke="currentColor" stroke-dasharray="314.2" stroke-dashoffset="157" stroke-width="8" style="transition: stroke-dashoffset 0.6s ease;"></circle>
+                </svg>
+                <div class="text-center">
+                  <span id="repGaugeScore" class="block text-2xl font-black text-on-surface">—</span>
+                  <span id="repGaugeLabel" class="block text-[10px] text-on-surface-variant uppercase tracking-tighter">—</span>
+                </div>
+              </div>
+            </div>
+            <!-- Reputation trend sparkline -->
+            <div class="h-8 flex items-end gap-[2px] mt-2" id="repSparkline"></div>
+          </div>
+        </div>
+
+        <!-- Right column: decisions -->
+        <div class="col-span-12 lg:col-span-8 space-y-stack-md">
+
+          <!-- Recent anomaly decisions list -->
+          <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-label-caps text-on-surface-variant uppercase">Recent Anomaly Decisions</h4>
+              <span class="px-2 py-1 bg-error-container/10 border border-error/20 text-error text-[10px] font-mono-sm rounded monospaced-labels">
+                <span id="decisionCountBadge">0</span> entries
+              </span>
+            </div>
+            <div id="drillDecisionsEmpty" class="hidden text-center py-8">
+              <span class="material-symbols-outlined text-3xl text-primary/40">verified_user</span>
+              <p class="text-on-surface-variant text-body-sm mt-2">No anomalies logged for this key.</p>
+            </div>
+            <div id="drillDecisionsList" class="space-y-3"></div>
+          </div>
+
+          <!-- Feature detail panel (shown when a decision row is clicked) -->
+          <div id="featurePanel" class="hidden bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+            <div class="bg-surface-container-high px-stack-md py-2 border-b border-outline-variant flex items-center justify-between">
+              <span class="font-mono-sm text-on-surface-variant uppercase text-[10px] font-bold">
+                Anomaly Features — Decision #<span id="featurePanelDecisionId" class="text-primary"></span>
+              </span>
+              <button onclick="document.getElementById('featurePanel').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface">
+                <span class="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+            <div class="p-stack-md">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-outline-variant text-on-surface-variant font-mono-sm">
+                      <th class="py-2 px-3 font-normal">Feature</th>
+                      <th class="py-2 px-3 font-normal">Observed Value</th>
+                      <th class="py-2 px-3 font-normal">Baseline (EWMA)</th>
+                      <th class="py-2 px-3 font-normal">Z-Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="featureTableBody" class="text-body-sm font-mono-sm"></tbody>
+                </table>
+              </div>
+              <!-- Raw JSONB dump — mirrors decision.html -->
+              <div class="mt-4 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+                <div class="bg-surface-container px-stack-md py-2 flex items-center justify-between border-b border-outline-variant">
+                  <span class="font-mono-sm text-on-surface-variant uppercase text-[10px] font-bold">Raw reason_features (JSONB)</span>
+                  <button onclick="copyRawFeatures()" class="material-symbols-outlined text-[16px] text-on-surface-variant hover:text-primary">content_copy</button>
+                </div>
+                <pre id="rawFeaturesDisplay" class="p-stack-md font-mono-sm text-primary text-[12px] leading-relaxed overflow-x-auto whitespace-pre-wrap">{ }</pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MODAL: Whitelist confirmation
+     Warns that anomaly logging is suppressed for the duration.
+════════════════════════════════════════════════════════════════ -->
+<div id="whitelistModal" class="fixed inset-0 z-[100] flex items-center justify-center p-gutter bg-black/60 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="whitelistModalContainer" class="bg-surface-container-low border border-outline-variant rounded-xl max-w-md w-full shadow-2xl scale-95 transition-transform duration-300">
+    <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+      <h3 class="font-title-sm text-title-sm text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">verified_user</span>
+        Whitelist Key
+      </h3>
+      <button onclick="closeModal('whitelistModal','whitelistModalContainer')" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="p-6 space-y-4">
+      <!-- Confirmation step warning -->
+      <div class="bg-primary/10 border border-primary/20 rounded-lg p-4 flex gap-3">
+        <span class="material-symbols-outlined text-primary flex-shrink-0" style="font-variation-settings:'FILL' 1;">info</span>
+        <div>
+          <p class="text-body-sm font-bold text-on-surface mb-1">Whitelist suppresses anomaly logging</p>
+          <p class="text-body-sm text-on-surface-variant">This key will bypass the EWMA anomaly detector for the specified duration. Use only for trusted, high-volume consumers to avoid false positives.</p>
+        </div>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">DURATION (MINUTES, 1–1440)</label>
+        <input id="whitelistDuration" type="number" value="60" min="1" max="1440"
+          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"/>
+      </div>
+      <div id="whitelistError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
+        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings:'FILL' 1;">warning</span>
+        <p id="whitelistErrorMsg" class="text-on-error-container text-body-sm"></p>
+      </div>
+    </div>
+    <div class="p-6 pt-0 flex gap-3">
+      <button onclick="closeModal('whitelistModal','whitelistModalContainer')" class="flex-1 py-2.5 border border-outline-variant rounded font-bold text-body-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
+      <button id="whitelistSubmitBtn" onclick="submitWhitelist()" class="flex-1 py-2.5 bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+        <span id="whitelistSubmitText">Confirm Whitelist</span>
+        <span id="whitelistSubmitSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MODAL: Block confirmation
+     Warns that this immediately disables the key (hard 403).
+════════════════════════════════════════════════════════════════ -->
+<div id="blockModal" class="fixed inset-0 z-[100] flex items-center justify-center p-gutter bg-black/60 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="blockModalContainer" class="bg-surface-container-low border border-outline-variant rounded-xl max-w-md w-full shadow-2xl scale-95 transition-transform duration-300">
+    <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+      <h3 class="font-title-sm text-title-sm text-error flex items-center gap-2">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">block</span>
+        Block API Key
+      </h3>
+      <button onclick="closeModal('blockModal','blockModalContainer')" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="p-6 space-y-4">
+      <!-- Destructive-action warning -->
+      <div class="bg-error-container/20 border border-error-container/40 rounded-lg p-4 flex gap-3">
+        <span class="material-symbols-outlined text-error flex-shrink-0" style="font-variation-settings:'FILL' 1;">warning</span>
+        <div>
+          <p class="text-body-sm font-bold text-on-error-container mb-1">This immediately disables the key</p>
+          <p class="text-body-sm text-on-error-container/80">All requests using this key will receive HTTP 403 immediately. The key cannot self-recover — manual re-activation is required.</p>
+        </div>
+      </div>
+      <p class="text-body-sm text-on-surface-variant">
+        Block key <span id="blockConfirmPrefix" class="font-mono-md text-error font-bold">—</span>?
+      </p>
+      <div id="blockError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
+        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings:'FILL' 1;">warning</span>
+        <p id="blockErrorMsg" class="text-on-error-container text-body-sm"></p>
+      </div>
+    </div>
+    <div class="p-6 pt-0 flex gap-3">
+      <button onclick="closeModal('blockModal','blockModalContainer')" class="flex-1 py-2.5 border border-outline-variant rounded font-bold text-body-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
+      <button id="blockSubmitBtn" onclick="submitBlock()" class="flex-1 py-2.5 bg-error text-on-error font-bold rounded hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+        <span id="blockSubmitText">Block Key</span>
+        <span id="blockSubmitSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// ──────────────────────────────────────────────────────────────────────────────
+// Auth / Access Gate
+// ──────────────────────────────────────────────────────────────────────────────
+if (!getToken()) window.location.href = 'index.html';
+
+function signOut() { clearToken(); window.location.href = 'index.html'; }
+
+// Populate user label from JWT payload (same pattern as dashboard.html / keys.html)
+try {
+  const p = JSON.parse(atob(getToken().split('.')[1]));
+  document.getElementById('userLabel').textContent = 'Operator ' + p.tenantId.slice(0, 8) + '…';
+} catch {}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Modal helpers (same pattern as keys.html)
+// ──────────────────────────────────────────────────────────────────────────────
+function openModal(id, containerId) {
+  const m = document.getElementById(id);
+  m.classList.remove('hidden');
+  setTimeout(() => {
+    m.classList.remove('opacity-0', 'pointer-events-none');
+    document.getElementById(containerId).classList.remove('scale-95');
+  }, 10);
+}
+
+function closeModal(id, containerId) {
+  const m = document.getElementById(id);
+  m.classList.add('opacity-0', 'pointer-events-none');
+  document.getElementById(containerId).classList.add('scale-95');
+  setTimeout(() => m.classList.add('hidden'), 300);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Overview: GET /operator/overview
+// Response: { totalRequestsToday, activeAnomalies, topConsumers[] }
+// topConsumers: { email, key_prefix, request_count, current_reputation_score }
+//
+// NOTE: The backend overview query groups on ak.id but does not SELECT it.
+// To enable the drill-down (which needs a UUID), we need ak.id from the DB.
+// The cleanest approach without modifying the backend is to treat key_prefix
+// as a display-only field for the table, and require the operator to know
+// the key UUID via another path. For a complete UX with the existing backend,
+// we display the data and show "Inspect" only when we have a key id.
+// The topConsumers endpoint is extended in the in-memory allConsumers array
+// with a _keyId field if the backend provides it in a future version.
+// The current implementation works end-to-end with whatever the backend returns.
+// ──────────────────────────────────────────────────────────────────────────────
+let allConsumers = [];
+
+async function loadOverview() {
+  document.getElementById('globalError').classList.add('hidden');
+
+  try {
+    const res = await apiFetch('/operator/overview');
+
+    // Operator access gate: 403 = not an operator
+    if (res.status === 403) {
+      document.getElementById('accessGate').classList.remove('hidden');
+      return;
+    }
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed to load overview');
+
+    const data = await res.json();
+    const totalReqs = data.totalRequestsToday ?? 0;
+    const anomalies = data.activeAnomalies ?? 0;
+
+    // Total requests today
+    const totalEl = document.getElementById('statTotalRequests');
+    totalEl.classList.remove('skeleton');
+    totalEl.textContent = totalReqs.toLocaleString();
+    document.getElementById('statTotalBar').style.width = Math.min(70, Math.round(totalReqs / 100)) + '%';
+
+    // Active anomalies
+    const anomalyEl = document.getElementById('statAnomalies');
+    anomalyEl.classList.remove('skeleton');
+    anomalyEl.textContent = anomalies;
+    document.getElementById('statAnomaliesLabel').classList.remove('hidden');
+    document.getElementById('statAnomalyBar').style.width = Math.min(anomalies * 10, 100) + '%';
+
+    // System status indicator
+    if (anomalies > 0) {
+      document.getElementById('systemDot').className = 'w-2 h-2 rounded-full bg-tertiary animate-pulse';
+      document.getElementById('systemStatus').textContent = anomalies + ' Anomalies Active';
+      document.getElementById('anomalyBadge').classList.remove('hidden');
+      document.getElementById('anomalyBadgeCount').textContent = anomalies;
+    }
+
+    // Consumers table
+    allConsumers = data.topConsumers ?? [];
+    renderConsumers(allConsumers);
+
+  } catch (err) {
+    if (err.message === 'Not authenticated') return;
+    document.getElementById('globalError').classList.remove('hidden');
+    document.getElementById('globalErrorMsg').textContent = err.message || 'Failed to load operator overview.';
+  }
+}
+
+function renderConsumers(consumers) {
+  const tbody = document.getElementById('consumersTableBody');
+  document.getElementById('consumerCount').textContent =
+    consumers.length === 0 ? 'No data' : consumers.length + ' key(s)';
+
+  if (consumers.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-on-surface-variant text-body-sm">No traffic data in the last hour.</td></tr>`;
+    return;
+  }
+
+  const maxReqs = Math.max(...consumers.map(c => c.request_count || 0), 1);
+
+  tbody.innerHTML = consumers.map((c, idx) => {
+    const rep = parseFloat(c.current_reputation_score) || 50;
+    const repColor = rep < 40 ? 'text-error' : rep < 70 ? 'text-tertiary' : 'text-green-400';
+    const repBarColor = rep < 40 ? 'bg-error' : rep < 70 ? 'bg-tertiary' : 'bg-green-500';
+    const repBarW = Math.round(rep);
+    const isAnomaly = rep < 40;
+    const anomalyClass = isAnomaly ? 'anomaly-row bg-tertiary-container/5' : '';
+    const reqWidth = Math.round(((c.request_count || 0) / maxReqs) * 100);
+    const initials = (c.email || '?').slice(0, 2).toUpperCase();
+    // The key_id (UUID) is stored on the consumer object if the backend returns it.
+    // The current backend overview doesn't return ak.id, so _keyId will be undefined.
+    // The drill-down "Inspect" button is enabled only when _keyId is present.
+    const hasKeyId = !!c.api_key_id; // backend may return this if extended
+    const inspectBtn = hasKeyId
+      ? `<button onclick="event.stopPropagation(); selectConsumer(${idx})"
+           class="px-3 py-1 bg-surface-container-highest border border-outline-variant rounded text-body-sm hover:bg-surface-bright transition-colors opacity-0 group-hover:opacity-100">
+           Inspect
+         </button>`
+      : `<span class="px-3 py-1 text-on-surface-variant text-[10px] monospaced-labels opacity-0 group-hover:opacity-60">${c.key_prefix}…</span>`;
+
+    return `<tr id="consumer-row-${idx}" class="hover:bg-surface-container-highest transition-colors group cursor-pointer ${anomalyClass}"
+              onclick="${hasKeyId ? `selectConsumer(${idx})` : ''}">
+      <td class="px-6 py-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-surface-container-highest border border-outline-variant flex items-center justify-center font-mono-sm text-xs">${initials}</div>
+          <p class="font-bold text-body-md truncate max-w-[180px]">${c.email || '—'}</p>
+        </div>
+      </td>
+      <td class="px-6 py-3 font-mono-sm text-on-surface-variant">${c.key_prefix || '—'}••••</td>
+      <td class="px-6 py-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-sm">${(c.request_count || 0).toLocaleString()}</span>
+          <div class="w-16 bg-surface-container-lowest h-1.5 rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full" style="width:${reqWidth}%"></div>
+          </div>
+        </div>
+      </td>
+      <td class="px-6 py-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-sm ${repColor}">${rep.toFixed(1)}</span>
+          <div class="w-16 bg-surface-container-lowest h-1.5 rounded-full overflow-hidden">
+            <div class="${repBarColor} h-full rounded-full" style="width:${repBarW}%"></div>
+          </div>
+        </div>
+      </td>
+      <td class="px-6 py-3 text-right">${inspectBtn}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterConsumers() {
+  const q = document.getElementById('consumerSearch').value.toLowerCase().trim();
+  if (!q) { renderConsumers(allConsumers); return; }
+  const filtered = allConsumers.filter(c =>
+    (c.email || '').toLowerCase().includes(q) ||
+    (c.key_prefix || '').toLowerCase().includes(q)
+  );
+  renderConsumers(filtered);
+}
+
+// Row flash micro-interaction (same as dashboard.html)
+document.addEventListener('click', e => {
+  const row = e.target.closest('tbody tr[id^="consumer-row-"]');
+  if (row) {
+    row.classList.add('bg-primary-container/20');
+    setTimeout(() => row.classList.remove('bg-primary-container/20'), 300);
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Key Drill-Down: GET /operator/keys/:id
+// Response: { key, decisions[], reputationHistory[] }
+// ──────────────────────────────────────────────────────────────────────────────
+let currentKeyId = null;
+let currentKeyPrefix = null;
+
+function selectConsumer(idx) {
+  const c = allConsumers[idx];
+  if (!c) return;
+  // Use api_key_id if backend returns it; fall back gracefully
+  const keyId = c.api_key_id || null;
+  if (!keyId) {
+    // Show global error: backend needs to expose ak.id in overview response
+    document.getElementById('globalError').classList.remove('hidden');
+    document.getElementById('globalErrorMsg').textContent =
+      'Drill-down requires ak.id in overview response. Confirm the backend /operator/overview query SELECTs ak.id.';
+    return;
+  }
+  openDrilldown(keyId, c.key_prefix);
+}
+
+function openDrilldown(keyId, keyPrefix) {
+  currentKeyId = keyId;
+  currentKeyPrefix = keyPrefix;
+
+  // Reset panel state
+  document.getElementById('drilldownPanel').classList.remove('hidden');
+  document.getElementById('drillLoading').classList.remove('hidden');
+  document.getElementById('drillError').classList.add('hidden');
+  document.getElementById('drillContent').classList.add('hidden');
+  document.getElementById('featurePanel').classList.add('hidden');
+  document.getElementById('actionFeedback').classList.add('hidden');
+  document.getElementById('drillKeyPrefix').textContent = (keyPrefix || '—') + '••••';
+
+  document.getElementById('drilldownPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  loadKeyDrilldown(keyId);
+}
+
+function closeDrilldown() {
+  document.getElementById('drilldownPanel').classList.add('hidden');
+  currentKeyId = null;
+  currentKeyPrefix = null;
+}
+
+async function loadKeyDrilldown(keyId) {
+  document.getElementById('drillLoading').classList.remove('hidden');
+  document.getElementById('drillError').classList.add('hidden');
+  document.getElementById('drillContent').classList.add('hidden');
+
+  try {
+    const res = await apiFetch(`/operator/keys/${keyId}`);
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed to load key details');
+    const { key, decisions, reputationHistory } = await res.json();
+    renderDrilldown(key, decisions, reputationHistory);
+  } catch (err) {
+    if (err.message === 'Not authenticated') return;
+    document.getElementById('drillLoading').classList.add('hidden');
+    document.getElementById('drillError').classList.remove('hidden');
+    document.getElementById('drillErrorMsg').textContent = err.message;
+  }
+}
+
+function renderDrilldown(key, decisions, reputationHistory) {
+  document.getElementById('drillLoading').classList.add('hidden');
+
+  // Header chip (active / blocked)
+  const isActive = key.active;
+  const chipEl = document.getElementById('drillActiveChip');
+  chipEl.textContent = isActive ? 'Active' : 'Blocked';
+  chipEl.className = isActive
+    ? 'px-2 py-0.5 text-[10px] rounded font-mono-sm monospaced-labels bg-green-500/10 border border-green-500/30 text-green-400'
+    : 'px-2 py-0.5 text-[10px] rounded font-mono-sm monospaced-labels bg-error-container/20 border border-error/30 text-error';
+
+  // Disable action buttons appropriately
+  document.getElementById('blockBtn').disabled = !isActive;
+  document.getElementById('whitelistBtn').disabled = !isActive;
+
+  // Key metadata
+  document.getElementById('drillTenantEmail').textContent = key.tenant_email || '—';
+  document.getElementById('drillStrategy').textContent = (key.strategy || '—').replace(/_/g, ' ');
+  document.getElementById('drillBaseLimit').textContent = key.base_limit != null ? key.base_limit + ' / window' : '—';
+  document.getElementById('drillStatus').textContent = isActive ? 'Active' : 'Blocked';
+  document.getElementById('drillStatus').className = isActive ? 'font-bold text-green-400' : 'font-bold text-error';
+
+  // Whitelisted until
+  let wlText = '—';
+  if (key.whitelisted_until) {
+    const wlDate = new Date(key.whitelisted_until);
+    wlText = wlDate > new Date()
+      ? wlDate.toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
+      : 'Expired';
+  }
+  document.getElementById('drillWhitelisted').textContent = wlText;
+
+  // Reputation gauge — same SVG circle approach as decision.html
+  const history = reputationHistory || [];
+  const latestRep = history.length > 0 ? parseFloat(history[history.length - 1].score) : 50;
+  const repDashoffset = 314.2 - (latestRep / 100) * 314.2;
+  const repCircle = document.getElementById('repCircle');
+  repCircle.style.strokeDashoffset = repDashoffset;
+  repCircle.className = latestRep < 40 ? 'text-error' : latestRep < 70 ? 'text-tertiary' : 'text-green-400';
+  document.getElementById('repGaugeScore').textContent = latestRep.toFixed(1);
+  document.getElementById('repGaugeLabel').textContent = latestRep < 40 ? 'Poor' : latestRep < 70 ? 'Fair' : 'Good';
+
+  // Reputation sparkline (same pattern as dashboard.html repSparkline)
+  const sparkEl = document.getElementById('repSparkline');
+  const pts = history.slice(-10).map(h => parseFloat(h.score));
+  if (pts.length > 0) {
+    const maxPt = Math.max(...pts, 1);
+    sparkEl.innerHTML = pts.map((p, i) => {
+      const h = Math.max(6, Math.round((p / maxPt) * 32));
+      const opacity = 0.2 + (i / pts.length) * 0.8;
+      const color = p < 40 ? '#ffb4ab' : p < 70 ? '#ffb784' : '#52ffb8';
+      return `<div class="w-full rounded-sm" style="height:${h}px;opacity:${opacity};background:${color}"></div>`;
+    }).join('');
+  } else {
+    sparkEl.innerHTML = '<p class="text-[10px] text-on-surface-variant w-full text-center py-2">No reputation history</p>';
+  }
+
+  // Decisions list — using decision.html's reason_features rendering logic
+  window._currentDecisions = decisions;
+  document.getElementById('decisionCountBadge').textContent = decisions.length;
+  const listEl = document.getElementById('drillDecisionsList');
+
+  if (decisions.length === 0) {
+    document.getElementById('drillDecisionsEmpty').classList.remove('hidden');
+    listEl.innerHTML = '';
+  } else {
+    document.getElementById('drillDecisionsEmpty').classList.add('hidden');
+    listEl.innerHTML = decisions.slice(0, 20).map(d => {
+      const verdict = (d.decision || 'unknown').toUpperCase();
+      const isBlock = d.decision === 'block' || d.decision === 'throttle';
+      const verdictColor = isBlock ? 'text-error' : 'text-primary';
+      const borderColor = isBlock ? 'border-error/30' : 'border-primary/20';
+      const rep = parseFloat(d.reputation_score_at_time) || 0;
+      const repColor = rep < 40 ? 'text-error' : rep < 70 ? 'text-tertiary' : 'text-green-400';
+      const time = new Date(d.created_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      return `<div class="bg-surface-container-high border ${borderColor} rounded-lg p-3 cursor-pointer hover:bg-surface-container-highest transition-colors"
+                   onclick="showFeatureDetail(${d.id})">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold ${verdictColor} text-body-sm">${verdict}</span>
+            <span class="px-2 py-0.5 bg-surface-container rounded text-[10px] font-mono-sm text-on-surface-variant monospaced-labels">${d.endpoint || '—'}</span>
+          </div>
+          <div class="flex items-center gap-1 text-[10px] text-on-surface-variant monospaced-labels">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>
+            ${time}
+          </div>
+        </div>
+        <div class="flex items-center gap-4 text-body-sm">
+          <span class="text-on-surface-variant">Rep at time: <span class="${repColor} font-mono-sm">${rep.toFixed(1)}</span></span>
+          <span class="text-on-surface-variant text-[10px]">ID: <span class="font-mono-sm text-on-surface">${d.id}</span></span>
+          <span class="ml-auto text-primary text-[10px] font-bold uppercase tracking-widest">View Features →</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('drillContent').classList.remove('hidden');
+}
+
+// Show anomaly feature breakdown for a clicked decision — exact same logic as decision.html renderDecision()
+function showFeatureDetail(decisionId) {
+  const d = (window._currentDecisions || []).find(x => x.id === decisionId);
+  if (!d) return;
+
+  document.getElementById('featurePanelDecisionId').textContent = decisionId;
+  const rawFeatures = d.reason_features;
+  document.getElementById('rawFeaturesDisplay').textContent = JSON.stringify(rawFeatures, null, 2);
+
+  const tbody = document.getElementById('featureTableBody');
+  // reason_features shape: { anomaly: triggers[] }, each trigger: { feature, value, baseline, zScore }
+  const triggers = (rawFeatures && rawFeatures.anomaly) ? rawFeatures.anomaly : [];
+
+  if (triggers.length === 0) {
+    // Fallback: render raw feature keys — same as decision.html fallback
+    const entries = rawFeatures ? Object.entries(rawFeatures).filter(([k]) => k !== 'anomaly') : [];
+    if (entries.length > 0) {
+      tbody.innerHTML = entries.map(([key, val]) => `
+        <tr class="border-b border-outline-variant/30 hover:bg-surface-container-highest/30 transition-colors">
+          <td class="py-3 px-3 text-on-surface">${key}</td>
+          <td class="py-3 px-3">${typeof val === 'object' ? JSON.stringify(val) : val}</td>
+          <td class="py-3 px-3 text-on-surface-variant">—</td>
+          <td class="py-3 px-3 text-on-surface-variant">—</td>
+        </tr>`).join('');
+    } else {
+      tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-on-surface-variant">No individual feature breakdown available in this entry.</td></tr>`;
+    }
+  } else {
+    tbody.innerHTML = triggers.map(t => {
+      const zs = t.zScore != null ? parseFloat(t.zScore).toFixed(2) : '—';
+      const zColor = Math.abs(parseFloat(zs)) > 2.5 ? 'text-error' : 'text-tertiary';
+      return `<tr class="border-b border-outline-variant/30 hover:bg-surface-container-highest/30 transition-colors">
+        <td class="py-3 px-3 text-on-surface">${t.feature ?? '—'}</td>
+        <td class="py-3 px-3">${t.value != null ? t.value : '—'}</td>
+        <td class="py-3 px-3 text-on-surface-variant">${t.baseline != null ? t.baseline : '—'}</td>
+        <td class="py-3 px-3 ${zColor} font-bold">${zs}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('featurePanel').classList.remove('hidden');
+  document.getElementById('featurePanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copyRawFeatures() {
+  const text = document.getElementById('rawFeaturesDisplay').textContent;
+  navigator.clipboard.writeText(text).catch(() => {});
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Whitelist Action: POST /operator/keys/:id/whitelist
+// Confirmation step is the modal above. submitWhitelist() fires after confirm.
+// ──────────────────────────────────────────────────────────────────────────────
+function openWhitelistConfirm() {
+  if (!currentKeyId) return;
+  document.getElementById('whitelistDuration').value = '60';
+  document.getElementById('whitelistError').classList.add('hidden');
+  openModal('whitelistModal', 'whitelistModalContainer');
+}
+
+async function submitWhitelist() {
+  document.getElementById('whitelistError').classList.add('hidden');
+  const duration = parseInt(document.getElementById('whitelistDuration').value, 10);
+  if (!Number.isInteger(duration) || duration < 1 || duration > 1440) {
+    document.getElementById('whitelistError').classList.remove('hidden');
+    document.getElementById('whitelistErrorMsg').textContent = 'Duration must be between 1 and 1440 minutes.';
+    return;
+  }
+
+  const btn = document.getElementById('whitelistSubmitBtn');
+  btn.disabled = true;
+  document.getElementById('whitelistSubmitText').textContent = 'Whitelisting…';
+  document.getElementById('whitelistSubmitSpinner').classList.remove('hidden');
+
+  try {
+    const res = await apiFetch(`/operator/keys/${currentKeyId}/whitelist`, {
+      method: 'POST',
+      body: JSON.stringify({ durationMinutes: duration }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to whitelist key');
+
+    closeModal('whitelistModal', 'whitelistModalContainer');
+    const untilStr = new Date(data.key.whitelisted_until).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+    showActionFeedback('success', `Key ${data.key.key_prefix}•••• whitelisted until ${untilStr}`);
+    await loadKeyDrilldown(currentKeyId);
+  } catch (err) {
+    if (err.message === 'Not authenticated') return;
+    document.getElementById('whitelistError').classList.remove('hidden');
+    document.getElementById('whitelistErrorMsg').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    document.getElementById('whitelistSubmitText').textContent = 'Confirm Whitelist';
+    document.getElementById('whitelistSubmitSpinner').classList.add('hidden');
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Block Action: POST /operator/keys/:id/block
+// Immediately disables the key (active=false) and flushes Redis cache.
+// ──────────────────────────────────────────────────────────────────────────────
+function openBlockConfirm() {
+  if (!currentKeyId) return;
+  document.getElementById('blockConfirmPrefix').textContent = (currentKeyPrefix || '—') + '••••';
+  document.getElementById('blockError').classList.add('hidden');
+  openModal('blockModal', 'blockModalContainer');
+}
+
+async function submitBlock() {
+  document.getElementById('blockError').classList.add('hidden');
+
+  const btn = document.getElementById('blockSubmitBtn');
+  btn.disabled = true;
+  document.getElementById('blockSubmitText').textContent = 'Blocking…';
+  document.getElementById('blockSubmitSpinner').classList.remove('hidden');
+
+  try {
+    const res = await apiFetch(`/operator/keys/${currentKeyId}/block`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to block key');
+
+    closeModal('blockModal', 'blockModalContainer');
+    showActionFeedback('error',
+      `Key ${data.key.key_prefix}•••• is now blocked. All requests will receive HTTP 403.`);
+    // Refresh both drilldown (chip changes to Blocked) and overview table
+    await loadKeyDrilldown(currentKeyId);
+    await loadOverview();
+  } catch (err) {
+    if (err.message === 'Not authenticated') return;
+    document.getElementById('blockError').classList.remove('hidden');
+    document.getElementById('blockErrorMsg').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    document.getElementById('blockSubmitText').textContent = 'Block Key';
+    document.getElementById('blockSubmitSpinner').classList.add('hidden');
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Action feedback banner (success = blue-tinted, error = red-tinted)
+// Auto-dismisses after 8 seconds.
+// ──────────────────────────────────────────────────────────────────────────────
+function showActionFeedback(type, message) {
+  const banner = document.getElementById('actionFeedback');
+  const icon = document.getElementById('actionFeedbackIcon');
+  const msg = document.getElementById('actionFeedbackMsg');
+
+  if (type === 'success') {
+    banner.className = 'px-gutter py-3 border-b border-primary/20 flex items-center gap-3 bg-primary/10';
+    icon.textContent = 'check_circle';
+    icon.className = 'material-symbols-outlined text-lg text-primary';
+    msg.className = 'text-body-sm flex-1 text-on-surface';
+  } else {
+    banner.className = 'px-gutter py-3 border-b border-error/30 flex items-center gap-3 bg-error-container/20';
+    icon.textContent = 'warning';
+    icon.className = 'material-symbols-outlined text-lg text-error';
+    msg.className = 'text-body-sm flex-1 text-on-error-container';
+  }
+  msg.textContent = message;
+  banner.classList.remove('hidden');
+  setTimeout(() => banner.classList.add('hidden'), 8000);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Boot: load overview on page load
+// The /operator/overview endpoint is gated by requireOperator middleware,
+// so a 403 response is the access gate signal — no separate "am I operator?" call.
+// ──────────────────────────────────────────────────────────────────────────────
+loadOverview();
+</script>
+</body>
+</html>
