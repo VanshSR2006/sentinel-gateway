@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Attack Simulation | API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318",
+          "surface-container-lowest": "#0c0e13",
+          "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25",
+          "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a",
+          "surface-variant": "#33353a",
+          "on-surface": "#e2e2e9",
+          "on-surface-variant": "#c5c5d7",
+          "outline-variant": "#454654",
+          "outline": "#8f8fa0",
+          "primary": "#bcc2ff",
+          "primary-container": "#7586ff",
+          "on-primary": "#001999",
+          "secondary-container": "#444652",
+          "on-secondary-container": "#b2b4c2",
+          "error": "#ffb4ab",
+          "error-container": "#93000a",
+          "tertiary": "#ffb784",
+          "tertiary-container": "#db761d",
+        },
+        spacing: {
+          "gutter": "16px",
+          "sidebar-width": "240px",
+          "margin-page": "32px",
+          "stack-sm": "8px",
+          "stack-md": "16px",
+        },
+        fontFamily: {
+          "body-sm": ["Inter"],
+          "body-md": ["Inter"],
+          "title-sm": ["Inter"],
+          "headline-md": ["Inter"],
+          "display-lg": ["Inter"],
+          "mono-sm": ["JetBrains Mono"],
+          "mono-md": ["JetBrains Mono"],
+          "label-caps": ["Inter"],
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #0B0D12;
+    color: #e2e2e9;
+    font-family: 'Inter', sans-serif;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+  .custom-border {
+    border: 1px solid #23283B;
+  }
+  .sidebar-active {
+    background-color: #444652;
+    color: #b2b4c2;
+    font-weight: 700;
+    border-right: 2px solid #bcc2ff;
+  }
+  .code-container {
+    background-color: #050608;
+    border: 1px solid #23283B;
+  }
+</style>
+</head>
+<body class="flex overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-gutter mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
+      <span class="material-symbols-outlined">admin_panel_settings</span>
+      <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Main Content Shell -->
+<main class="ml-sidebar-width h-screen flex flex-col overflow-y-auto bg-surface-container-lowest flex-1">
+  <!-- Top App Bar -->
+  <header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface border-b border-outline-variant">
+    <div class="flex items-center gap-4">
+      <h2 class="text-title-sm font-title-sm font-bold">Attack Simulation & Abuse Testing</h2>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="px-2.5 py-0.5 bg-tertiary-container/20 text-tertiary font-mono-sm text-xs rounded uppercase font-bold border border-tertiary/40">CLI Execution Mode</span>
+      <button onclick="loadAttackResults()" class="px-3 py-1 bg-surface-container border border-outline-variant rounded font-mono-sm text-xs hover:bg-surface-container-highest flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">refresh</span> Refresh Results
+      </button>
+    </div>
+  </header>
+
+  <!-- Content Canvas -->
+  <div class="p-margin-page space-y-stack-md max-w-container-max mx-auto w-full">
+    <!-- Informational Note -->
+    <div class="bg-surface-container border border-outline-variant p-4 rounded-lg flex items-start gap-4">
+      <span class="material-symbols-outlined text-tertiary text-2xl mt-0.5">security</span>
+      <div>
+        <h3 class="font-title-sm text-title-sm text-on-surface font-bold">CLI Attack Simulator</h3>
+        <p class="font-body-sm text-on-surface-variant max-w-3xl">
+          To maintain security boundaries, live traffic generation runs explicitly via the Node.js CLI tool (<code class="font-mono-sm text-primary">scripts/attack-simulator.js</code>). Select a vector below to view the command and inspect resulting decision logs in real time.
+        </p>
+      </div>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Simulator Controls & Command Generator -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-surface-container-low rounded-xl custom-border p-6 space-y-6">
+          <div class="flex justify-between items-center border-b border-outline-variant pb-3">
+            <span class="font-title-sm text-title-sm font-bold">Select Attack Vector</span>
+          </div>
+
+          <div class="space-y-3">
+            <button id="mode-burst" onclick="selectMode('burst-flood')" class="w-full p-4 text-left rounded-lg border border-[#5B6EF5] bg-[#1C202E] transition-all flex items-start justify-between">
+              <div>
+                <p class="font-bold text-body-md text-on-surface">1. Volumetric Burst Flood</p>
+                <p class="text-xs text-on-surface-variant mt-1">Fires rapid request spikes. Triggers HTTP 429 throttling & request_rate z-score anomaly.</p>
+              </div>
+              <span class="material-symbols-outlined text-[#5B6EF5]">bolt</span>
+            </button>
+
+            <button id="mode-cred" onclick="selectMode('credential-stuffing')" class="w-full p-4 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-[#5B6EF5] transition-all flex items-start justify-between">
+              <div>
+                <p class="font-bold text-body-md text-on-surface">2. Credential Stuffing Drip</p>
+                <p class="text-xs text-on-surface-variant mt-1">Slow drip of HTTP 401 errors. Degrades reputation score and triggers error_rate anomaly.</p>
+              </div>
+              <span class="material-symbols-outlined text-tertiary">lock_reset</span>
+            </button>
+
+            <button id="mode-scraper" onclick="selectMode('scripted-scraper')" class="w-full p-4 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-[#5B6EF5] transition-all flex items-start justify-between">
+              <div>
+                <p class="font-bold text-body-md text-on-surface">3. Scripted Scraper Bot</p>
+                <p class="text-xs text-on-surface-variant mt-1">Fixed 100ms exact intervals. Tests timing_variance bot detection without exceeding rate limits.</p>
+              </div>
+              <span class="material-symbols-outlined text-error">smart_toy</span>
+            </button>
+          </div>
+
+          <!-- CLI Command Box -->
+          <div class="space-y-2">
+            <label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Terminal Command</label>
+            <div class="code-container p-4 rounded-lg font-mono-sm text-xs flex justify-between items-center text-primary">
+              <code id="cliCmd">node scripts/attack-simulator.js --mode=burst-flood</code>
+              <button onclick="copyCmd()" class="text-on-surface-variant hover:text-on-surface" title="Copy to clipboard">
+                <span class="material-symbols-outlined text-sm">content_copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Results Feed -->
+      <div class="lg:col-span-7 bg-surface-container-low custom-border rounded-xl p-6 space-y-4 flex flex-col">
+        <div class="flex justify-between items-center border-b border-outline-variant pb-3">
+          <h3 class="font-title-sm text-title-sm font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#5B6EF5]">radar</span> Verification Log Feed
+          </h3>
+          <span class="text-xs font-mono-sm text-on-surface-variant">Live from GET /dashboard/tenant/decisions</span>
+        </div>
+
+        <div id="simDecisionsFeed" class="flex-1 space-y-3 max-h-[480px] overflow-y-auto font-mono-sm text-xs">
+          <div class="p-4 text-center text-on-surface-variant">Loading decision log entries…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="api.js"></script>
+<script>
+  let activeMode = 'burst-flood';
+
+  function selectMode(mode) {
+    activeMode = mode;
+    ['burst-flood', 'credential-stuffing', 'scripted-scraper'].forEach(m => {
+      const btn = document.getElementById(m === 'burst-flood' ? 'mode-burst' : m === 'credential-stuffing' ? 'mode-cred' : 'mode-scraper');
+      if (m === mode) {
+        btn.className = 'w-full p-4 text-left rounded-lg border border-[#5B6EF5] bg-[#1C202E] transition-all flex items-start justify-between';
+      } else {
+        btn.className = 'w-full p-4 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-[#5B6EF5] transition-all flex items-start justify-between';
+      }
+    });
+    document.getElementById('cliCmd').textContent = `node scripts/attack-simulator.js --mode=${mode}`;
+  }
+
+  function copyCmd() {
+    const text = document.getElementById('cliCmd').textContent;
+    navigator.clipboard.writeText(text);
+    alert('Copied command to clipboard:\n' + text);
+  }
+
+  async function loadAttackResults() {
+    try {
+      const res = await apiFetch('/dashboard/tenant/decisions');
+      if (!res.ok) {
+        document.getElementById('simDecisionsFeed').innerHTML = `<div class="p-4 text-center text-error">Failed to load decisions feed. Make sure tenant token is active.</div>`;
+        return;
+      }
+      const { decisions } = await res.json();
+      const feed = document.getElementById('simDecisionsFeed');
+
+      if (!decisions || decisions.length === 0) {
+        feed.innerHTML = `<div class="p-4 text-center text-on-surface-variant">No attack simulation decision logs recorded yet.<br/>Run <code class="text-primary font-bold">node scripts/attack-simulator.js --mode=burst-flood</code> in your shell!</div>`;
+        return;
+      }
+
+      feed.innerHTML = decisions.map((d, i) => `
+        <div class="p-3 bg-surface-container-lowest border border-outline-variant rounded space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="font-bold ${d.decision === 'throttle' ? 'text-error' : 'text-primary'}">[${d.decision.toUpperCase()}] ${d.endpoint}</span>
+            <span class="text-on-surface-variant text-[11px]">${new Date(d.created_at).toLocaleTimeString()}</span>
+          </div>
+          <p class="text-on-surface-variant text-[11px]">Key: <span class="text-on-surface">${d.key_prefix}••••</span> | Rep Score: <span class="text-tertiary font-bold">${Number(d.reputation_score_at_time || 50).toFixed(1)}</span></p>
+          <div class="text-[11px] text-on-surface-variant bg-surface-container/50 p-2 rounded mt-1 overflow-x-auto">
+            <code>${JSON.stringify(d.reason_features || {})}</code>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      document.getElementById('simDecisionsFeed').innerHTML = `<div class="p-4 text-center text-error">${err.message}</div>`;
+    }
+  }
+
+  loadAttackResults();
+  setInterval(loadAttackResults, 5000);
+</script>
+</body>
+</html>

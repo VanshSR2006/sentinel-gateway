@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Endpoint Cost Configuration | API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318",
+          "surface-container-lowest": "#0c0e13",
+          "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25",
+          "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a",
+          "surface-variant": "#33353a",
+          "on-surface": "#e2e2e9",
+          "on-surface-variant": "#c5c5d7",
+          "outline-variant": "#454654",
+          "outline": "#8f8fa0",
+          "primary": "#bcc2ff",
+          "primary-container": "#7586ff",
+          "on-primary": "#001999",
+          "secondary-container": "#444652",
+          "on-secondary-container": "#b2b4c2",
+          "error": "#ffb4ab",
+          "error-container": "#93000a",
+          "tertiary": "#ffb784",
+        },
+        spacing: {
+          "gutter": "16px",
+          "sidebar-width": "240px",
+          "margin-page": "32px",
+          "stack-sm": "8px",
+          "stack-md": "16px",
+          "stack-xs": "4px",
+        },
+        fontFamily: {
+          "body-sm": ["Inter"],
+          "body-md": ["Inter"],
+          "title-sm": ["Inter"],
+          "headline-md": ["Inter"],
+          "display-lg": ["Inter"],
+          "mono-sm": ["JetBrains Mono"],
+          "mono-md": ["JetBrains Mono"],
+          "label-caps": ["Inter"],
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #0B0D12;
+    color: #e2e2e9;
+    font-family: 'Inter', sans-serif;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+  td, th {
+    height: 40px;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .custom-border {
+    border: 1px solid #23283B;
+  }
+  .sidebar-active {
+    background-color: #444652;
+    color: #b2b4c2;
+    font-weight: 700;
+    border-right: 2px solid #bcc2ff;
+  }
+</style>
+</head>
+<body class="flex overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-gutter mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
+      <span class="material-symbols-outlined">admin_panel_settings</span>
+      <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Main Content Area -->
+<main class="ml-sidebar-width h-screen flex flex-col overflow-hidden bg-surface-container-lowest flex-1">
+  <!-- TopAppBar -->
+  <header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface border-b border-outline-variant">
+    <div class="flex items-center gap-4 flex-1">
+      <div class="relative w-full max-w-md">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+        <input id="searchFilter" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-10 pr-4 py-1.5 font-body-sm focus:outline-none focus:border-primary transition-colors text-body-sm" placeholder="Search endpoints..." type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-title-sm font-title-sm">Endpoint Cost & Strategy</span>
+    </div>
+  </header>
+
+  <!-- View Content -->
+  <div class="flex-1 overflow-y-auto p-margin-page no-scrollbar space-y-stack-md">
+    <!-- Explanatory Note -->
+    <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg flex gap-4">
+      <div class="text-[#5B6EF5] mt-0.5">
+        <span class="material-symbols-outlined text-2xl">info</span>
+      </div>
+      <div class="space-y-1">
+        <h2 class="font-title-sm text-title-sm text-on-surface font-bold">Endpoint Cost & Strategy Configuration</h2>
+        <p class="font-body-sm text-on-surface-variant max-w-3xl">
+          Define execution weights and rate-limiting strategies per route. 
+          Cost weights directly impact token depletion in your global budget. 
+          Higher weights increase latency priority but consume more resources per call.
+        </p>
+      </div>
+    </div>
+
+    <!-- Dashboard Table Container -->
+    <div class="flex flex-col border border-outline-variant bg-surface rounded-lg overflow-hidden">
+      <div class="p-4 flex items-center justify-between border-b border-outline-variant">
+        <div class="flex items-center gap-4">
+          <h3 class="font-title-sm text-title-sm font-bold">Active Endpoints</h3>
+          <span id="endpointCountBadge" class="px-2 py-0.5 bg-surface-container-highest text-on-surface-variant font-mono-sm rounded text-[10px]">LOADING…</span>
+        </div>
+        <button onclick="toggleRegisterModal(true)" class="bg-[#5B6EF5] text-white px-4 py-1.5 rounded font-body-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-sm">add</span>
+          Register new endpoint
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low border-b border-outline-variant">
+              <th class="px-4 py-3 font-label-caps text-on-surface-variant uppercase tracking-wider text-[11px]">Endpoint Path</th>
+              <th class="px-4 py-3 font-label-caps text-on-surface-variant uppercase tracking-wider text-[11px]">Cost Weight</th>
+              <th class="px-4 py-3 font-label-caps text-on-surface-variant uppercase tracking-wider text-[11px]">Strategy</th>
+              <th class="px-4 py-3 font-label-caps text-on-surface-variant uppercase tracking-wider text-[11px]">Active Status</th>
+              <th class="px-4 py-3 font-label-caps text-on-surface-variant uppercase tracking-wider text-[11px] text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="endpointTableBody" class="divide-y divide-outline-variant">
+            <tr><td colspan="5" class="px-4 py-8 text-center text-on-surface-variant">Loading endpoint configurations…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal for Registering Endpoint -->
+<div id="registerModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl w-full max-w-md p-6 space-y-4">
+    <div class="flex justify-between items-center border-b border-outline-variant pb-3">
+      <h3 class="font-title-sm text-title-sm font-bold text-on-surface">Register Endpoint Config</h3>
+      <button onclick="toggleRegisterModal(false)" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form onsubmit="handleRegisterEndpoint(event)" class="space-y-4">
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">Path Pattern</label>
+        <input id="newPath" type="text" required placeholder="/api/v1/resource" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-sm font-mono-sm focus:border-primary focus:outline-none"/>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">Cost Weight</label>
+        <input id="newCost" type="number" step="1" min="1" value="1" required class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-sm font-mono-sm focus:border-primary focus:outline-none"/>
+      </div>
+      <div>
+        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">Rate Limit Strategy</label>
+        <select id="newStrategy" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-sm focus:border-primary focus:outline-none">
+          <option value="token_bucket">Token Bucket</option>
+          <option value="sliding_window_counter">Sliding Window Counter</option>
+          <option value="sliding_window_log">Sliding Window Log</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="toggleRegisterModal(false)" class="px-4 py-2 border border-outline-variant rounded text-body-sm hover:bg-surface-container-highest">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#5B6EF5] text-white rounded text-body-sm font-semibold hover:opacity-90">Save Configuration</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  let endpointsList = [];
+
+  function toggleRegisterModal(show) {
+    document.getElementById('registerModal').classList.toggle('hidden', !show);
+  }
+
+  async function loadEndpoints() {
+    try {
+      const res = await apiFetch('/operator/endpoints');
+      if (!res.ok) {
+        document.getElementById('endpointTableBody').innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-error">Failed to load endpoints. Make sure operator authorization is set up.</td></tr>`;
+        return;
+      }
+      const data = await res.json();
+      endpointsList = data.endpoints || [];
+      renderEndpointsTable(endpointsList);
+    } catch (err) {
+      document.getElementById('endpointTableBody').innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-error">${err.message || 'Error loading endpoints'}</td></tr>`;
+    }
+  }
+
+  function renderEndpointsTable(list) {
+    document.getElementById('endpointCountBadge').textContent = `${list.length} TOTAL`;
+    const tbody = document.getElementById('endpointTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-on-surface-variant">No endpoints registered yet. Click "Register new endpoint" to add one.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(ep => `
+      <tr class="hover:bg-surface-container-highest/30 transition-colors">
+        <td class="px-4 py-2 font-mono-sm text-primary font-bold">${ep.path_pattern}</td>
+        <td class="px-4 py-2">
+          <input onchange="updateEndpointCost(${ep.id}, this.value)" class="w-20 bg-surface-container-lowest border border-outline-variant rounded px-2 py-1 font-mono-sm text-on-surface focus:border-primary focus:ring-0 text-sm" type="number" min="1" step="1" value="${ep.cost}"/>
+        </td>
+        <td class="px-4 py-2">
+          <select onchange="updateEndpointStrategy(${ep.id}, this.value)" class="bg-surface-container-lowest border border-outline-variant rounded px-2 py-1 font-body-sm text-on-surface focus:border-primary focus:ring-0 text-sm">
+            <option value="token_bucket" ${ep.strategy === 'token_bucket' ? 'selected' : ''}>Token Bucket</option>
+            <option value="sliding_window_counter" ${ep.strategy === 'sliding_window_counter' ? 'selected' : ''}>Sliding Window Counter</option>
+            <option value="sliding_window_log" ${ep.strategy === 'sliding_window_log' ? 'selected' : ''}>Sliding Window Log</option>
+          </select>
+        </td>
+        <td class="px-4 py-2">
+          <button onclick="toggleEndpointActive(${ep.id}, ${!ep.active})" class="px-2.5 py-0.5 rounded font-mono-sm text-xs font-semibold ${ep.active ? 'bg-primary/20 text-primary border border-primary/40' : 'bg-error/20 text-error border border-error/40'}">
+            ${ep.active ? 'ACTIVE' : 'INACTIVE'}
+          </button>
+        </td>
+        <td class="px-4 py-2 text-right">
+          <button onclick="updateEndpointCost(${ep.id}, ${ep.cost})" title="Save changes" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">save</span></button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function updateEndpointCost(id, cost) {
+    try {
+      await apiFetch(`/operator/endpoints/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ cost: Number(cost) }),
+      });
+    } catch { /* silently update */ }
+  }
+
+  async function updateEndpointStrategy(id, strategy) {
+    try {
+      await apiFetch(`/operator/endpoints/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ strategy }),
+      });
+    } catch { /* silently update */ }
+  }
+
+  async function toggleEndpointActive(id, active) {
+    try {
+      await apiFetch(`/operator/endpoints/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active }),
+      });
+      loadEndpoints();
+    } catch { /* silently update */ }
+  }
+
+  async function handleRegisterEndpoint(e) {
+    e.preventDefault();
+    const pathPattern = document.getElementById('newPath').value;
+    const cost = Number(document.getElementById('newCost').value);
+    const strategy = document.getElementById('newStrategy').value;
+
+    try {
+      const res = await apiFetch('/operator/endpoints', {
+        method: 'POST',
+        body: JSON.stringify({ pathPattern, cost, strategy, active: true }),
+      });
+      if (res.ok) {
+        toggleRegisterModal(false);
+        loadEndpoints();
+      }
+    } catch (err) {
+      alert('Failed to register endpoint: ' + err.message);
+    }
+  }
+
+  document.getElementById('searchFilter').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    renderEndpointsTable(endpointsList.filter(ep => ep.path_pattern.toLowerCase().includes(q)));
+  });
+
+  loadEndpoints();
+</script>
+</body>
+</html>

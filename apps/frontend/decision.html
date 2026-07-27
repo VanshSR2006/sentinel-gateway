@@ -79,13 +79,25 @@
       <span class="material-symbols-outlined">vpn_key</span>
       <span class="font-body-md text-body-md">API Keys</span>
     </a>
+    <a class="flex items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="flex items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
     <a class="flex items-center px-6 py-3 space-x-3 bg-secondary-container text-on-secondary-container font-bold" href="decision.html">
       <span class="material-symbols-outlined">policy</span>
       <span class="font-body-md text-body-md">Decision Log</span>
     </a>
-    <a class="flex items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="operator.html">
+    <a id="operatorNavLink" class="hidden items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="operator.html">
       <span class="material-symbols-outlined">admin_panel_settings</span>
       <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="flex items-center px-6 py-3 space-x-3 text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
     </a>
   </nav>
   <div class="px-6 mt-auto">
@@ -312,6 +324,15 @@
 
   function signOut() { clearToken(); window.location.href = 'index.html'; }
 
+  async function revealOperatorNavigation() {
+    try {
+      const response = await apiFetch('/operator/overview');
+      if (response.ok) document.getElementById('operatorNavLink').classList.remove('hidden');
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Not authenticated') return;
+    }
+  }
+
   try {
     const p = JSON.parse(atob(getToken().split('.')[1]));
     document.getElementById('userLabel').textContent = 'Tenant ' + p.tenantId.slice(0, 8) + '…';
@@ -452,6 +473,7 @@
     node.addEventListener('mouseleave', () => { inner.style.transform = 'scale(1)'; });
   });
 
+  revealOperatorNavigation();
   loadDecisions();
 </script>
 </body>

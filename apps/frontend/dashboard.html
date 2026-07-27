@@ -97,13 +97,25 @@
       <span class="material-symbols-outlined">vpn_key</span>
       <span class="font-body-md text-body-md">API Keys</span>
     </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
     <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
       <span class="material-symbols-outlined">policy</span>
       <span class="font-body-md text-body-md">Decision Log</span>
     </a>
-    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
+    <a id="operatorNavLink" class="hidden text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
       <span class="material-symbols-outlined">admin_panel_settings</span>
       <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
     </a>
   </nav>
   <div class="mt-auto px-gutter pt-stack-md border-t border-outline-variant">
@@ -316,6 +328,15 @@
 
 <script src="api.js"></script>
 <script>
+async function revealOperatorNavigation() {
+  try {
+    const response = await apiFetch('/operator/overview');
+    if (response.ok) document.getElementById('operatorNavLink').classList.remove('hidden');
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Not authenticated') return;
+  }
+}
+
   if (!getToken()) window.location.href = 'index.html';
 
   function signOut() { clearToken(); window.location.href = 'index.html'; }
@@ -412,7 +433,38 @@
         document.getElementById('reputationScore').textContent = '—';
       }
 
-      // 4. Probe demo endpoint to capture X-Effective-Limit and X-Reputation-Score response headers
+      // 4. Fetch throughput time-series and render live SVG chart
+      try {
+        const tpRes = await apiFetch('/dashboard/tenant/throughput');
+        if (tpRes.ok) {
+          const { throughput } = await tpRes.json();
+          if (throughput && throughput.length > 0) {
+            const counts = throughput.map(t => Number(t.total_requests) || 0);
+            const maxVal = Math.max(...counts, 10);
+            const width = 800;
+            const height = 180;
+            const points = counts.map((c, i) => {
+              const x = (i / Math.max(counts.length - 1, 1)) * width;
+              const y = height - (c / maxVal) * (height - 20);
+              return { x, y };
+            });
+            const pathD = points.map((p, i) => (i === 0 ? `M ${p.x.toFixed(1)},${p.y.toFixed(1)}` : `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`)).join(' ');
+            const areaD = `${pathD} L ${width},${height + 20} L 0,${height + 20} Z`;
+
+            document.getElementById('chartLine').setAttribute('d', pathD);
+            document.getElementById('chartArea').setAttribute('d', areaD);
+
+            const totalSum = counts.reduce((a, b) => a + b, 0);
+            document.getElementById('throughputBadges').innerHTML = `
+              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">Points: ${counts.length}</span>
+              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">1h Total: ${totalSum} reqs</span>`;
+          } else {
+            document.getElementById('throughputBadges').innerHTML = `<span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">No throughput activity yet</span>`;
+          }
+        }
+      } catch { /* throughput display fallback */ }
+
+      // 5. Probe demo endpoint to capture X-Effective-Limit and X-Reputation-Score response headers
       //    (uses the first key's prefix as the run ID for demo purposes)
       if (usage.length > 0) {
         try {
@@ -430,25 +482,15 @@
             document.getElementById('reputationHeader').textContent = repScore || '—';
             document.getElementById('headerBadges').classList.remove('hidden');
           }
-          // Update throughput badges
-          const remaining = demoRes.headers.get('X-RateLimit-Remaining');
-          const limit = demoRes.headers.get('X-RateLimit-Limit');
-          if (limit && remaining) {
-            document.getElementById('throughputBadges').innerHTML = `
-              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">limit: ${limit}</span>
-              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">remaining: ${remaining}</span>
-              <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">effective: ${effectiveLimit || '—'}</span>`;
-          }
         } catch { /* demo probe is best-effort */ }
       }
 
-      // 5. Populate user info from token decode (JWT payload is base64, no signature check needed client-side)
+      // 6. Populate user info from token decode
       try {
         const payload = JSON.parse(atob(getToken().split('.')[1]));
         document.getElementById('userEmail').textContent = 'Tenant ' + payload.tenantId.slice(0, 8) + '…';
         document.getElementById('userAvatar').textContent = 'T';
         removeSkeleton('planTier');
-        // plan_tier isn't in the JWT — use usage length as proxy label
         document.getElementById('planTier').textContent = 'Active';
       } catch { /* ignore */ }
 
@@ -468,6 +510,7 @@
     document.querySelectorAll('.animate-pulse').forEach(el => { el.style.opacity = el.style.opacity === '0.5' ? '1' : '0.5'; });
   }, 1000);
 
+  revealOperatorNavigation();
   loadDashboard();
 </script>
 </body>

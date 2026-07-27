@@ -24,10 +24,9 @@
           "on-surface-variant": "#c5c5d7",
           "outline-variant": "#454654",
           "outline": "#8f8fa0",
-          "primary": "#bcc2ff",
+          "primary": "#5B6EF5",
           "primary-container": "#7586ff",
-          "on-primary": "#001999",
-          "on-primary-container": "#001587",
+          "on-primary": "#ffffff",
           "secondary-container": "#444652",
           "on-secondary-container": "#b2b4c2",
           "error": "#ffb4ab",
@@ -41,17 +40,25 @@
           "margin-page": "32px",
           "stack-md": "16px",
           "stack-sm": "8px",
+          "stack-xs": "4px",
         },
         fontFamily: {
           "mono-md": ["JetBrains Mono"],
+          "mono-sm": ["JetBrains Mono"],
           "body-md": ["Inter"],
+          "body-sm": ["Inter"],
+          "title-sm": ["Inter"],
+          "headline-md": ["Inter"],
+          "label-caps": ["Inter"],
         },
         fontSize: {
           "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
           "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
           "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
           "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
           "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
           "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
         },
       }
@@ -59,130 +66,216 @@
   }
 </script>
 <style>
-  body { background-color: #111318; color: #e2e2e9; font-family: 'Inter', sans-serif; }
-  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
-  .grid-bg { background-image: radial-gradient(#23283B 0.5px, transparent 0.5px); background-size: 24px 24px; }
-  .custom-border { border: 1px solid #23283B; }
+  body {
+    background-color: #0B0D12;
+    color: #e2e2e9;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .grid-bg {
+    background-image: radial-gradient(#23283B 0.5px, transparent 0.5px);
+    background-size: 24px 24px;
+  }
+  .auth-container {
+    border: 1px solid #23283B;
+    background-color: #131620;
+  }
+  .input-field {
+    background-color: #0B0D12;
+    border: 1px solid #23283B;
+  }
+  .input-field:focus {
+    border-color: #5B6EF5;
+    outline: none;
+  }
+  .plan-card {
+    border: 1px solid #23283B;
+    transition: all 0.2s ease;
+  }
+  .plan-card.active {
+    border-color: #5B6EF5;
+    background-color: #1C202E;
+  }
+  .tab-active {
+    border-bottom: 2px solid #5B6EF5;
+    color: #bcc2ff;
+  }
 </style>
 </head>
-<body class="min-h-screen grid-bg flex items-center justify-center p-8">
-<div class="w-full max-w-md">
-  <!-- Logo -->
-  <div class="flex items-center gap-3 mb-10 justify-center">
-    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-      <span class="material-symbols-outlined text-on-primary-container text-2xl" style="font-variation-settings: 'FILL' 1;">api</span>
-    </div>
-    <div>
-      <h1 class="text-title-sm font-bold text-on-surface">API Gateway</h1>
-      <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
-    </div>
+<body class="font-body-md text-body-md min-h-screen grid-bg flex flex-col items-center justify-center p-gutter relative">
+  <!-- Minimal Branding -->
+  <div class="mb-stack-md text-center">
+    <h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">API Gateway</h1>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">Infrastructure management console</p>
   </div>
 
-  <!-- Card -->
-  <div class="bg-surface-container-low custom-border rounded-xl overflow-hidden">
-    <!-- Tab bar -->
+  <!-- Auth Card -->
+  <div class="auth-container w-full max-w-[480px] rounded-lg shadow-2xl overflow-hidden">
+    <!-- Tabs -->
     <div class="flex border-b border-outline-variant">
-      <button id="tabLogin" onclick="switchTab('login')"
-        class="flex-1 py-3 text-body-sm font-bold text-on-surface border-b-2 border-primary transition-all">
-        Sign In
+      <button id="tab-login" onclick="switchTab('login')"
+        class="flex-1 py-stack-md font-title-sm text-title-sm transition-colors hover:bg-surface-container-highest tab-active">
+        Login
       </button>
-      <button id="tabSignup" onclick="switchTab('signup')"
-        class="flex-1 py-3 text-body-sm font-bold text-on-surface-variant border-b-2 border-transparent transition-all hover:text-on-surface">
-        Create Account
+      <button id="tab-signup" onclick="switchTab('signup')"
+        class="flex-1 py-stack-md font-title-sm text-title-sm transition-colors hover:bg-surface-container-highest text-on-surface-variant">
+        Sign Up
       </button>
     </div>
 
-    <!-- Login form -->
-    <form id="loginForm" class="p-8 space-y-5" onsubmit="handleLogin(event)">
-      <div>
-        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">EMAIL</label>
-        <input id="loginEmail" type="email" required autocomplete="email"
-          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
-          placeholder="you@company.com"/>
-      </div>
-      <div>
-        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">PASSWORD</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password"
-          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
-          placeholder="••••••••"/>
-      </div>
-      <div id="loginError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
-        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">warning</span>
-        <p id="loginErrorMsg" class="text-on-error-container text-body-sm"></p>
-      </div>
-      <button type="submit" id="loginBtn"
-        class="w-full py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90 transition-opacity active:scale-95 flex items-center justify-center gap-2">
-        <span id="loginBtnText">Sign In</span>
-        <span id="loginBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
-      </button>
-    </form>
+    <div class="p-gutter md:p-8">
+      <!-- Login Form -->
+      <form id="form-login" class="space-y-stack-md block" onsubmit="handleLogin(event)">
+        <div class="space-y-stack-xs">
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Email Address</label>
+          <input id="loginEmail" type="email" required autocomplete="email"
+            class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
+            placeholder="dev@company.com"/>
+        </div>
+        <div class="space-y-stack-xs">
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password"
+            class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
+            placeholder="••••••••"/>
+        </div>
 
-    <!-- Signup form -->
-    <form id="signupForm" class="hidden p-8 space-y-5" onsubmit="handleSignup(event)">
-      <div>
-        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">EMAIL</label>
-        <input id="signupEmail" type="email" required autocomplete="email"
-          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
-          placeholder="you@company.com"/>
-      </div>
-      <div>
-        <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">PASSWORD <span class="text-on-surface-variant font-normal">(min 8 chars)</span></label>
-        <input id="signupPassword" type="password" required autocomplete="new-password" minlength="8"
-          class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:outline-none focus:border-primary transition-all"
-          placeholder="••••••••"/>
-      </div>
-      <div id="signupError" class="hidden bg-error-container/20 border border-error-container/40 rounded p-3 flex gap-2 items-start">
-        <span class="material-symbols-outlined text-error text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">warning</span>
-        <p id="signupErrorMsg" class="text-on-error-container text-body-sm"></p>
-      </div>
-      <button type="submit" id="signupBtn"
-        class="w-full py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90 transition-opacity active:scale-95 flex items-center justify-center gap-2">
-        <span id="signupBtnText">Create Account</span>
-        <span id="signupBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
-      </button>
-    </form>
+        <div id="loginError" class="hidden flex items-center gap-2 text-[#ffb4ab] font-mono-sm text-mono-sm bg-error-container/20 border border-error-container/40 p-2.5 rounded">
+          <span class="material-symbols-outlined text-[16px]">warning</span>
+          <span id="loginErrorMsg">Invalid credentials. Please check your inputs.</span>
+        </div>
+
+        <button type="submit" id="loginBtn"
+          class="w-full bg-[#5B6EF5] hover:bg-[#4a5bd1] text-white py-2.5 rounded font-title-sm transition-all mt-stack-md flex items-center justify-center gap-2 font-semibold">
+          <span id="loginBtnText">Access Console</span>
+          <span id="loginBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+        </button>
+
+        <div class="text-center pt-stack-sm">
+          <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Forgot your password?</a>
+        </div>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="form-signup" class="space-y-stack-md hidden" onsubmit="handleSignup(event)">
+        <div class="space-y-stack-xs">
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Email Address</label>
+          <input id="signupEmail" type="email" required autocomplete="email"
+            class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
+            placeholder="dev@company.com"/>
+        </div>
+        <div class="space-y-stack-xs">
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Create Password <span class="text-on-surface-variant font-normal text-xs">(min 8 chars)</span></label>
+          <input id="signupPassword" type="password" required autocomplete="new-password" minlength="8"
+            class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
+            placeholder="••••••••"/>
+        </div>
+
+        <div class="pt-stack-sm">
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-2 block">Select Plan Tier</label>
+          <div class="grid grid-cols-3 gap-stack-sm">
+            <div id="tier-free" onclick="selectTier('free')" class="plan-card active p-stack-sm text-center cursor-pointer rounded-lg">
+              <span class="font-mono-sm text-mono-sm block text-primary font-semibold">FREE</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">$0/mo</span>
+            </div>
+            <div id="tier-pro" onclick="selectTier('pro')" class="plan-card p-stack-sm text-center cursor-pointer rounded-lg">
+              <span class="font-mono-sm text-mono-sm block text-on-surface font-semibold">PRO</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">$49/mo</span>
+            </div>
+            <div id="tier-enterprise" onclick="selectTier('enterprise')" class="plan-card p-stack-sm text-center cursor-pointer rounded-lg">
+              <span class="font-mono-sm text-mono-sm block text-on-surface font-semibold">ENT</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Custom</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="signupError" class="hidden flex items-center gap-2 text-[#ffb4ab] font-mono-sm text-mono-sm bg-error-container/20 border border-error-container/40 p-2.5 rounded">
+          <span class="material-symbols-outlined text-[16px]">warning</span>
+          <span id="signupErrorMsg">Email is already registered.</span>
+        </div>
+
+        <button type="submit" id="signupBtn"
+          class="w-full bg-[#5B6EF5] hover:bg-[#4a5bd1] text-white py-2.5 rounded font-title-sm transition-all mt-stack-md flex items-center justify-center gap-2 font-semibold">
+          <span id="signupBtnText">Initialize Account</span>
+          <span id="signupBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+        </button>
+
+        <p class="font-body-sm text-body-sm text-on-surface-variant text-center pt-stack-sm">
+          By clicking, you agree to our <a class="text-primary underline" href="#">Terms of Service</a>.
+        </p>
+      </form>
+    </div>
   </div>
 
-  <p class="text-center text-on-surface-variant text-body-sm mt-6">
-    Adaptive API Gateway — BMS College of Engineering
-  </p>
-</div>
+  <!-- Decorative Corner Elements -->
+  <div class="fixed bottom-gutter left-gutter opacity-20 pointer-events-none hidden md:block">
+    <span class="font-mono-sm text-mono-sm uppercase tracking-widest">System Status: Nominal</span>
+  </div>
+  <div class="fixed top-gutter right-gutter opacity-20 pointer-events-none hidden md:block">
+    <span class="font-mono-sm text-mono-sm uppercase tracking-widest">v4.12.0-stable</span>
+  </div>
 
 <script src="api.js"></script>
 <script>
-  // If already logged in, skip to dashboard
   if (getToken()) window.location.href = 'dashboard.html';
 
   function switchTab(tab) {
     const isLogin = tab === 'login';
-    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
-    document.getElementById('signupForm').classList.toggle('hidden', isLogin);
-    document.getElementById('tabLogin').classList.toggle('border-primary', isLogin);
-    document.getElementById('tabLogin').classList.toggle('text-on-surface', isLogin);
-    document.getElementById('tabLogin').classList.toggle('text-on-surface-variant', !isLogin);
-    document.getElementById('tabLogin').classList.toggle('border-transparent', !isLogin);
-    document.getElementById('tabSignup').classList.toggle('border-primary', !isLogin);
-    document.getElementById('tabSignup').classList.toggle('text-on-surface', !isLogin);
-    document.getElementById('tabSignup').classList.toggle('text-on-surface-variant', isLogin);
-    document.getElementById('tabSignup').classList.toggle('border-transparent', isLogin);
+    document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+    document.getElementById('form-signup').classList.toggle('hidden', isLogin);
+
+    const loginTab = document.getElementById('tab-login');
+    const signupTab = document.getElementById('tab-signup');
+
+    if (isLogin) {
+      loginTab.classList.add('tab-active');
+      loginTab.classList.remove('text-on-surface-variant');
+      signupTab.classList.remove('tab-active');
+      signupTab.classList.add('text-on-surface-variant');
+    } else {
+      signupTab.classList.add('tab-active');
+      signupTab.classList.remove('text-on-surface-variant');
+      loginTab.classList.remove('tab-active');
+      loginTab.classList.add('text-on-surface-variant');
+    }
+  }
+
+  function selectTier(tier) {
+    ['free', 'pro', 'enterprise'].forEach(t => {
+      const el = document.getElementById(`tier-${t}`);
+      const label = el.querySelector('span:first-child');
+      if (t === tier) {
+        el.classList.add('active');
+        label.classList.add('text-primary');
+        label.classList.remove('text-on-surface');
+      } else {
+        el.classList.remove('active');
+        label.classList.remove('text-primary');
+        label.classList.add('text-on-surface');
+      }
+    });
   }
 
   function setLoading(formId, loading) {
-    const btn = document.getElementById(formId + 'Btn');
-    const text = document.getElementById(formId + 'BtnText');
-    const spinner = document.getElementById(formId + 'BtnSpinner');
+    const btn = document.getElementById(formId === 'login' ? 'loginBtn' : 'signupBtn');
+    const text = document.getElementById(formId === 'login' ? 'loginBtnText' : 'signupBtnText');
+    const spinner = document.getElementById(formId === 'login' ? 'loginBtnSpinner' : 'signupBtnSpinner');
     btn.disabled = loading;
-    text.textContent = loading ? (formId === 'login' ? 'Signing in…' : 'Creating…') : (formId === 'login' ? 'Sign In' : 'Create Account');
+    text.textContent = loading ? (formId === 'login' ? 'Accessing Console…' : 'Initializing…') : (formId === 'login' ? 'Access Console' : 'Initialize Account');
     spinner.classList.toggle('hidden', !loading);
   }
 
   function showError(formId, msg) {
-    document.getElementById(formId + 'Error').classList.remove('hidden');
-    document.getElementById(formId + 'ErrorMsg').textContent = msg;
+    const errEl = document.getElementById(formId + 'Error');
+    const errText = document.getElementById(formId + 'ErrorMsg');
+    if (errEl && errText) {
+      errEl.classList.remove('hidden');
+      errText.textContent = msg;
+    }
   }
 
   function hideError(formId) {
-    document.getElementById(formId + 'Error').classList.add('hidden');
+    const errEl = document.getElementById(formId + 'Error');
+    if (errEl) errEl.classList.add('hidden');
   }
 
   async function handleLogin(e) {

@@ -245,10 +245,12 @@ tenantRouter.get('/dashboard/tenant/decisions', requireAuth, async (req: Request
   }
 });
 
+const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
 tenantRouter.get('/dashboard/tenant/reputation', requireAuth, async (req: Request, res: Response) => {
-  const keyId = typeof req.query.keyId === 'string' ? req.query.keyId : undefined;
-  if (!keyId) {
-    res.status(400).json({ error: 'keyId query parameter is required' });
+  const keyId = typeof req.query.keyId === 'string' ? req.query.keyId.trim() : undefined;
+  if (!keyId || !uuidRegex.test(keyId)) {
+    res.status(400).json({ error: 'Valid UUID keyId query parameter is required' });
     return;
   }
 
@@ -273,3 +275,27 @@ tenantRouter.get('/dashboard/tenant/reputation', requireAuth, async (req: Reques
     res.status(500).json({ error: 'Unable to read reputation trend' });
   }
 });
+
+tenantRouter.get('/dashboard/tenant/throughput', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         date_trunc('minute', dl.created_at) AS time_bucket,
+         COUNT(dl.id)::int AS total_requests,
+         COUNT(dl.id) FILTER (WHERE dl.decision = 'throttle')::int AS throttled_requests,
+         COUNT(dl.id) FILTER (WHERE dl.decision = 'allow')::int AS allowed_requests
+       FROM decision_log dl
+       INNER JOIN api_keys ak ON ak.id = dl.api_key_id AND ak.tenant_id = $1
+       WHERE dl.created_at >= now() - INTERVAL '1 hour'
+       GROUP BY time_bucket
+       ORDER BY time_bucket ASC`,
+      [req.tenantId]
+    );
+    res.json({ throughput: result.rows });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('Error reading tenant throughput:', message);
+    res.status(500).json({ error: 'Unable to read tenant throughput' });
+  }
+});
+

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anomaly Detail | API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318",
+          "surface-container-lowest": "#0c0e13",
+          "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25",
+          "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a",
+          "surface-variant": "#33353a",
+          "on-surface": "#e2e2e9",
+          "on-surface-variant": "#c5c5d7",
+          "outline-variant": "#454654",
+          "outline": "#8f8fa0",
+          "primary": "#bcc2ff",
+          "primary-container": "#7586ff",
+          "on-primary": "#001999",
+          "secondary-container": "#444652",
+          "on-secondary-container": "#b2b4c2",
+          "error": "#ffb4ab",
+          "error-container": "#93000a",
+          "on-error-container": "#ffdad6",
+          "tertiary": "#ffb784",
+        },
+        spacing: {
+          "gutter": "16px",
+          "sidebar-width": "240px",
+          "margin-page": "32px",
+          "stack-sm": "8px",
+          "stack-md": "16px",
+        },
+        fontFamily: {
+          "body-sm": ["Inter"],
+          "body-md": ["Inter"],
+          "title-sm": ["Inter"],
+          "headline-md": ["Inter"],
+          "display-lg": ["Inter"],
+          "mono-sm": ["JetBrains Mono"],
+          "mono-md": ["JetBrains Mono"],
+          "label-caps": ["Inter"],
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #0B0D12;
+    color: #e2e2e9;
+    font-family: 'Inter', sans-serif;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+  .custom-border {
+    border: 1px solid #23283B;
+  }
+  .sidebar-active {
+    background-color: #444652;
+    color: #b2b4c2;
+    font-weight: 700;
+    border-right: 2px solid #bcc2ff;
+  }
+</style>
+</head>
+<body class="flex overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-gutter mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+    <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
+      <span class="material-symbols-outlined">admin_panel_settings</span>
+      <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Main Content Area -->
+<main class="ml-sidebar-width h-screen flex flex-col overflow-y-auto bg-surface-container-lowest flex-1">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant h-14 px-gutter flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <button onclick="window.history.back()" class="text-on-surface-variant hover:text-primary transition-all">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h2 class="font-title-sm text-title-sm">Anomaly Detail: <span id="anomKeyPrefix" class="font-mono-md text-primary">SELECT A KEY</span></h2>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="operator.html" class="px-3 py-1 bg-surface-container border border-outline-variant rounded font-mono-sm text-xs hover:bg-surface-container-highest">Back to Operator</a>
+    </div>
+  </header>
+
+  <div class="p-margin-page max-w-container-max mx-auto space-y-stack-md w-full">
+    <!-- Header Banner -->
+    <div class="border-l-4 border-error pl-6 py-2 flex justify-between items-start flex-wrap gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-3">
+          <span class="px-2 py-0.5 bg-error-container text-on-error-container font-label-caps text-label-caps rounded border border-error/30 font-bold">FLAGGED ANOMALY</span>
+          <span id="anomKeyId" class="text-on-surface-variant font-mono-sm text-xs">Key ID: —</span>
+        </div>
+        <h1 class="font-display-lg text-display-lg font-bold">Behavioral Anomaly Drill-Down</h1>
+        <p id="anomMeta" class="text-on-surface-variant font-body-sm text-sm">Select an API key from the Operator Control panel to inspect specific z-score triggers.</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnWhitelist" onclick="whitelistCurrentKey()" class="px-4 py-2 border border-outline-variant hover:bg-surface-container-highest text-on-surface font-title-sm rounded font-semibold flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">verified_user</span> Whitelist 1h
+        </button>
+        <button id="btnBlock" onclick="blockCurrentKey()" class="px-4 py-2 bg-error-container text-on-error-container font-title-sm rounded font-semibold hover:opacity-90 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">block</span> Block Key
+        </button>
+      </div>
+    </div>
+
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-stack-md">
+      <!-- Why was this flagged? -->
+      <section class="lg:col-span-7 bg-surface-container-low custom-border p-6 rounded-xl space-y-4">
+        <h3 class="font-title-sm text-title-sm font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#5B6EF5]">info</span> Why was this flagged?
+        </h3>
+        <p class="text-body-sm text-on-surface-variant">The EWMA anomaly detector monitors EWMA feature vectors for statistical deviations (z-scores > 3.0).</p>
+
+        <div id="featureBreakdown" class="space-y-3 pt-2">
+          <div class="p-4 border border-outline-variant bg-surface-container-lowest rounded">
+            <span class="text-on-surface-variant font-mono-sm text-xs uppercase">SELECT AN API KEY FROM OPERATOR DASHBOARD</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reputation Timeline -->
+      <section class="lg:col-span-5 bg-surface-container-low custom-border p-6 rounded-xl flex flex-col justify-between">
+        <div>
+          <h3 class="font-title-sm text-title-sm font-bold flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-tertiary">history</span> Reputation Score History
+          </h3>
+          <div id="repHistoryList" class="space-y-2 max-h-64 overflow-y-auto font-mono-sm text-xs">
+            <div class="text-on-surface-variant">No key selected. Navigate from Operator Control.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Decision Log History for Key -->
+    <div class="bg-surface-container-low custom-border rounded-xl overflow-hidden">
+      <div class="px-gutter py-4 border-b border-outline-variant bg-surface-container">
+        <h3 class="font-title-sm text-title-sm font-bold">Decision Log History for Key</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-lowest border-b border-outline-variant">
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Timestamp</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Endpoint</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Verdict</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Z-Score Triggers</th>
+            </tr>
+          </thead>
+          <tbody id="anomDecisionTable" class="divide-y divide-outline-variant">
+            <tr><td colspan="4" class="px-gutter py-6 text-center text-on-surface-variant">No key selected.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="api.js"></script>
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const currentKeyId = urlParams.get('keyId') || urlParams.get('id');
+
+  async function loadAnomalyDetail() {
+    if (!currentKeyId) {
+      document.getElementById('anomMeta').textContent = 'No key ID provided in URL parameters. Please select a key from Operator Control.';
+      return;
+    }
+
+    try {
+      const res = await apiFetch(`/operator/keys/${currentKeyId}`);
+      if (!res.ok) {
+        document.getElementById('anomMeta').textContent = 'Failed to load key details — check operator credentials.';
+        return;
+      }
+      const { key, decisions, reputationHistory } = await res.json();
+
+      document.getElementById('anomKeyPrefix').textContent = key.key_prefix + '••••';
+      document.getElementById('anomKeyId').textContent = `Key ID: ${key.id}`;
+      document.getElementById('anomMeta').textContent = `Tenant: ${key.tenant_email || 'N/A'} | Base Limit: ${key.base_limit} | Strategy: ${key.strategy}`;
+
+      // Render decisions and triggers
+      const tbody = document.getElementById('anomDecisionTable');
+      if (!decisions || decisions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-gutter py-6 text-center text-on-surface-variant">No flagged decisions for this key.</td></tr>`;
+      } else {
+        tbody.innerHTML = decisions.map(d => `
+          <tr class="hover:bg-surface-container-highest/30 transition-colors">
+            <td class="px-gutter py-3 font-mono-sm text-xs text-on-surface-variant">${new Date(d.created_at).toLocaleString()}</td>
+            <td class="px-gutter py-3 font-mono-sm text-primary text-xs">${d.endpoint}</td>
+            <td class="px-gutter py-3 font-mono-sm text-xs">
+              <span class="px-2 py-0.5 rounded border ${d.decision === 'throttle' ? 'bg-error/20 text-error border-error/40' : 'bg-primary/20 text-primary border-primary/40'} font-bold">${d.decision.toUpperCase()}</span>
+            </td>
+            <td class="px-gutter py-3 font-mono-sm text-xs text-on-surface-variant">
+              ${JSON.stringify(d.reason_features || {})}
+            </td>
+          </tr>
+        `).join('');
+
+        // Populate why was this flagged with latest decision triggers
+        const latest = decisions[0];
+        const triggers = (latest.reason_features && latest.reason_features.anomaly) ? latest.reason_features.anomaly : [];
+        const featDiv = document.getElementById('featureBreakdown');
+
+        if (triggers.length > 0) {
+          featDiv.innerHTML = triggers.map(t => `
+            <div class="p-4 border border-error/40 bg-error-container/10 rounded space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-mono-sm text-xs font-bold text-error uppercase">${t.feature} ANOMALY</span>
+                <span class="px-2 py-0.5 bg-error-container text-on-error-container rounded text-xs font-mono-sm font-bold">z = ${Number(t.zScore || 0).toFixed(2)}</span>
+              </div>
+              <p class="font-body-sm text-xs text-on-surface">Observed value <span class="font-mono-sm text-primary font-bold">${Number(t.value || 0).toFixed(2)}</span> vs baseline <span class="font-mono-sm text-on-surface-variant">${Number(t.baseline || 0).toFixed(2)}</span></p>
+            </div>
+          `).join('');
+        } else {
+          featDiv.innerHTML = `<div class="p-4 border border-outline-variant bg-surface-container-lowest rounded text-body-sm text-on-surface-variant">No active z-score triggers in latest record. Overall score: ${latest.reputation_score_at_time || 50}</div>`;
+        }
+      }
+
+      // Render reputation history
+      const repList = document.getElementById('repHistoryList');
+      if (!reputationHistory || reputationHistory.length === 0) {
+        repList.innerHTML = `<div class="text-on-surface-variant">No historical reputation points.</div>`;
+      } else {
+        repList.innerHTML = reputationHistory.map(h => `
+          <div class="flex justify-between items-center p-2 bg-surface-container-lowest border border-outline-variant rounded">
+            <span class="text-on-surface-variant text-[11px]">${new Date(h.recorded_at).toLocaleTimeString()}</span>
+            <span class="font-bold text-tertiary">${Number(h.score).toFixed(1)}</span>
+          </div>
+        `).join('');
+      }
+
+    } catch (err) {
+      document.getElementById('anomMeta').textContent = 'Error loading key: ' + err.message;
+    }
+  }
+
+  async function whitelistCurrentKey() {
+    if (!currentKeyId) return;
+    try {
+      const res = await apiFetch(`/operator/keys/${currentKeyId}/whitelist`, {
+        method: 'POST',
+        body: JSON.stringify({ durationMinutes: 60 }),
+      });
+      if (res.ok) {
+        alert('Key whitelisted for 60 minutes!');
+        loadAnomalyDetail();
+      }
+    } catch (err) {
+      alert('Failed: ' + err.message);
+    }
+  }
+
+  async function blockCurrentKey() {
+    if (!currentKeyId) return;
+    try {
+      const res = await apiFetch(`/operator/keys/${currentKeyId}/block`, { method: 'POST' });
+      if (res.ok) {
+        alert('Key blocked successfully!');
+        loadAnomalyDetail();
+      }
+    } catch (err) {
+      alert('Failed: ' + err.message);
+    }
+  }
+
+  loadAnomalyDetail();
+</script>
+</body>
+</html>

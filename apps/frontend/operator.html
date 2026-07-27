@@ -111,13 +111,25 @@
       <span class="material-symbols-outlined mr-3">vpn_key</span>
       <span class="font-body-md text-body-md">API Keys</span>
     </a>
+    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined mr-3">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined mr-3">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
     <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="decision.html">
       <span class="material-symbols-outlined mr-3">policy</span>
       <span class="font-body-md text-body-md">Decision Log</span>
     </a>
-    <a class="sidebar-active flex items-center px-6 py-2 transition-colors duration-150" href="operator.html">
+    <a id="operatorNavLink" class="sidebar-active hidden items-center px-6 py-2 transition-colors duration-150" href="operator.html">
       <span class="material-symbols-outlined mr-3">admin_panel_settings</span>
       <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined mr-3">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
     </a>
   </nav>
   <div class="px-6 py-4 mt-auto border-t border-outline-variant">
@@ -565,6 +577,8 @@ async function loadOverview() {
       return;
     }
     if (!res.ok) throw new Error((await res.json()).error || 'Failed to load overview');
+
+    document.getElementById('operatorNavLink').classList.remove('hidden');
 
     const data = await res.json();
     const totalReqs = data.totalRequestsToday ?? 0;

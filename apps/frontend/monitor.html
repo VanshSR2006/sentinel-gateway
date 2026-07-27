@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Live Monitor | API Gateway</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#111318",
+          "surface-container-lowest": "#0c0e13",
+          "surface-container-low": "#1a1b21",
+          "surface-container": "#1e1f25",
+          "surface-container-high": "#282a2f",
+          "surface-container-highest": "#33353a",
+          "surface-variant": "#33353a",
+          "on-surface": "#e2e2e9",
+          "on-surface-variant": "#c5c5d7",
+          "outline-variant": "#454654",
+          "outline": "#8f8fa0",
+          "primary": "#bcc2ff",
+          "primary-container": "#7586ff",
+          "on-primary": "#001999",
+          "secondary-container": "#444652",
+          "on-secondary-container": "#b2b4c2",
+          "error": "#ffb4ab",
+          "error-container": "#93000a",
+          "tertiary": "#ffb784",
+          "tertiary-container": "#db761d",
+        },
+        spacing: {
+          "gutter": "16px",
+          "sidebar-width": "240px",
+          "margin-page": "32px",
+          "stack-sm": "8px",
+          "stack-md": "16px",
+        },
+        fontFamily: {
+          "body-sm": ["Inter"],
+          "body-md": ["Inter"],
+          "title-sm": ["Inter"],
+          "headline-md": ["Inter"],
+          "display-lg": ["Inter"],
+          "mono-sm": ["JetBrains Mono"],
+          "mono-md": ["JetBrains Mono"],
+          "label-caps": ["Inter"],
+        },
+        fontSize: {
+          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #0B0D12;
+    color: #e2e2e9;
+    overflow-x: hidden;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+  .terminal-glow {
+    box-shadow: inset 0 0 40px rgba(91, 110, 245, 0.05);
+  }
+  .live-dot {
+    animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+  .custom-border {
+    border: 1px solid #23283B;
+  }
+  .sidebar-active {
+    background-color: #444652;
+    color: #b2b4c2;
+    font-weight: 700;
+    border-right: 2px solid #bcc2ff;
+  }
+</style>
+</head>
+<body class="flex overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
+  <div class="px-gutter mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Dashboard</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
+      <span class="font-body-md text-body-md">API Keys</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Endpoint Config</span>
+    </a>
+    <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
+      <span class="font-body-md text-body-md">Live Monitor</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
+      <span class="font-body-md text-body-md">Decision Log</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
+      <span class="material-symbols-outlined">admin_panel_settings</span>
+      <span class="font-body-md text-body-md">Operator Control</span>
+    </a>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
+      <span class="font-body-md text-body-md">Attack Simulation</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width h-screen flex flex-col overflow-hidden bg-surface-container-lowest flex-1">
+  <!-- Top App Bar -->
+  <header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface border-b border-outline-variant">
+    <div class="flex items-center space-x-4">
+      <h2 class="text-title-sm font-title-sm font-bold">Real-time Gateway Monitor</h2>
+    </div>
+    <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-2">
+        <span class="live-dot w-2 h-2 rounded-full bg-[#5B6EF5]"></span>
+        <span class="font-mono-sm text-mono-sm text-on-surface uppercase tracking-wider text-xs">Live Stream Active</span>
+      </div>
+      <button onclick="loadMonitorData()" class="px-3 py-1 bg-surface-container border border-outline-variant rounded font-mono-sm text-xs hover:bg-surface-container-highest flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Monitoring Viewport -->
+  <div class="flex-1 p-margin-page space-y-stack-md overflow-y-auto">
+    <!-- Top Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-stack-md">
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl">
+        <div class="flex justify-between items-start mb-2">
+          <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Requests Today</span>
+          <span class="material-symbols-outlined text-primary text-xl">speed</span>
+        </div>
+        <div id="monRequestsToday" class="text-2xl font-bold font-mono-md">0</div>
+        <p class="text-[10px] text-on-surface-variant mt-1">Aggregated decision log requests</p>
+      </div>
+
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl">
+        <div class="flex justify-between items-start mb-2">
+          <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Active Anomalies</span>
+          <span class="material-symbols-outlined text-tertiary text-xl">warning</span>
+        </div>
+        <div id="monActiveAnomalies" class="text-2xl font-bold font-mono-md text-tertiary">0</div>
+        <p class="text-[10px] text-on-surface-variant mt-1">EWMA z-score flagged in last 1h</p>
+      </div>
+
+      <div class="bg-surface-container-low custom-border p-4 rounded-xl">
+        <div class="flex justify-between items-start mb-2">
+          <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Throttled Requests</span>
+          <span class="material-symbols-outlined text-error text-xl">block</span>
+        </div>
+        <div id="monThrottledCount" class="text-2xl font-bold font-mono-md text-error">0</div>
+        <p class="text-[10px] text-on-surface-variant mt-1">HTTP 429 rate limits enforced</p>
+      </div>
+    </div>
+
+    <!-- Real-time Chart Card -->
+    <div class="bg-surface-container-low custom-border p-6 rounded-xl relative overflow-hidden terminal-glow">
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <h3 class="font-title-sm text-title-sm text-on-surface font-bold">Throughput Time-Series</h3>
+          <p class="font-mono-sm text-mono-sm text-on-surface-variant text-xs">Time-bucketed request volume (GET /operator/throughput)</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-mono-sm">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-[#5B6EF5] rounded"></span> Total</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-error rounded"></span> Throttled</div>
+        </div>
+      </div>
+
+      <div class="w-full h-64 relative">
+        <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 800 200">
+          <defs>
+            <linearGradient id="monGradient" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#5B6EF5" stop-opacity="0.3"></stop>
+              <stop offset="100%" stop-color="#5B6EF5" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <line stroke="#23283B" stroke-dasharray="4" x1="0" x2="800" y1="50" y2="50"></line>
+          <line stroke="#23283B" stroke-dasharray="4" x1="0" x2="800" y1="100" y2="100"></line>
+          <line stroke="#23283B" stroke-dasharray="4" x1="0" x2="800" y1="150" y2="150"></line>
+
+          <path id="monChartArea" d="M 0,200 L 800,200 Z" fill="url(#monGradient)"></path>
+          <path id="monChartLine" d="M 0,200 L 800,200" fill="none" stroke="#5B6EF5" stroke-width="2.5"></path>
+          <path id="monChartThrottle" d="M 0,200 L 800,200" fill="none" stroke="#ffb4ab" stroke-width="2" stroke-dasharray="3 3"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Live Event Feed -->
+    <div class="bg-surface-container-low custom-border rounded-xl overflow-hidden">
+      <div class="px-gutter py-4 border-b border-outline-variant bg-surface-container flex justify-between items-center">
+        <h3 class="font-title-sm text-title-sm font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#5B6EF5]">rss_feed</span> Recent Flagged Events Feed
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-lowest border-b border-outline-variant">
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Timestamp</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Key Prefix</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Endpoint</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Verdict</th>
+              <th class="px-gutter py-2.5 font-label-caps text-label-caps uppercase text-on-surface-variant">Reputation</th>
+            </tr>
+          </thead>
+          <tbody id="monFeedBody" class="divide-y divide-outline-variant">
+            <tr><td colspan="5" class="px-gutter py-6 text-center text-on-surface-variant">Loading live decision feed…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="api.js"></script>
+<script>
+  async function loadMonitorData() {
+    // 1. Overview metrics
+    try {
+      const res = await apiFetch('/operator/overview');
+      if (res.ok) {
+        const data = await res.json();
+        document.getElementById('monRequestsToday').textContent = Number(data.totalRequestsToday || 0).toLocaleString();
+        document.getElementById('monActiveAnomalies').textContent = Number(data.activeAnomalies || 0).toLocaleString();
+      }
+    } catch { /* ignore */ }
+
+    // 2. Throughput chart
+    try {
+      const res = await apiFetch('/operator/throughput');
+      if (res.ok) {
+        const { throughput } = await res.json();
+        if (throughput && throughput.length > 0) {
+          const totalCounts = throughput.map(t => Number(t.total_requests) || 0);
+          const throttleCounts = throughput.map(t => Number(t.throttled_requests) || 0);
+          const maxVal = Math.max(...totalCounts, 10);
+          const width = 800;
+          const height = 180;
+
+          const totalPoints = totalCounts.map((c, i) => {
+            const x = (i / Math.max(totalCounts.length - 1, 1)) * width;
+            const y = height - (c / maxVal) * (height - 20);
+            return { x, y };
+          });
+          const pathD = totalPoints.map((p, i) => (i === 0 ? `M ${p.x.toFixed(1)},${p.y.toFixed(1)}` : `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`)).join(' ');
+          const areaD = `${pathD} L ${width},${height + 20} L 0,${height + 20} Z`;
+
+          document.getElementById('monChartLine').setAttribute('d', pathD);
+          document.getElementById('monChartArea').setAttribute('d', areaD);
+
+          const totalThrottled = throttleCounts.reduce((a, b) => a + b, 0);
+          document.getElementById('monThrottledCount').textContent = totalThrottled.toLocaleString();
+        }
+      }
+    } catch { /* ignore */ }
+
+    // 3. Flagged Decisions
+    try {
+      const res = await apiFetch('/dashboard/tenant/decisions');
+      if (res.ok) {
+        const { decisions } = await res.json();
+        const tbody = document.getElementById('monFeedBody');
+        if (!decisions || decisions.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="px-gutter py-6 text-center text-on-surface-variant">No flagged anomaly events recorded in decision log.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = decisions.map(d => {
+          const isThrottle = d.decision === 'throttle';
+          const verdictClass = isThrottle ? 'bg-error/20 text-error border-error/40' : 'bg-primary/20 text-primary border-primary/40';
+          return `<tr class="hover:bg-surface-container-highest/30 transition-colors">
+            <td class="px-gutter py-3 font-mono-sm text-on-surface-variant text-xs">${new Date(d.created_at).toLocaleTimeString()}</td>
+            <td class="px-gutter py-3 font-mono-sm text-on-surface font-semibold">${d.key_prefix}••••</td>
+            <td class="px-gutter py-3 font-mono-sm text-primary">${d.endpoint}</td>
+            <td class="px-gutter py-3 font-mono-sm">
+              <span class="px-2 py-0.5 rounded border text-[11px] font-bold ${verdictClass}">${d.decision.toUpperCase()}</span>
+            </td>
+            <td class="px-gutter py-3 font-mono-sm text-tertiary font-bold">${Number(d.reputation_score_at_time || 50).toFixed(1)}</td>
+          </tr>`;
+        }).join('');
+      }
+    } catch { /* ignore */ }
+  }
+
+  loadMonitorData();
+  setInterval(loadMonitorData, 5000);
+</script>
+</body>
+</html>
