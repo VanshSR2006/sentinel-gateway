@@ -55,7 +55,7 @@
 <style>
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
   body { background-color: #111318; color: #e2e2e9; overflow-x: hidden; }
-  .sidebar-active-indicator { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background-color: #bcc2ff; }
+  .sidebar-active { background-color: #444652; color: #b2b4c2; font-weight: 700; border-right: 2px solid #bcc2ff; }
   .clinical-table th { text-transform: uppercase; letter-spacing: 0.05em; }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: #1a1b21; }
@@ -76,10 +76,9 @@
       <span class="material-symbols-outlined mr-3">dashboard</span>
       <span class="font-body-md text-body-md">Dashboard</span>
     </a>
-    <a class="relative flex items-center px-3 py-2 bg-secondary-container text-on-secondary-container font-bold rounded" href="keys.html">
+    <a class="sidebar-active flex items-center px-3 py-2 rounded" href="keys.html">
       <span class="material-symbols-outlined mr-3">vpn_key</span>
       <span class="font-body-md text-body-md">API Keys</span>
-      <div class="sidebar-active-indicator"></div>
     </a>
     <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="endpoints.html">
       <span class="material-symbols-outlined mr-3">settings</span>
