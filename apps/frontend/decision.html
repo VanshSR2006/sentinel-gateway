@@ -6,7 +6,7 @@
 <title>Decision Drill-down | API Gateway</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
 <script id="tailwind-config">
   tailwind.config = {
     darkMode: "class",
@@ -62,6 +62,15 @@
   .decision-node::after { content: ''; position: absolute; right: -24px; top: 50%; width: 24px; height: 1px; background: #454654; }
   .decision-node:last-child::after { display: none; }
 </style>
+
+<style>
+  .material-symbols-outlined { opacity: 0; }
+  .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
+</style>
+
+<script>
+  document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
+</script>
 </head>
 <body class="bg-surface text-on-surface font-body-md overflow-x-hidden">
 

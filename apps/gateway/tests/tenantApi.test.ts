@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs';
+import fs from 'fs';
 import http from 'http';
 import jwt, { JwtPayload } from 'jsonwebtoken';
+import path from 'path';
 import { pool } from '../src/config/db';
 
 jest.mock('../src/config/db', () => ({
@@ -84,7 +86,7 @@ describe('tenant-facing auth and API-key routes', () => {
 
   test('signs up with a bcrypt password hash and returns a JWT', async () => {
     queryMock.mockResolvedValueOnce({
-      rows: [{ id: 'tenant-a', email: 'person@example.com', plan_tier: 'free' }],
+      rows: [{ id: 'tenant-a', email: 'person@example.com', plan_tier: 'free', has_completed_onboarding: false }],
     } as never);
 
     const response = await request(port, 'POST', '/auth/signup', {
@@ -96,6 +98,39 @@ describe('tenant-facing auth and API-key routes', () => {
     const queryArguments = queryMock.mock.calls[0][1] as unknown[];
     expect(await bcrypt.compare('correct horse battery staple', String(queryArguments[1]))).toBe(true);
     expect((jwt.verify(String(response.body.token), jwtSecret) as JwtPayload).tenantId).toBe('tenant-a');
+    expect((response.body.tenant as Record<string, unknown>).has_completed_onboarding).toBe(false);
+  });
+
+  test('routes a new signup through onboarding, marks it complete, and keeps login directed to the dashboard', async () => {
+    queryMock.mockResolvedValueOnce({
+      rows: [{ id: 'tenant-a', email: 'person@example.com', plan_tier: 'free', has_completed_onboarding: false }],
+    } as never);
+    const signup = await request(port, 'POST', '/auth/signup', {
+      email: 'person@example.com', password: 'correct horse battery staple',
+    });
+    expect(signup.statusCode).toBe(201);
+    expect((signup.body.tenant as Record<string, unknown>).has_completed_onboarding).toBe(false);
+
+    queryMock.mockResolvedValueOnce({ rows: [{ has_completed_onboarding: true }] } as never);
+    const completed = await request(port, 'POST', '/tenant/onboarding-complete', undefined, tenantToken('tenant-a'));
+    expect(completed.statusCode).toBe(200);
+    expect(completed.body.has_completed_onboarding).toBe(true);
+    expect(queryMock.mock.calls[1][1]).toEqual(['tenant-a']);
+
+    const passwordHash = await bcrypt.hash('correct-password', 12);
+    queryMock.mockResolvedValueOnce({
+      rows: [{
+        id: 'tenant-a', email: 'person@example.com', password_hash: passwordHash, plan_tier: 'free',
+      }],
+    } as never);
+    const login = await request(port, 'POST', '/auth/login', {
+      email: 'person@example.com', password: 'correct-password',
+    });
+    expect(login.statusCode).toBe(200);
+
+    const loginPage = fs.readFileSync(path.resolve(__dirname, '../../frontend/index.html'), 'utf8');
+    expect(loginPage).toMatch(/handleSignup[\s\S]*window\.location\.href = 'onboarding\.html'/);
+    expect(loginPage).toMatch(/handleLogin[\s\S]*window\.location\.href = 'dashboard\.html'/);
   });
 
   test('logs in a valid tenant and rejects a wrong password', async () => {

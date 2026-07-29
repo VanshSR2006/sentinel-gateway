@@ -1,116 +1,226 @@
 <!DOCTYPE html>
 <html class="dark" lang="en">
+
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Sign In — API Gateway</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: {
-          "surface": "#111318",
-          "surface-container-lowest": "#0c0e13",
-          "surface-container-low": "#1a1b21",
-          "surface-container": "#1e1f25",
-          "surface-container-high": "#282a2f",
-          "surface-container-highest": "#33353a",
-          "surface-variant": "#33353a",
-          "on-surface": "#e2e2e9",
-          "on-surface-variant": "#c5c5d7",
-          "outline-variant": "#454654",
-          "outline": "#8f8fa0",
-          "primary": "#5B6EF5",
-          "primary-container": "#7586ff",
-          "on-primary": "#ffffff",
-          "secondary-container": "#444652",
-          "on-secondary-container": "#b2b4c2",
-          "error": "#ffb4ab",
-          "error-container": "#93000a",
-          "on-error-container": "#ffdad6",
-          "tertiary": "#ffb784",
-        },
-        spacing: {
-          "sidebar-width": "240px",
-          "gutter": "16px",
-          "margin-page": "32px",
-          "stack-md": "16px",
-          "stack-sm": "8px",
-          "stack-xs": "4px",
-        },
-        fontFamily: {
-          "mono-md": ["JetBrains Mono"],
-          "mono-sm": ["JetBrains Mono"],
-          "body-md": ["Inter"],
-          "body-sm": ["Inter"],
-          "title-sm": ["Inter"],
-          "headline-md": ["Inter"],
-          "label-caps": ["Inter"],
-        },
-        fontSize: {
-          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
-          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
-          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
-          "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
-          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
-          "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
-          "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
-        },
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Sign In — API Gateway</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#111318",
+            "surface-container-lowest": "#0c0e13",
+            "surface-container-low": "#1a1b21",
+            "surface-container": "#1e1f25",
+            "surface-container-high": "#282a2f",
+            "surface-container-highest": "#33353a",
+            "surface-variant": "#33353a",
+            "on-surface": "#e2e2e9",
+            "on-surface-variant": "#c5c5d7",
+            "outline-variant": "#454654",
+            "outline": "#8f8fa0",
+            "primary": "#5B6EF5",
+            "primary-container": "#7586ff",
+            "on-primary": "#ffffff",
+            "secondary-container": "#444652",
+            "on-secondary-container": "#b2b4c2",
+            "error": "#ffb4ab",
+            "error-container": "#93000a",
+            "on-error-container": "#ffdad6",
+            "tertiary": "#ffb784",
+          },
+          spacing: {
+            "sidebar-width": "240px",
+            "gutter": "16px",
+            "margin-page": "32px",
+            "stack-md": "16px",
+            "stack-sm": "8px",
+            "stack-xs": "4px",
+          },
+          fontFamily: {
+            "mono-md": ["JetBrains Mono"],
+            "mono-sm": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-caps": ["Inter"],
+          },
+          fontSize: {
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+            "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+            "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+            "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+            "mono-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "mono-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+          },
+        }
       }
     }
-  }
-</script>
-<style>
-  body {
-    background-color: #0B0D12;
-    color: #e2e2e9;
-    font-family: 'Inter', sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  .grid-bg {
-    background-image: radial-gradient(#23283B 0.5px, transparent 0.5px);
-    background-size: 24px 24px;
-  }
-  .auth-container {
-    border: 1px solid #23283B;
-    background-color: #131620;
-  }
-  .input-field {
-    background-color: #0B0D12;
-    border: 1px solid #23283B;
-  }
-  .input-field:focus {
-    border-color: #5B6EF5;
-    outline: none;
-  }
-  .plan-card {
-    border: 1px solid #23283B;
-    transition: all 0.2s ease;
-  }
-  .plan-card.active {
-    border-color: #5B6EF5;
-    background-color: #1C202E;
-  }
-  .tab-active {
-    border-bottom: 2px solid #5B6EF5;
-    color: #bcc2ff;
-  }
-</style>
+  </script>
+  <style>
+    body {
+      background-color: #0B0D12;
+      color: #e2e2e9;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .grid-bg {
+      background-image: radial-gradient(#23283B 0.5px, transparent 0.5px);
+      background-size: 24px 24px;
+    }
+
+    .auth-container {
+      border: 1px solid #23283B;
+      background-color: #131620;
+    }
+
+    .input-field {
+      background-color: #e2e2e9 !important;
+      border: 1px solid #23283B;
+      color: #111318 !important;
+    }
+
+    .input-field::placeholder {
+      color: #23283B !important;
+      opacity: 1;
+    }
+
+    .input-field:focus {
+      border-color: #5B6EF5;
+      outline: none;
+    }
+
+    .plan-card {
+      border: 1px solid #23283B;
+      transition: all 0.2s ease;
+    }
+
+    .plan-card.active {
+      border-color: #5B6EF5;
+      background-color: #1C202E;
+    }
+
+    .tab-active {
+      border-bottom: 2px solid #5B6EF5;
+      color: #bcc2ff;
+    }
+
+
+    .gateway-flow {
+      color: #5B6EF5;
+      opacity: .75;
+    }
+
+    .gateway-flow path,
+    .gateway-flow circle {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .gateway-flow circle {
+      fill: #5B6EF5;
+      stroke: none;
+    }
+
+    .gateway-flow .flow-dot {
+      animation: route-flow 2.8s ease-in-out infinite;
+    }
+
+    .auth-submit {
+      min-height: 42px;
+      min-width: 100%;
+    }
+
+    .auth-submit.is-loading {
+      cursor: wait;
+    }
+
+    @keyframes route-flow {
+
+      0%,
+      100% {
+        transform: translateX(0);
+        opacity: .45;
+      }
+
+      50% {
+        transform: translateX(12px);
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gateway-flow .flow-dot {
+        animation: none;
+      }
+    }
+
+    #doodle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+    }
+  </style>
+
+  <style>
+    .material-symbols-outlined {
+      opacity: 0;
+    }
+
+    .fonts-loaded .material-symbols-outlined {
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Doodle canvas sits behind everything */
+    body>#doodle-canvas {
+      z-index: 0;
+    }
+  </style>
+
+  <script>
+    document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
+  </script>
 </head>
-<body class="font-body-md text-body-md min-h-screen grid-bg flex flex-col items-center justify-center p-gutter relative">
+
+<body
+  class="font-body-md text-body-md min-h-screen grid-bg flex flex-col items-center justify-center p-gutter relative">
+
   <!-- Minimal Branding -->
-  <div class="mb-stack-md text-center">
-    <h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">API Gateway</h1>
+  <div class="mb-stack-md text-center relative z-10">
+    <div class="flex items-center justify-center gap-2">
+      <h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">API Gateway</h1>
+      <svg class="gateway-flow" width="56" height="24" viewBox="0 0 56 24" aria-hidden="true">
+        <path d="M2 12 H20 M20 5 V19 M20 5 H36 V19 H20 M36 12 H54" />
+        <circle class="flow-dot" cx="8" cy="12" r="2" />
+      </svg>
+    </div>
     <p class="font-body-sm text-body-sm text-on-surface-variant">Infrastructure management console</p>
   </div>
 
   <!-- Auth Card -->
-  <div class="auth-container w-full max-w-[480px] rounded-lg shadow-2xl overflow-hidden">
+  <div class="auth-container relative z-10 w-full max-w-[480px] rounded-lg shadow-2xl overflow-hidden">
     <!-- Tabs -->
     <div class="flex border-b border-outline-variant">
       <button id="tab-login" onclick="switchTab('login')"
@@ -127,76 +237,84 @@
       <!-- Login Form -->
       <form id="form-login" class="space-y-stack-md block" onsubmit="handleLogin(event)">
         <div class="space-y-stack-xs">
-          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Email Address</label>
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Email
+            Address</label>
           <input id="loginEmail" type="email" required autocomplete="email"
             class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
-            placeholder="dev@company.com"/>
+            placeholder="dev@company.com" />
         </div>
         <div class="space-y-stack-xs">
           <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Password</label>
           <input id="loginPassword" type="password" required autocomplete="current-password"
             class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
-            placeholder="••••••••"/>
+            placeholder="••••••••" />
         </div>
 
-        <div id="loginError" class="hidden flex items-center gap-2 text-[#ffb4ab] font-mono-sm text-mono-sm bg-error-container/20 border border-error-container/40 p-2.5 rounded">
+        <div id="loginError"
+          class="hidden flex items-center gap-2 text-[#ffb4ab] font-mono-sm text-mono-sm bg-error-container/20 border border-error-container/40 p-2.5 rounded">
           <span class="material-symbols-outlined text-[16px]">warning</span>
           <span id="loginErrorMsg">Invalid credentials. Please check your inputs.</span>
         </div>
 
-        <button type="submit" id="loginBtn"
-          class="w-full bg-[#5B6EF5] hover:bg-[#4a5bd1] text-white py-2.5 rounded font-title-sm transition-all mt-stack-md flex items-center justify-center gap-2 font-semibold">
-          <span id="loginBtnText">Access Console</span>
-          <span id="loginBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+        <button type="submit" id="loginBtn" data-label="Access Console"
+          class="auth-submit w-full bg-[#5B6EF5] hover:bg-[#4a5bd1] text-white py-2.5 rounded font-title-sm transition-all mt-stack-md flex items-center justify-center font-semibold">
+          Access Console
         </button>
 
         <div class="text-center pt-stack-sm">
-          <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Forgot your password?</a>
+          <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+            href="#">Forgot your password?</a>
         </div>
       </form>
 
       <!-- Signup Form -->
       <form id="form-signup" class="space-y-stack-md hidden" onsubmit="handleSignup(event)">
         <div class="space-y-stack-xs">
-          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Email Address</label>
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Email
+            Address</label>
           <input id="signupEmail" type="email" required autocomplete="email"
             class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
-            placeholder="dev@company.com"/>
+            placeholder="dev@company.com" />
         </div>
         <div class="space-y-stack-xs">
-          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Create Password <span class="text-on-surface-variant font-normal text-xs">(min 8 chars)</span></label>
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Create Password
+            <span class="text-on-surface-variant font-normal text-xs">(min 8 chars)</span></label>
           <input id="signupPassword" type="password" required autocomplete="new-password" minlength="8"
             class="input-field w-full px-stack-md py-stack-sm rounded text-body-md font-body-md"
-            placeholder="••••••••"/>
+            placeholder="••••••••" />
         </div>
 
         <div class="pt-stack-sm">
-          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-2 block">Select Plan Tier</label>
+          <label class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-2 block">Select Plan
+            Tier</label>
           <div class="grid grid-cols-3 gap-stack-sm">
-            <div id="tier-free" onclick="selectTier('free')" class="plan-card active p-stack-sm text-center cursor-pointer rounded-lg">
+            <div id="tier-free" onclick="selectTier('free')"
+              class="plan-card active p-stack-sm text-center cursor-pointer rounded-lg">
               <span class="font-mono-sm text-mono-sm block text-primary font-semibold">FREE</span>
               <span class="font-body-sm text-body-sm text-on-surface-variant">$0/mo</span>
             </div>
-            <div id="tier-pro" onclick="selectTier('pro')" class="plan-card p-stack-sm text-center cursor-pointer rounded-lg">
+            <div id="tier-pro" onclick="selectTier('pro')"
+              class="plan-card p-stack-sm text-center cursor-pointer rounded-lg">
               <span class="font-mono-sm text-mono-sm block text-on-surface font-semibold">PRO</span>
               <span class="font-body-sm text-body-sm text-on-surface-variant">$49/mo</span>
             </div>
-            <div id="tier-enterprise" onclick="selectTier('enterprise')" class="plan-card p-stack-sm text-center cursor-pointer rounded-lg">
+            <div id="tier-enterprise" onclick="selectTier('enterprise')"
+              class="plan-card p-stack-sm text-center cursor-pointer rounded-lg">
               <span class="font-mono-sm text-mono-sm block text-on-surface font-semibold">ENT</span>
               <span class="font-body-sm text-body-sm text-on-surface-variant">Custom</span>
             </div>
           </div>
         </div>
 
-        <div id="signupError" class="hidden flex items-center gap-2 text-[#ffb4ab] font-mono-sm text-mono-sm bg-error-container/20 border border-error-container/40 p-2.5 rounded">
+        <div id="signupError"
+          class="hidden flex items-center gap-2 text-[#ffb4ab] font-mono-sm text-mono-sm bg-error-container/20 border border-error-container/40 p-2.5 rounded">
           <span class="material-symbols-outlined text-[16px]">warning</span>
           <span id="signupErrorMsg">Email is already registered.</span>
         </div>
 
-        <button type="submit" id="signupBtn"
-          class="w-full bg-[#5B6EF5] hover:bg-[#4a5bd1] text-white py-2.5 rounded font-title-sm transition-all mt-stack-md flex items-center justify-center gap-2 font-semibold">
-          <span id="signupBtnText">Initialize Account</span>
-          <span id="signupBtnSpinner" class="hidden material-symbols-outlined text-sm animate-spin">progress_activity</span>
+        <button type="submit" id="signupBtn" data-label="Initialize Account"
+          class="auth-submit w-full bg-[#5B6EF5] hover:bg-[#4a5bd1] text-white py-2.5 rounded font-title-sm transition-all mt-stack-md flex items-center justify-center font-semibold">
+          Initialize Account
         </button>
 
         <p class="font-body-sm text-body-sm text-on-surface-variant text-center pt-stack-sm">
@@ -214,117 +332,328 @@
     <span class="font-mono-sm text-mono-sm uppercase tracking-widest">v4.12.0-stable</span>
   </div>
 
-<script src="api.js"></script>
-<script>
-  if (getToken()) window.location.href = 'dashboard.html';
+  <script src="api.js"></script>
+  <script>
+    if (getToken()) window.location.href = 'dashboard.html';
 
-  function switchTab(tab) {
-    const isLogin = tab === 'login';
-    document.getElementById('form-login').classList.toggle('hidden', !isLogin);
-    document.getElementById('form-signup').classList.toggle('hidden', isLogin);
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-signup').classList.toggle('hidden', isLogin);
 
-    const loginTab = document.getElementById('tab-login');
-    const signupTab = document.getElementById('tab-signup');
+      const loginTab = document.getElementById('tab-login');
+      const signupTab = document.getElementById('tab-signup');
 
-    if (isLogin) {
-      loginTab.classList.add('tab-active');
-      loginTab.classList.remove('text-on-surface-variant');
-      signupTab.classList.remove('tab-active');
-      signupTab.classList.add('text-on-surface-variant');
-    } else {
-      signupTab.classList.add('tab-active');
-      signupTab.classList.remove('text-on-surface-variant');
-      loginTab.classList.remove('tab-active');
-      loginTab.classList.add('text-on-surface-variant');
-    }
-  }
-
-  function selectTier(tier) {
-    ['free', 'pro', 'enterprise'].forEach(t => {
-      const el = document.getElementById(`tier-${t}`);
-      const label = el.querySelector('span:first-child');
-      if (t === tier) {
-        el.classList.add('active');
-        label.classList.add('text-primary');
-        label.classList.remove('text-on-surface');
+      if (isLogin) {
+        loginTab.classList.add('tab-active');
+        loginTab.classList.remove('text-on-surface-variant');
+        signupTab.classList.remove('tab-active');
+        signupTab.classList.add('text-on-surface-variant');
       } else {
-        el.classList.remove('active');
-        label.classList.remove('text-primary');
-        label.classList.add('text-on-surface');
+        signupTab.classList.add('tab-active');
+        signupTab.classList.remove('text-on-surface-variant');
+        loginTab.classList.remove('tab-active');
+        loginTab.classList.add('text-on-surface-variant');
       }
-    });
-  }
-
-  function setLoading(formId, loading) {
-    const btn = document.getElementById(formId === 'login' ? 'loginBtn' : 'signupBtn');
-    const text = document.getElementById(formId === 'login' ? 'loginBtnText' : 'signupBtnText');
-    const spinner = document.getElementById(formId === 'login' ? 'loginBtnSpinner' : 'signupBtnSpinner');
-    btn.disabled = loading;
-    text.textContent = loading ? (formId === 'login' ? 'Accessing Console…' : 'Initializing…') : (formId === 'login' ? 'Access Console' : 'Initialize Account');
-    spinner.classList.toggle('hidden', !loading);
-  }
-
-  function showError(formId, msg) {
-    const errEl = document.getElementById(formId + 'Error');
-    const errText = document.getElementById(formId + 'ErrorMsg');
-    if (errEl && errText) {
-      errEl.classList.remove('hidden');
-      errText.textContent = msg;
     }
-  }
 
-  function hideError(formId) {
-    const errEl = document.getElementById(formId + 'Error');
-    if (errEl) errEl.classList.add('hidden');
-  }
-
-  async function handleLogin(e) {
-    e.preventDefault();
-    hideError('login');
-    setLoading('login', true);
-    try {
-      const res = await fetch('http://localhost:3000/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: document.getElementById('loginEmail').value,
-          password: document.getElementById('loginPassword').value,
-        }),
+    function selectTier(tier) {
+      ['free', 'pro', 'enterprise'].forEach(t => {
+        const el = document.getElementById(`tier-${t}`);
+        const label = el.querySelector('span:first-child');
+        if (t === tier) {
+          el.classList.add('active');
+          label.classList.add('text-primary');
+          label.classList.remove('text-on-surface');
+        } else {
+          el.classList.remove('active');
+          label.classList.remove('text-primary');
+          label.classList.add('text-on-surface');
+        }
       });
-      const data = await res.json();
-      if (!res.ok) { showError('login', data.error || 'Login failed'); return; }
-      setToken(data.token);
-      window.location.href = 'dashboard.html';
-    } catch {
-      showError('login', 'Cannot reach the gateway — is the server running?');
-    } finally {
-      setLoading('login', false);
     }
-  }
 
-  async function handleSignup(e) {
-    e.preventDefault();
-    hideError('signup');
-    setLoading('signup', true);
-    try {
-      const res = await fetch('http://localhost:3000/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: document.getElementById('signupEmail').value,
-          password: document.getElementById('signupPassword').value,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) { showError('signup', data.error || 'Signup failed'); return; }
-      setToken(data.token);
-      window.location.href = 'dashboard.html';
-    } catch {
-      showError('signup', 'Cannot reach the gateway — is the server running?');
-    } finally {
-      setLoading('signup', false);
+    function setLoading(formId, loading) {
+      const btn = document.getElementById(formId === 'login' ? 'loginBtn' : 'signupBtn');
+      btn.disabled = loading;
+      btn.classList.toggle('is-loading', loading);
+      btn.innerHTML = loading
+        ? '<span class="material-symbols-outlined text-sm animate-spin" aria-label="Loading">progress_activity</span>'
+        : btn.dataset.label;
     }
-  }
-</script>
+
+    function showError(formId, msg) {
+      const errEl = document.getElementById(formId + 'Error');
+      const errText = document.getElementById(formId + 'ErrorMsg');
+      if (errEl && errText) {
+        errEl.classList.remove('hidden');
+        errText.textContent = msg;
+      }
+    }
+
+    function hideError(formId) {
+      const errEl = document.getElementById(formId + 'Error');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      hideError('login');
+      setLoading('login', true);
+      try {
+        const res = await fetch('http://localhost:3000/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showError('login', data.error || 'Login failed'); return; }
+        setToken(data.token);
+        window.location.href = 'dashboard.html';
+      } catch {
+        showError('login', 'Cannot reach the gateway — is the server running?');
+      } finally {
+        setLoading('login', false);
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      hideError('signup');
+      setLoading('signup', true);
+      try {
+        const res = await fetch('http://localhost:3000/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('signupEmail').value,
+            password: document.getElementById('signupPassword').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showError('signup', data.error || 'Signup failed'); return; }
+        setToken(data.token);
+        window.location.href = 'onboarding.html';
+      } catch {
+        showError('signup', 'Cannot reach the gateway — is the server running?');
+      } finally {
+        setLoading('signup', false);
+      }
+    }
+  </script>
+
+  <script>
+    (function () {
+      const canvas = document.createElement('canvas');
+      canvas.id = 'doodle-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.prepend(canvas);
+
+      const ctx = canvas.getContext('2d');
+      const STROKE = 'rgba(91,110,245,'; // primary color base
+      const STROKE2 = 'rgba(160,170,255,';
+      let W, H, shapes, reducedMotion;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        buildShapes();
+      }
+
+      // Seeded random for stable layout
+      let _s = 42;
+      function rng() { _s = (_s * 1664525 + 1013904223) & 0xffffffff; return ((_s >>> 0) / 4294967296); }
+      function rr(a, b) { return a + rng() * (b - a); }
+      function ri(a, b) { return Math.floor(rr(a, b + 1)); }
+
+      function buildShapes() {
+        _s = 42;
+        shapes = [];
+        const count = Math.floor((W * H) / 18000);
+        for (let i = 0; i < count; i++) {
+          const type = ri(0, 6);
+          shapes.push({
+            type,
+            x: rr(0, W), y: rr(0, H),
+            size: rr(18, 52),
+            speed: rr(0.15, 0.45) * (rng() > 0.5 ? 1 : -1),
+            phase: rr(0, Math.PI * 2),
+            alpha: rr(0.04, 0.13),
+            rot: rr(0, Math.PI * 2),
+            rotSpeed: rr(-0.003, 0.003),
+          });
+        }
+      }
+
+      /* --- individual doodle drawers --- */
+      function dNode(x, y, r, a) {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = STROKE + '1)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, Math.PI * 2); ctx.stroke();
+        // 4 tick marks
+        for (let k = 0; k < 4; k++) {
+          const a2 = (k / 4) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a2) * r * 0.6, y + Math.sin(a2) * r * 0.6);
+          ctx.lineTo(x + Math.cos(a2) * r * 0.9, y + Math.sin(a2) * r * 0.9);
+          ctx.stroke();
+        }
+      }
+
+      function dCircuitCorner(x, y, s, a) {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = STROKE2 + '1)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x, y); ctx.lineTo(x + s, y);
+        ctx.moveTo(x, y); ctx.lineTo(x, y + s);
+        ctx.moveTo(x + s * 0.3, y); ctx.lineTo(x + s * 0.3, y - s * 0.2);
+        ctx.moveTo(x, y + s * 0.3); ctx.lineTo(x - s * 0.2, y + s * 0.3);
+        // endpoint dots
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x + s * 0.3, y - s * 0.2, 2.5, 0, Math.PI * 2);
+        ctx.arc(x - s * 0.2, y + s * 0.3, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = STROKE2 + '1)'; ctx.fill();
+      }
+
+      function dLock(x, y, s, a) {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = STROKE + '1)';
+        ctx.lineWidth = 1.2;
+        const bw = s * 0.55, bh = s * 0.45, bx = x - bw / 2, by = y;
+        // shackle
+        ctx.beginPath();
+        ctx.moveTo(bx + bw * 0.2, by);
+        ctx.lineTo(bx + bw * 0.2, by - s * 0.35);
+        ctx.arc(x, by - s * 0.35, bw * 0.3, Math.PI, 0);
+        ctx.lineTo(bx + bw * 0.8, by);
+        ctx.stroke();
+        // body
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 3);
+        ctx.stroke();
+        // keyhole
+        ctx.beginPath();
+        ctx.arc(x, by + bh * 0.38, s * 0.07, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function dBrackets(x, y, s, a) {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = STROKE2 + '1)';
+        ctx.lineWidth = 1.3;
+        const h = s, w = s * 0.28;
+        // left bracket
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.5 + w, y - h / 2);
+        ctx.lineTo(x - w * 0.5, y - h / 2);
+        ctx.lineTo(x - w * 0.5, y + h / 2);
+        ctx.lineTo(x - w * 0.5 + w, y + h / 2);
+        ctx.stroke();
+        // right bracket
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.5 - w, y - h / 2);
+        ctx.lineTo(x + w * 0.5, y - h / 2);
+        ctx.lineTo(x + w * 0.5, y + h / 2);
+        ctx.lineTo(x + w * 0.5 - w, y + h / 2);
+        ctx.stroke();
+        // inner lines
+        ctx.globalAlpha = a * 0.5;
+        for (let k = 0; k < 3; k++) {
+          const ly = y - h * 0.25 + k * h * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(x - w * 0.15, ly);
+          ctx.lineTo(x + w * 0.15, ly);
+          ctx.stroke();
+        }
+      }
+
+      function dArrow(x, y, s, a) {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = STROKE + '1)';
+        ctx.lineWidth = 1.1;
+        const hw = s * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(x - s * 0.4, y);
+        ctx.lineTo(x + s * 0.3, y);
+        ctx.moveTo(x + s * 0.3 - hw, y - hw);
+        ctx.lineTo(x + s * 0.3, y);
+        ctx.lineTo(x + s * 0.3 - hw, y + hw);
+        ctx.stroke();
+        // vertical pipe at start
+        ctx.beginPath();
+        ctx.moveTo(x - s * 0.4, y - hw); ctx.lineTo(x - s * 0.4, y + hw);
+        ctx.stroke();
+      }
+
+      function dHexGrid(x, y, s, a) {
+        ctx.globalAlpha = a * 0.7;
+        ctx.strokeStyle = STROKE2 + '1)';
+        ctx.lineWidth = 1;
+        const r = s * 0.35;
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const cx = x + dx * r * 1.75;
+            const cy = y + dy * r * 1.52 + (dx & 1 ? r * 0.76 : 0);
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ang = (k / 6) * Math.PI * 2 - Math.PI / 6;
+              k === 0 ? ctx.moveTo(cx + r * Math.cos(ang), cy + r * Math.sin(ang))
+                : ctx.lineTo(cx + r * Math.cos(ang), cy + r * Math.sin(ang));
+            }
+            ctx.closePath(); ctx.stroke();
+          }
+        }
+      }
+
+      function dWaveform(x, y, s, a) {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = STROKE + '1)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const bars = [0.2, 0.6, 1.0, 0.8, 0.4, 0.9, 0.5, 0.3, 0.7];
+        bars.forEach((h, i) => {
+          const bx = x - s * 0.5 + i * (s / (bars.length - 1));
+          ctx.moveTo(bx, y + s * 0.3 * h);
+          ctx.lineTo(bx, y - s * 0.3 * h);
+        });
+        ctx.stroke();
+      }
+
+      const drawers = [dNode, dCircuitCorner, dLock, dBrackets, dArrow, dHexGrid, dWaveform];
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const dt = reducedMotion ? 0 : 1;
+        t += dt;
+
+        for (const sh of shapes) {
+          ctx.save();
+          const wobble = reducedMotion ? 0 : Math.sin(t * 0.012 + sh.phase) * 6;
+          const tx = sh.x + wobble;
+          const ty = sh.y + Math.sin(t * 0.008 + sh.phase + 1) * 4;
+          const rot = reducedMotion ? sh.rot : sh.rot + t * sh.rotSpeed;
+          ctx.translate(tx, ty);
+          ctx.rotate(rot);
+          drawers[sh.type % drawers.length](0, 0, sh.size, sh.alpha);
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+  </script>
 </body>
+
 </html>

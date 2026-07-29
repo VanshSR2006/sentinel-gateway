@@ -6,7 +6,7 @@
 <title>Operator Control — API Gateway</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
 <script id="tailwind-config">
   tailwind.config = {
     darkMode: "class",
@@ -68,6 +68,15 @@
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
   .sidebar-active { background-color: #444652; color: #b2b4c2; font-weight: 700; border-right: 2px solid #bcc2ff; }
 </style>
+
+<style>
+  .material-symbols-outlined { opacity: 0; }
+  .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
+</style>
+
+<script>
+  document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
+</script>
 </head>
 <body class="font-body-md text-body-md overflow-hidden">
 

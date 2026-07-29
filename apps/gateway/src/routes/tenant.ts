@@ -19,6 +19,13 @@ interface TenantRow {
   plan_tier: string;
 }
 
+interface SignupTenantRow {
+  id: string;
+  email: string;
+  plan_tier: string;
+  has_completed_onboarding: boolean;
+}
+
 interface ApiKeyRow {
   id: string;
   key_prefix: string;
@@ -70,10 +77,10 @@ authRouter.post('/signup', async (req: Request, res: Response) => {
     const result = await pool.query(
       `INSERT INTO tenants (email, password_hash)
        VALUES ($1, $2)
-       RETURNING id, email, plan_tier`,
+       RETURNING id, email, plan_tier, has_completed_onboarding`,
       [email, passwordHash]
     );
-    const tenant = result.rows[0] as Omit<TenantRow, 'password_hash'>;
+    const tenant = result.rows[0] as SignupTenantRow;
     res.status(201).json({ tenant, token: issueTenantToken(tenant.id) });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
@@ -118,6 +125,27 @@ authRouter.post('/login', async (req: Request, res: Response) => {
     const message = error instanceof Error ? error.message : String(error);
     console.error('Error logging in tenant:', error);
     res.status(500).json({ error: 'Unable to log in' });
+  }
+});
+
+tenantRouter.post('/tenant/onboarding-complete', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const result = await pool.query(
+      `UPDATE tenants
+       SET has_completed_onboarding = true, updated_at = now()
+       WHERE id = $1
+       RETURNING has_completed_onboarding`,
+      [req.tenantId]
+    );
+    if (result.rows.length === 0) {
+      res.status(404).json({ error: 'Tenant not found' });
+      return;
+    }
+    res.json({ has_completed_onboarding: result.rows[0].has_completed_onboarding === true });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('Error completing onboarding:', message);
+    res.status(500).json({ error: 'Unable to complete onboarding' });
   }
 });
 

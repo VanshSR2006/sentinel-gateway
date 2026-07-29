@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Welcome — API Gateway</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<style>
+  :root { --bg:#0B0D12; --card:#131620; --card-low:#1a1b21; --border:#23283B; --accent:#5B6EF5; --on:#e2e2e9; --muted:#c5c5d7; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--on); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  button, input { font:inherit; }
+  
+  /* Background grid */
+  .grid-bg { min-height:100vh; background-image:radial-gradient(var(--border) .5px,transparent .5px); background-size:24px 24px; position:relative; }
+  
+  .doodle-bg { position: fixed; top: -50%; left: -50%; right: -50%; bottom: -50%; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 4rem; opacity: 0.05; color: #23283B; pointer-events: none; z-index: 0; animation: bg-drift 120s linear infinite; }
+  .doodle-bg span { font-size: 28px; }
+  @keyframes bg-drift { 0% { transform: translate(0, 0); } 100% { transform: translate(-10%, -10%); } }
+  @media (prefers-reduced-motion: reduce) { .doodle-bg { animation: none; } }
+
+  .shell { min-height:100vh; max-width:1280px; margin:0 auto; padding:32px 16px 24px; display:flex; flex-direction:column; position:relative; z-index:10; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .brand { font-size:16px; line-height:24px; font-weight:600; letter-spacing:-.01em; }
+  .eyebrow, .slide-count, .mock-label { color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:12px; line-height:16px; letter-spacing:.05em; text-transform:uppercase; }
+  
+  .skip { background:none; border:0; color:var(--muted); cursor:pointer; padding:4px; font-size:13px; line-height:18px; transition:color .2s ease; }
+  .skip:hover { color:var(--accent); }
+  
+  /* Stage */
+  .stage { flex:1; min-height:0; display:flex; align-items:center; overflow:hidden; border:1px solid var(--border); border-radius:8px; background:var(--card); backdrop-blur-md; }
+  .track { display:flex; width:100%; }
+  
+  /* Slide Layout & Staggered Transitions */
+  .slide { flex:0 0 100%; min-width:100%; padding:48px 64px; display:grid; grid-template-columns:1.1fr 1.3fr; gap:64px; align-items:center; opacity:0; transition:opacity 0.35s ease; }
+  .slide.is-active { opacity:1; }
+  
+  .slide.full-bleed { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; grid-template-columns:none; }
+  .slide.full-bleed .copy { max-width:760px; }
+
+  .copy { max-width:520px; }
+  h1 { margin:12px 0 16px; font-size:38px; line-height:46px; letter-spacing:-.02em; font-weight:700; color:var(--on); }
+  .description { margin:0; color:var(--muted); font-size:15px; line-height:22px; max-width:480px; }
+  
+  /* Transition animations */
+  .transition-eyebrow, .transition-h1, .transition-desc, .transition-ill {
+    opacity:0; transform:translateY(20px);
+    transition:opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .slide.is-active .transition-eyebrow { opacity:1; transform:translateY(0); transition-delay:0ms; }
+  .slide.is-active .transition-h1 { opacity:1; transform:translateY(0); transition-delay:80ms; }
+  .slide.is-active .transition-desc { opacity:1; transform:translateY(0); transition-delay:160ms; }
+  .slide.is-active .transition-ill { opacity:1; transform:translateY(0); transition-delay:240ms; }
+  
+  .slide:not(.is-active) .transition-eyebrow,
+  .slide:not(.is-active) .transition-h1,
+  .slide:not(.is-active) .transition-desc,
+  .slide:not(.is-active) .transition-ill {
+    opacity:0; transform:translateY(-16px);
+    transition:opacity 0.25s ease-in, transform 0.25s ease-in;
+    transition-delay:0ms !important;
+  }
+
+  /* Mock App Layout */
+  .mock-wrap { position:relative; min-height:290px; display:flex; justify-content:center; align-items:center; }
+  .mini-app { width:340px; overflow:hidden; border:1px solid var(--border); border-radius:6px; background:var(--bg); box-shadow:0 12px 40px rgba(0,0,0,0.5); }
+  .mini-top { height:34px; display:flex; align-items:center; padding:0 12px; border-bottom:1px solid var(--border); color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; }
+  .mini-body { display:flex; min-height:202px; }
+  .mini-sidebar { width:140px; padding:12px 8px; border-right:1px solid var(--border); background:var(--card-low); }
+  .mini-brand { padding:0 6px 12px; color:var(--on); font-size:12px; font-weight:600; }
+  
+  .nav-item { display:flex; align-items:center; gap:8px; height:31px; padding:0 8px; color:var(--muted); font-size:11px; }
+  .nav-item .material-symbols-outlined { font-size:15px; }
+  .nav-item.target { border-right:2px solid var(--accent); color:var(--on); background:var(--card); }
+  
+  .mini-content { flex:1; padding:16px; display:flex; flex-direction:column; justify-content:center; }
+  .metric { height:10px; width:76%; margin-bottom:10px; border:1px solid var(--border); border-radius:2px; background:var(--card-low); }
+  .metric.short { width:48%; }
+  
+  /* Slide 2 Dashboard Chart */
+  .chart-container { height:80px; margin-top:12px; display:flex; align-items:flex-end; }
+  .dashboard-chart { width:100%; height:100%; overflow:visible; }
+  .chart-line-anim { stroke-dasharray: 200; stroke-dashoffset: 200; }
+  .slide.is-active .chart-line-anim { animation: draw-line 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; animation-delay: 0.3s; }
+  .chart-dot-anim { opacity: 0; transform: scale(0); transform-origin: 90px 10px; transition: opacity 0.3s ease, transform 0.3s ease; }
+  .slide.is-active .chart-dot-anim { opacity: 1; transform: scale(1); transition-delay: 1.3s; }
+  @keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+  /* Slide 3 API Key Card */
+  .key-card { width:100%; border:1px solid var(--border); background:var(--card-low); padding:12px; border-radius:4px; font-family:'JetBrains Mono',monospace; }
+  .key-header { font-size:10px; color:var(--muted); margin-bottom:8px; }
+  .key-status { color:#10B981; background:rgba(16, 185, 129, 0.1); padding:2px 6px; border-radius:9999px; font-size:9px; }
+  .key-reveal-value { display:inline-block; font-size:11px; color:var(--on); position:relative; overflow:hidden; white-space:nowrap; }
+  .key-reveal-value::after { content:"••••••••••••••••"; position:absolute; left:0; top:0; width:100%; height:100%; background:var(--card-low); opacity:0; }
+  .slide.is-active .key-reveal-value::after { animation: mask-key 3.5s steps(1) forwards; }
+  @keyframes mask-key { 0% { opacity:0; } 60% { opacity:1; } 100% { opacity:1; } }
+
+  /* Slide 4 Decision Log */
+  .decision-card { width:100%; border:1px solid var(--border); background:var(--card-low); padding:12px; border-radius:4px; position:relative; overflow:hidden; }
+  .scan-line { position:absolute; top:-2px; left:0; width:100%; height:2px; background:linear-gradient(to right, transparent, var(--accent), transparent); box-shadow:0 0 8px var(--accent); opacity:0; }
+  .slide.is-active .scan-line { animation: scan 2.5s linear infinite; opacity:1; }
+  @keyframes scan { 0% { top:-2%; } 100% { top:102%; } }
+  .text-error { color:#ffb4ab; }
+
+  /* Slide 5 Reputation Chart */
+  .reputation-chart-wrap { border:1px solid var(--border); rounded:4px; padding:8px; background:var(--card-low); width:100%; }
+  .reputation-chart { width:100%; height:100%; overflow:visible; }
+  .rep-line { stroke-dasharray: 200; stroke-dashoffset: 200; }
+  .slide.is-active .rep-line { animation: draw-line 1.2s ease-out forwards; animation-delay: 0.3s; }
+
+  /* Redesigned Pointers & Arrows */
+  .pointer-svg { position:absolute; width:110px; height:150px; left:calc(50% - 250px); top:34px; overflow:visible; pointer-events:none; }
+  .pointer-text { fill:var(--accent); font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.05em; }
+  .pointer-arrow { fill:none; stroke:var(--accent); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray: 120; stroke-dashoffset: 120; }
+  .pointer-head { fill:none; stroke:var(--accent); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray: 20; stroke-dashoffset: 20; }
+  
+  .slide.is-active .pointer-arrow { animation: draw-pointer 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; animation-delay: 0.3s; }
+  .slide.is-active .pointer-head { animation: draw-pointer 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; animation-delay: 0.8s; }
+  @keyframes draw-pointer { to { stroke-dashoffset: 0; } }
+
+  /* Slide 6 Recap Grid */
+  .recap-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; border:1px solid var(--border); border-radius:8px; padding:24px; background:var(--card-low); text-align:left; margin-top:24px; }
+  .recap-item { display:flex; align-items:center; gap:8px; color:var(--on); font-size:14px; font-weight:600; }
+
+  /* Footer Controls */
+  .footer { padding-top:20px; }
+  .controls { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .button-row { display:flex; gap:8px; }
+  .button { min-height:40px; padding:0 16px; border-radius:4px; cursor:pointer; font-size:14px; font-weight:600; transition:opacity .2s ease, border-color .2s ease; }
+  .button:disabled { cursor:default; opacity:.45; }
+  .button.secondary { border:1px solid var(--border); background:var(--card); color:var(--on); }
+  .button.primary { border:1px solid var(--accent); background:var(--accent); color:#e2e2e9; }
+  .button:not(:disabled):hover { opacity:.88; }
+  
+  .progress { margin-top:16px; display:flex; align-items:center; gap:12px; }
+  input[type=range] { --fill:0%; width:100%; height:16px; margin:0; appearance:none; cursor:pointer; background:transparent; }
+  input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(to right,var(--accent) 0 var(--fill),var(--border) var(--fill) 100%); }
+  input[type=range]::-webkit-slider-thumb { appearance:none; width:14px; height:14px; margin-top:-5px; border:0; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent); }
+  
+  .dots { display:flex; gap:6px; }
+  .dot { width:6px; height:6px; border:1px solid var(--border); border-radius:50%; background:var(--card); transition: background-color 0.2s, border-color 0.2s; }
+  .dot.active { border-color:var(--accent); background:var(--accent); }
+  
+  @media (max-width:768px) { 
+    .slide { grid-template-columns:1fr; gap:32px; padding:32px 24px; }
+    .pointer-svg { display:none; }
+    .mini-app { width:100%; max-width:320px; }
+    .shell { padding-top:16px; } 
+  }
+</style>
+<style>
+  .material-symbols-outlined { opacity: 0; }
+  .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
+</style>
+<script>
+  document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
+</script>
+</head>
+<body>
+<main class="grid-bg">
+  <div class="shell">
+    <header class="topbar"><span class="brand">API Gateway</span><button class="skip" type="button" onclick="completeOnboarding()">Skip</button></header>
+    
+    <section class="stage" aria-label="Product onboarding">
+      <div class="track" id="track">
+        
+        <!-- Slide 1: Welcome -->
+        <article class="slide is-active full-bleed">
+          <div class="copy transition-item">
+            <div class="eyebrow transition-eyebrow">01 / Welcome</div>
+            <h1 class="transition-h1">Welcome to API Gateway.</h1>
+            <p class="description transition-desc">
+              As a tenant, you get a control plane to protect your APIs, issue and manage credentials, and see the exact reasoning behind every decision made about your traffic.
+            </p>
+          </div>
+        </article>
+
+        <!-- Slide 2: Dashboard -->
+        <article class="slide">
+          <div class="copy">
+            <div class="eyebrow transition-eyebrow">02 / Dashboard</div>
+            <h1 class="transition-h1">See the signal at a glance.</h1>
+            <p class="description transition-desc">
+              Your dashboard brings usage, reputation, and active API keys into one unified operational view, showing you critical traffic trends in real time.
+            </p>
+          </div>
+          <div class="mock-wrap transition-ill" aria-hidden="true">
+            <div class="mini-app">
+              <div class="mini-top">tenant / overview</div>
+              <div class="mini-body">
+                <div class="mini-sidebar">
+                  <div class="mini-brand">API Gateway</div>
+                  <div class="nav-item target"><span class="material-symbols-outlined">dashboard</span>Dashboard</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">vpn_key</span>API Keys</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">policy</span>Decision Log</div>
+                </div>
+                <div class="mini-content">
+                  <div class="metric"></div>
+                  <div class="metric short"></div>
+                  <div class="chart-container">
+                    <svg class="dashboard-chart" viewBox="0 0 120 60">
+                      <path class="chart-line-anim" d="M 10 50 Q 30 20 50 40 T 90 10 T 110 30" fill="none" stroke="#5B6EF5" stroke-width="2" />
+                      <circle class="chart-dot-anim" cx="90" cy="10" r="3" fill="#5B6EF5" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <svg class="pointer-svg" viewBox="0 0 110 150">
+              <text x="5" y="20" class="pointer-text">VIEW METRICS</text>
+              <path class="pointer-arrow" d="M 15 30 C 40 30, 60 20, 105 16" />
+              <path class="pointer-head" d="M 97 10 L 105 16 L 97 22" />
+            </svg>
+          </div>
+        </article>
+
+        <!-- Slide 3: API Keys -->
+        <article class="slide">
+          <div class="copy">
+            <div class="eyebrow transition-eyebrow">03 / API Keys</div>
+            <h1 class="transition-h1">Generate keys with a deliberate reveal.</h1>
+            <p class="description transition-desc">
+              Create scoped API keys whenever you need them. The raw credential is shown once, and thereafter only its secure identifier remains visible.
+            </p>
+          </div>
+          <div class="mock-wrap transition-ill" aria-hidden="true">
+            <div class="mini-app">
+              <div class="mini-top">tenant / keys</div>
+              <div class="mini-body">
+                <div class="mini-sidebar">
+                  <div class="mini-brand">API Gateway</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">dashboard</span>Dashboard</div>
+                  <div class="nav-item target"><span class="material-symbols-outlined">vpn_key</span>API Keys</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">policy</span>Decision Log</div>
+                </div>
+                <div class="mini-content">
+                  <div class="key-card">
+                    <div class="key-header flex items-center justify-between">
+                      <span class="material-symbols-outlined text-xs">vpn_key</span>
+                      <span class="key-status">Active</span>
+                    </div>
+                    <div class="key-value-container">
+                      <code class="key-reveal-value">sg_live_7a9f9c0e2b4d</code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <svg class="pointer-svg" viewBox="0 0 110 150">
+              <text x="5" y="20" class="pointer-text">MANAGE KEYS</text>
+              <path class="pointer-arrow" d="M 15 30 C 40 30, 50 40, 105 47" />
+              <path class="pointer-head" d="M 97 41 L 105 47 L 97 53" />
+            </svg>
+          </div>
+        </article>
+
+        <!-- Slide 4: Decision Log -->
+        <article class="slide">
+          <div class="copy">
+            <div class="eyebrow transition-eyebrow">04 / Decision Log</div>
+            <h1 class="transition-h1">Review explanations, not black boxes.</h1>
+            <p class="description transition-desc">
+              Every request processed by the gateway carries an audit trail: see the features evaluated, client reputation, and the exact decision criteria used.
+            </p>
+          </div>
+          <div class="mock-wrap transition-ill" aria-hidden="true">
+            <div class="mini-app">
+              <div class="mini-top">tenant / decisions</div>
+              <div class="mini-body">
+                <div class="mini-sidebar">
+                  <div class="mini-brand">API Gateway</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">dashboard</span>Dashboard</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">vpn_key</span>API Keys</div>
+                  <div class="nav-item target"><span class="material-symbols-outlined">policy</span>Decision Log</div>
+                </div>
+                <div class="mini-content">
+                  <div class="decision-card relative overflow-hidden">
+                    <div class="scan-line"></div>
+                    <div class="flex justify-between items-center mb-2">
+                      <span class="text-error text-xs font-bold">BLOCKED</span>
+                      <span class="text-[9px] text-[#c5c5d7] font-mono">13:22:04</span>
+                    </div>
+                    <div class="text-[10px] text-[#c5c5d7] mb-1 font-mono">/api/v1/keys</div>
+                    <div class="text-xs flex justify-between font-mono">
+                      <span>Z-Score:</span>
+                      <span class="z-score-val text-error font-bold">1.00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <svg class="pointer-svg" viewBox="0 0 110 150">
+              <text x="5" y="20" class="pointer-text">INSPECT TRAFFIC</text>
+              <path class="pointer-arrow" d="M 15 30 C 40 30, 50 60, 105 78" />
+              <path class="pointer-head" d="M 97 72 L 105 78 L 97 84" />
+            </svg>
+          </div>
+        </article>
+
+        <!-- Slide 5: Reputation -->
+        <article class="slide">
+          <div class="copy">
+            <div class="eyebrow transition-eyebrow">05 / Reputation</div>
+            <h1 class="transition-h1">Limits that adapt to you.</h1>
+            <p class="description transition-desc">
+              Your effective rate limits automatically adapt over time based on your client's traffic behavior—protecting resources while rewarding legitimate integration patterns.
+            </p>
+          </div>
+          <div class="mock-wrap transition-ill" aria-hidden="true">
+            <div class="mini-app">
+              <div class="mini-top">tenant / limits</div>
+              <div class="mini-body">
+                <div class="mini-sidebar">
+                  <div class="mini-brand">API Gateway</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">dashboard</span>Dashboard</div>
+                  <div class="nav-item"><span class="material-symbols-outlined">vpn_key</span>API Keys</div>
+                  <div class="nav-item target"><span class="material-symbols-outlined">monitoring</span>Reputation</div>
+                </div>
+                <div class="mini-content">
+                  <div class="reputation-chart-wrap">
+                    <svg class="reputation-chart" viewBox="0 0 120 60">
+                      <path class="rep-line" d="M 10 50 L 30 45 L 50 30 L 70 38 L 110 15" fill="none" stroke="#5B6EF5" stroke-width="2" />
+                      <line class="rep-threshold" x1="10" y1="28" x2="110" y2="28" stroke="#23283B" stroke-dasharray="3,3" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <svg class="pointer-svg" viewBox="0 0 110 150">
+              <text x="5" y="20" class="pointer-text">MONITOR LIMITS</text>
+              <path class="pointer-arrow" d="M 15 30 C 40 30, 50 70, 105 109" />
+              <path class="pointer-head" d="M 97 103 L 105 109 L 97 115" />
+            </svg>
+          </div>
+        </article>
+
+        <!-- Slide 6: Get Started -->
+        <article class="slide full-bleed">
+          <div class="copy transition-item">
+            <div class="eyebrow transition-eyebrow">06 / Get Started</div>
+            <h1 class="transition-h1">You're ready. Let's start your journey.</h1>
+            <p class="description transition-desc">
+              Your adaptive control plane is live. Let's configure your endpoints, manage your credentials, and understand every gateway decision.
+            </p>
+            <div class="recap-grid transition-ill">
+              <div class="recap-item">
+                <span class="material-symbols-outlined text-[#10B981]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                <span>Monitor usage</span>
+              </div>
+              <div class="recap-item">
+                <span class="material-symbols-outlined text-[#10B981]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                <span>Manage keys</span>
+              </div>
+              <div class="recap-item">
+                <span class="material-symbols-outlined text-[#10B981]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                <span>Understand decisions</span>
+              </div>
+              <div class="recap-item">
+                <span class="material-symbols-outlined text-[#10B981]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                <span>Limits that adapt to you</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+    
+    <footer class="footer">
+      <div class="controls">
+        <span id="slideCount" class="slide-count">01 / 06</span>
+        <div class="dots" aria-hidden="true">
+          <i class="dot active"></i>
+          <i class="dot"></i>
+          <i class="dot"></i>
+          <i class="dot"></i>
+          <i class="dot"></i>
+          <i class="dot"></i>
+        </div>
+        <div class="button-row">
+          <button id="back" class="button secondary" type="button" onclick="changeSlide(-1)" disabled>Back</button>
+          <button id="next" class="button primary" type="button" onclick="changeSlide(1)">Next</button>
+        </div>
+      </div>
+      <div class="progress">
+        <input id="slideRange" type="range" min="0" max="5" value="0" step="0.001" aria-label="Onboarding progress"/>
+      </div>
+    </footer>
+  </div>
+</main>
+<script src="api.js"></script>
+<script>
+  // Add background doodle pattern consistently with index.html
+  const doodle = document.createElement('div');
+  doodle.className = 'doodle-bg';
+  doodle.setAttribute('aria-hidden', 'true');
+  const icons = ['vpn_key','hub','shield','dns','lock','terminal','monitoring','schedule','task_alt','api','database','lan','encrypted','router','query_stats','network_check','key','security','storage','account_tree','verified_user','data_object','lock_clock','polyline','cloud_done','timer','check_circle'];
+  let html = '';
+  let seed = 42;
+  function random() { var x = Math.sin(seed++) * 10000; return x - Math.floor(x); }
+  for(let i=0; i<600; i++) {
+    const icon = icons[Math.floor(random() * icons.length)];
+    html += '<span class="material-symbols-outlined">' + icon + '</span>';
+  }
+  doodle.innerHTML = html;
+  document.body.prepend(doodle);
+
+  if (!getToken()) window.location.href = 'index.html';
+  const totalSlides = 6;
+  let currentSlide = 0;
+  const track = document.getElementById('track');
+  const range = document.getElementById('slideRange');
+  const next = document.getElementById('next');
+  const back = document.getElementById('back');
+
+  let isDragging = false;
+  let zScoreInterval;
+
+  function animateZScore() {
+    const el = document.querySelector('.z-score-val');
+    if (!el) return;
+    clearInterval(zScoreInterval);
+    let val = 1.00;
+    const target = 4.82;
+    const duration = 1200;
+    const start = performance.now();
+    
+    function update(time) {
+      const elapsed = time - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const current = (val + progress * (target - val)).toFixed(2);
+      el.textContent = current;
+      if (progress < 1) {
+        zScoreInterval = requestAnimationFrame(update);
+      }
+    }
+    zScoreInterval = requestAnimationFrame(update);
+  }
+
+  function renderSlide(index) {
+    currentSlide = Math.max(0, Math.min(totalSlides - 1, index));
+    
+    if (!isDragging) {
+      track.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    }
+    track.style.transform = `translateX(-${currentSlide * 100}%)`;
+    
+    document.querySelectorAll('.slide').forEach((slide, position) => slide.classList.toggle('is-active', position === currentSlide));
+    document.querySelectorAll('.dot').forEach((dot, position) => dot.classList.toggle('active', position === currentSlide));
+    
+    if (!isDragging) {
+      range.value = String(currentSlide);
+      range.style.setProperty('--fill', `${(currentSlide / (totalSlides - 1)) * 100}%`);
+    }
+    
+    document.getElementById('slideCount').textContent = `0${currentSlide + 1} / 06`;
+    back.disabled = currentSlide === 0;
+    next.textContent = currentSlide === totalSlides - 1 ? "Got it, let's start" : 'Next';
+
+    if (currentSlide === 3) {
+      animateZScore();
+    }
+  }
+
+  function changeSlide(direction) { 
+    if (currentSlide === totalSlides - 1 && direction > 0) { 
+      completeOnboarding(); 
+      return; 
+    } 
+    renderSlide(currentSlide + direction); 
+  }
+
+  range.addEventListener('mousedown', () => { isDragging = true; });
+  range.addEventListener('touchstart', () => { isDragging = true; });
+
+  range.addEventListener('input', () => {
+    const val = parseFloat(range.value);
+    track.style.transition = 'none';
+    track.style.transform = `translateX(-${val * 100}%)`;
+    range.style.setProperty('--fill', `${(val / (totalSlides - 1)) * 100}%`);
+  });
+
+  const handleRelease = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    const target = Math.round(parseFloat(range.value));
+    renderSlide(target);
+  };
+
+  range.addEventListener('change', handleRelease);
+  range.addEventListener('mouseup', handleRelease);
+  range.addEventListener('touchend', handleRelease);
+
+  async function completeOnboarding() {
+    next.disabled = true;
+    try {
+      const response = await apiFetch('/tenant/onboarding-complete', { method: 'POST' });
+      if (!response.ok) throw new Error('Unable to complete onboarding');
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Not authenticated') return;
+      next.disabled = false;
+      return;
+    }
+    window.location.href = 'dashboard.html';
+  }
+
+  renderSlide(0);
+</script>
+</body>
+</html>
