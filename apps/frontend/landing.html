@@ -1,0 +1,425 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Sentinel Gateway | Behavioral Security</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#111318",
+                    "secondary-container": "#444652",
+                    "surface-container-lowest": "#0c0e13",
+                    "primary-fixed": "#dfe0ff",
+                    "inverse-surface": "#e2e2e9",
+                    "surface-dim": "#111318",
+                    "surface-container-highest": "#33353a",
+                    "surface-container-low": "#1a1b21",
+                    "surface-variant": "#33353a",
+                    "on-secondary-fixed": "#181b25",
+                    "primary": "#bcc2ff",
+                    "tertiary": "#ffb784",
+                    "on-tertiary-fixed-variant": "#713700",
+                    "surface-bright": "#37393f",
+                    "tertiary-container": "#db761d",
+                    "on-surface": "#e2e2e9",
+                    "surface-tint": "#bcc2ff",
+                    "secondary-fixed": "#e0e2f0",
+                    "outline-variant": "#454654",
+                    "inverse-primary": "#3b4ed6",
+                    "background": "#111318",
+                    "on-primary-fixed": "#000c61",
+                    "error-container": "#93000a",
+                    "error": "#ffb4ab",
+                    "on-error": "#690005",
+                    "on-secondary-fixed-variant": "#444652",
+                    "primary-container": "#7586ff",
+                    "on-tertiary-container": "#451f00",
+                    "tertiary-fixed-dim": "#ffb784",
+                    "secondary-fixed-dim": "#c4c6d4",
+                    "primary-fixed-dim": "#bcc2ff",
+                    "secondary": "#c4c6d4",
+                    "on-tertiary": "#502500",
+                    "on-secondary": "#2d303b",
+                    "on-surface-variant": "#c5c5d7",
+                    "on-tertiary-fixed": "#301400",
+                    "on-error-container": "#ffdad6",
+                    "on-primary-container": "#001587",
+                    "on-secondary-container": "#b2b4c2",
+                    "tertiary-fixed": "#ffdcc6",
+                    "outline": "#8f8fa0",
+                    "on-background": "#e2e2e9",
+                    "surface-container-high": "#282a2f",
+                    "surface-container": "#1e1f25",
+                    "inverse-on-surface": "#2e3036",
+                    "on-primary-fixed-variant": "#1c32be",
+                    "on-primary": "#001999"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "16px",
+                    "container-max": "1600px",
+                    "stack-xs": "4px",
+                    "margin-page": "32px",
+                    "sidebar-width": "240px",
+                    "stack-sm": "8px",
+                    "stack-md": "16px"
+            },
+            "fontFamily": {
+                    "body-sm": ["Inter"],
+                    "label-caps": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "mono-sm": ["JetBrains Mono"],
+                    "display-lg": ["Inter"],
+                    "title-sm": ["Inter"],
+                    "mono-md": ["JetBrains Mono"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "label-caps": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "mono-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "title-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "mono-md": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0B0D12;
+            color: #e2e2e9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .code-container {
+            background-color: #050608;
+            border: 1px solid #23283B;
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(91, 110, 245, 0.08) 0%, transparent 70%);
+        }
+        .pixel-grid {
+            background-image: radial-gradient(#23283B 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        /* New Hover Effects */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease-in-out;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: #bcc2ff;
+            transition: width 0.3s ease-in-out;
+            box-shadow: 0 0 8px #bcc2ff;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease-in-out;
+        }
+        .feature-card:hover {
+            background-color: rgba(51, 53, 58, 0.3);
+            border-color: rgba(188, 194, 255, 0.3);
+        }
+        .feature-card .icon-wrapper {
+            transition: all 0.3s ease-in-out;
+        }
+        .feature-card:hover .icon-wrapper {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 8px rgba(91, 110, 245, 0.6));
+            color: #ffffff;
+        }
+        /* Hide the text caret on all non-input elements so it only appears in form fields */
+        body, h1, h2, h3, p, span, a, div, button, nav, section, footer, header {
+            caret-color: transparent;
+        }
+        input, textarea {
+            caret-color: auto;
+        }
+        /* Subtle page transition for Get Started navigation */
+        .page-transition-out {
+            opacity: 0;
+            transform: scale(0.98);
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        }
+        /* Glassmorphic Get Started button — secondary color, more noticeable */
+        .glass-btn {
+            background: rgba(196, 198, 212, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(196, 198, 212, 0.5);
+            transition: all 0.3s ease-in-out;
+        }
+        .glass-btn:hover {
+            background: rgba(196, 198, 212, 0.5);
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(196, 198, 212, 0.6);
+        }
+    </style>
+<style>
+        .material-symbols-outlined { opacity: 0; }
+        .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
+</style>
+<script>
+        document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
+</script>
+</head>
+<body class="antialiased selection:bg-primary-container selection:text-on-primary-container">
+<header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface dark:bg-surface border-b border-outline-variant transition-all duration-200 ease-in-out">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md font-extrabold text-primary tracking-tight transition-all duration-300 ease-out hover:text-white cursor-pointer inline-block hover:scale-[1.02]">Sentinel Gateway</span>
+<nav class="hidden md:flex items-center gap-8 ml-8">
+<a class="nav-link font-title-sm text-title-sm text-primary font-bold hover:text-white cursor-pointer" href="landing.html">Product</a>
+<a class="nav-link font-title-sm text-title-sm text-on-surface-variant hover:text-white cursor-pointer" href="#features">How it works</a>
+<a class="nav-link font-title-sm text-title-sm text-on-surface-variant hover:text-white cursor-pointer" href="https://github.com/VanshSR2006/sentinel-gateway" target="_blank" rel="noopener noreferrer">Docs</a>
+</nav>
+</div>
+</header>
+<main class="relative">
+<div class="absolute inset-0 pixel-grid opacity-20 pointer-events-none"></div>
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[800px] hero-gradient pointer-events-none"></div>
+<section class="max-w-container-max mx-auto px-margin-page pt-16 pb-6 relative z-10 grid lg:grid-cols-12 gap-4 items-center">
+<div class="lg:col-span-7 flex flex-col gap-stack-md">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container rounded-full border border-outline-variant w-fit mb-0">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">BEHAVIORAL SECURITY ENGINE ACTIVE</span>
+</div>
+<h1 class="font-display-lg text-display-lg md:text-[64px] md:leading-[1.1] font-extrabold text-on-surface tracking-tight max-w-2xl text-white/90">
+                    Stop static rate limits. <span class="text-primary">Get behavior-aware protection.</span>
+</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl text-lg">
+                    The world's first adaptive API gateway that learns legitimate traffic patterns and isolates malicious outliers in real-time, without impacting honest users.
+                </p>
+<div class="flex flex-col gap-2 mt-1 -ml-4" id="features">
+<!-- Adaptive Limits -->
+<div class="feature-card flex items-start gap-4 p-4 rounded-xl border border-transparent">
+<span class="icon-wrapper material-symbols-outlined text-primary text-[28px]" data-icon="auto_awesome">auto_awesome</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Adaptive Limits</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Dynamic thresholding based on historical user behavior and device fingerprinting.</span>
+</div>
+</div>
+<!-- Explainable Blocking -->
+<div class="feature-card flex items-start gap-4 p-4 rounded-xl border border-transparent">
+<span class="icon-wrapper material-symbols-outlined text-primary text-[28px]" data-icon="policy">policy</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Explainable Blocking</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Audit-ready logs that explain exactly why a request was throttled or denied.</span>
+</div>
+</div>
+<!-- Distributed Correctness -->
+<div class="feature-card flex items-start gap-4 p-4 rounded-xl border border-transparent">
+<span class="icon-wrapper material-symbols-outlined text-primary text-[28px]" data-icon="sync_alt">sync_alt</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Distributed Correctness</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Atomic Redis Lua scripting ensures correctness under concurrent access, verified via multi-instance load testing.</span>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 relative h-[500px] flex items-center justify-center">
+<div class="relative w-full h-full max-w-md">
+<div class="absolute inset-0 border-[1px] border-outline-variant/30 rounded-xl overflow-hidden">
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+<div class="absolute top-0 left-1/2 w-[2px] h-full bg-gradient-to-b from-transparent via-primary/20 to-transparent"></div>
+</div>
+<div class="absolute inset-4 border border-primary/20 rounded-lg flex items-center justify-center bg-surface-container-lowest/50 backdrop-blur-sm hover:border-primary/40 hover:shadow-[0_0_30px_rgba(188,194,255,0.15)] transition-all duration-300">
+<div class="w-full h-full p-8 overflow-hidden relative">
+<div class="absolute inset-0" id="particle-container"><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 2.37793px; height: 2.37793px; top: 19.6014%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 3.01609px; height: 3.01609px; top: 73.2961%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 4.58968px; height: 4.58968px; top: 20.54%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 2.19897px; height: 2.19897px; top: 8.6109%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 5.0912px; height: 5.0912px; top: 46.0542%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 2.31392px; height: 2.31392px; top: 43.2891%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 4.03038px; height: 4.03038px; top: 72.8428%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 5.73009px; height: 5.73009px; top: 17.3046%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 2.87988px; height: 2.87988px; top: 13.4168%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 3.35159px; height: 3.35159px; top: 27.7274%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 4.08093px; height: 4.08093px; top: 32.0146%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 5.54317px; height: 5.54317px; top: 74.6346%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 3.66481px; height: 3.66481px; top: 83.7991%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 3.01975px; height: 3.01975px; top: 98.6793%; left: -10%; opacity: 0;"></div><div class="absolute bg-primary/40 rounded-full blur-[1px]" style="width: 5.38332px; height: 5.38332px; top: 68.1566%; left: -10%; opacity: 0;"></div></div>
+<div class="relative z-10 flex flex-col items-center justify-center h-full gap-4">
+<div class="w-24 h-24 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center shadow-[0_0_40px_rgba(188,194,255,0.15)] hover:scale-110 hover:border-primary/60 hover:shadow-[0_0_60px_rgba(188,194,255,0.3)] transition-all duration-300">
+<span class="material-symbols-outlined text-primary scale-[2.5]" data-icon="shield_with_heart" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<div class="text-center">
+<p class="font-mono-sm text-mono-sm text-primary uppercase tracking-widest">Active Protection</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">99.9% Latency Neutral</p>
+</div>
+<a href="index.html" id="get-started-btn" class="glass-btn px-6 py-2.5 text-white font-title-sm rounded-xl transition-all duration-300 cursor-pointer inline-flex items-center justify-center gap-2">
+    Get Started
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="max-w-container-max mx-auto px-margin-page py-24 border-t border-outline-variant">
+<div class="grid md:grid-cols-2 gap-16 items-center">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-6">Integrate in minutes, not months.</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-8 text-lg">
+                        Our SDKs wrap your existing router with a single line of code. It captures metadata, computes behavior scores locally, and executes decisions at the edge.
+                    </p>
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-secondary-container" data-icon="check_circle">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Zero-configuration defaults</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-secondary-container" data-icon="check_circle">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Built with Node.js/TypeScript</span>
+</div>
+</div>
+</div>
+<div class="code-container rounded-xl p-1 overflow-hidden shadow-2xl">
+<div class="bg-surface-container px-4 py-2 flex items-center gap-2 border-b border-outline-variant">
+<div class="flex gap-1.5">
+<div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+<div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+</div>
+<span class="ml-4 font-mono-sm text-mono-sm text-on-surface-variant">server.js</span>
+</div>
+<div class="p-6 font-mono-sm text-mono-sm leading-relaxed overflow-x-auto">
+<pre><code class="text-on-surface-variant">
+<span class="text-primary">const</span> express = <span class="text-tertiary">require</span>(<span class="text-secondary-fixed-dim">'express'</span>);
+<span class="text-primary">const</span> gateway = <span class="text-tertiary">require</span>(<span class="text-secondary-fixed-dim">'@adaptive-api-gateway/rate-limiter'</span>);
+
+<span class="text-primary">const</span> app = <span class="text-tertiary">express</span>();
+
+<span class="text-outline">// One-line middleware integration</span>
+<span class="text-primary">app.use</span>(<span class="text-tertiary">gateway.protect</span>({ 
+  <span class="text-on-surface">region:</span> <span class="text-secondary-fixed-dim">'us-east-1'</span>,
+  <span class="text-on-surface">sensitivity:</span> <span class="text-tertiary">0.85</span> 
+}));
+
+app.get(<span class="text-secondary-fixed-dim">'/v1/resource'</span>, (req, res) => {
+  res.send({ <span class="text-on-surface">status:</span> <span class="text-secondary-fixed-dim">'secure'</span> });
+});
+                        </code></pre>
+</div>
+</div>
+</div>
+</section>
+<section class="max-w-container-max mx-auto px-margin-page py-24">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter">
+<div class="md:col-span-2 bg-surface-container border border-outline-variant rounded-xl p-8 flex flex-col justify-between h-64">
+<span class="material-symbols-outlined text-primary text-4xl" data-icon="query_stats">query_stats</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Low Latency</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Minimal overhead with atomic Redis operations.</p>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant rounded-xl p-8 flex flex-col justify-between h-64">
+<span class="material-symbols-outlined text-tertiary text-4xl" data-icon="hub">hub</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Multi-Instance</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Race-free operation across multiple gateway instances.</p>
+</div>
+</div>
+<div class="bg-primary-container/10 border border-primary/20 rounded-xl p-8 flex flex-col justify-between h-64">
+<span class="material-symbols-outlined text-primary text-4xl" data-icon="verified_user" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">Open Source</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Built with standard, auditable tools and techniques.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="bg-surface-container-lowest py-12 px-margin-page border-t border-outline-variant">
+<div class="max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md font-extrabold text-primary transition-all duration-300 ease-out hover:scale-[1.02] cursor-pointer">Sentinel Gateway</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm ml-4">Behavioral Security Engine</span>
+</div>
+<div class="flex gap-8">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface transition-colors" href="#">Privacy</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface transition-colors" href="#">Terms</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface transition-colors" href="#">Twitter</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface transition-colors" href="#">GitHub</a>
+</div>
+</div>
+</footer>
+<script src="api.js"></script>
+<script>
+    // Redirect authenticated users to the dashboard
+    if (getToken()) window.location.href = 'dashboard.html';
+
+    // When the page is restored from the browser's back-forward cache
+    // (e.g. Alt+Left Arrow), remove any leftover page-transition-out class
+    // so the main content is visible immediately without requiring a refresh.
+    window.addEventListener('pageshow', function () {
+        const main = document.querySelector('main');
+        if (main) {
+            main.classList.remove('page-transition-out');
+        }
+    });
+
+    // Subtle page transition when clicking "Get Started" to navigate to index.html
+    const getStartedBtn = document.getElementById('get-started-btn');
+    if (getStartedBtn) {
+        getStartedBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const main = document.querySelector('main');
+            if (main) {
+                main.classList.add('page-transition-out');
+            }
+            setTimeout(() => {
+                window.location.href = this.getAttribute('href');
+            }, 400);
+        });
+    }
+
+    const container = document.getElementById('particle-container');
+    const particleCount = 15;
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'absolute bg-primary/40 rounded-full blur-[1px]';
+        const size = Math.random() * 4 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        resetParticle(particle);
+        container.appendChild(particle);
+    }
+
+    function resetParticle(p) {
+        p.style.top = `${Math.random() * 100}%`;
+        p.style.left = `-10%`;
+        p.style.opacity = '0';
+        const duration = Math.random() * 3000 + 2000;
+        const delay = Math.random() * 2000;
+        p.animate([
+            { left: '-10%', opacity: 0 },
+            { left: '45%', opacity: 1, offset: 0.4 },
+            { left: '55%', opacity: 0.8, offset: 0.6 },
+            { left: '110%', opacity: 0 }
+        ], {
+            duration: duration,
+            delay: delay,
+            iterations: Infinity,
+            easing: 'linear'
+        });
+    }
+</script>
+
+
+</body></html>

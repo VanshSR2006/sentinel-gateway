@@ -17,7 +17,7 @@
           "surface-container-lowest": "#0c0e13", "surface-container-low": "#1a1b21",
           "surface-container": "#1e1f25", "surface-container-high": "#282a2f",
           "surface-container-highest": "#33353a", "surface-variant": "#33353a",
-          "on-secondary-fixed": "#181b25", "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "on-secondary-fixed": "#181b25", "primary": "#5B6EF5", "tertiary": "#ffb784",
           "surface-bright": "#37393f", "tertiary-container": "#db761d",
           "on-surface": "#e2e2e9", "secondary-fixed": "#e0e2f0",
           "outline-variant": "#454654", "background": "#111318",
@@ -66,6 +66,20 @@
 <style>
   .material-symbols-outlined { opacity: 0; }
   .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
+  
+  /* Page transition to minimize flicker */
+  #page-transition {
+    position: fixed;
+    inset: 0;
+    background: #111318;
+    z-index: 9999;
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
+    pointer-events: none;
+  }
+  #page-transition.fade-out {
+    opacity: 0;
+  }
 </style>
 
 <script>
@@ -73,48 +87,57 @@
 </script>
 </head>
 <body class="font-body-md text-body-md">
+  <div id="page-transition"></div>
 
 <!-- Sidebar -->
 <aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
-  <div class="px-6 mb-8">
-    <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
-    <p class="text-on-surface-variant font-mono-sm text-mono-sm opacity-60">Prod-Region-1</p>
+  <div class="px-gutter mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+      </div>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+      </div>
+    </div>
   </div>
-  <nav class="flex-1 px-3 space-y-1">
-    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="dashboard.html">
-      <span class="material-symbols-outlined mr-3">dashboard</span>
+  <nav class="flex-1 space-y-1">
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
+      <span class="material-symbols-outlined">dashboard</span>
       <span class="font-body-md text-body-md">Dashboard</span>
     </a>
-    <a class="sidebar-active flex items-center px-3 py-2 rounded" href="keys.html">
-      <span class="material-symbols-outlined mr-3">vpn_key</span>
+    <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
+      <span class="material-symbols-outlined">vpn_key</span>
       <span class="font-body-md text-body-md">API Keys</span>
     </a>
-    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="endpoints.html">
-      <span class="material-symbols-outlined mr-3">settings</span>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
+      <span class="material-symbols-outlined">settings</span>
       <span class="font-body-md text-body-md">Endpoint Config</span>
     </a>
-    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="monitor.html">
-      <span class="material-symbols-outlined mr-3">monitoring</span>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
+      <span class="material-symbols-outlined">monitoring</span>
       <span class="font-body-md text-body-md">Live Monitor</span>
     </a>
-    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="decision.html">
-      <span class="material-symbols-outlined mr-3">policy</span>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
+      <span class="material-symbols-outlined">policy</span>
       <span class="font-body-md text-body-md">Decision Log</span>
     </a>
-    <a id="operatorNavLink" class="hidden items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="operator.html">
-      <span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+    <a id="operatorNavLink" class="hidden text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
+      <span class="material-symbols-outlined">admin_panel_settings</span>
       <span class="font-body-md text-body-md">Operator Control</span>
     </a>
-    <a class="flex items-center px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150 rounded" href="attack.html">
-      <span class="material-symbols-outlined mr-3">bug_report</span>
+    <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
+      <span class="material-symbols-outlined">bug_report</span>
       <span class="font-body-md text-body-md">Attack Simulation</span>
     </a>
   </nav>
-  <div class="mt-auto px-6 py-4 border-t border-outline-variant">
-    <div class="flex items-center gap-3">
-      <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs">T</div>
+  <div class="mt-auto px-gutter pt-stack-md border-t border-outline-variant">
+    <div class="flex items-center gap-3 py-2">
+      <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-xs" id="userAvatar">--</div>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-bold truncate" id="userLabel">Tenant</p>
+        <p class="text-body-sm font-bold truncate" id="userEmail">Loading…</p>
+        <p class="text-[10px] text-on-surface-variant" id="userPlan">—</p>
       </div>
       <button onclick="signOut()" class="text-on-surface-variant hover:text-error transition-colors" title="Sign out">
         <span class="material-symbols-outlined text-sm">logout</span>
@@ -338,19 +361,12 @@
 
   function signOut() { clearToken(); window.location.href = 'index.html'; }
 
-  async function revealOperatorNavigation() {
-    try {
-      const response = await apiFetch('/operator/overview');
-      if (response.ok) document.getElementById('operatorNavLink').classList.remove('hidden');
-    } catch (error) {
-      if (error instanceof Error && error.message === 'Not authenticated') return;
-    }
-  }
-
-  // Token decode for user label
+  // Token decode for user info
   try {
     const p = JSON.parse(atob(getToken().split('.')[1]));
-    document.getElementById('userLabel').textContent = 'Tenant ' + p.tenantId.slice(0, 8) + '…';
+    document.getElementById('userEmail').textContent = 'Tenant ' + p.tenantId.slice(0, 8) + '…';
+    document.getElementById('userAvatar').textContent = 'T';
+    document.getElementById('userPlan').textContent = 'Active';
   } catch {}
 
   // ── Modal helpers ──────────────────────────────────────────────
@@ -572,6 +588,15 @@
     e.target.parentElement.classList.remove('ring-1', 'ring-primary/30');
   });
 
+  // Smooth page transition
+  const transition = document.getElementById('page-transition');
+  if (transition) {
+    requestAnimationFrame(() => {
+      transition.classList.add('fade-out');
+      setTimeout(() => transition.remove(), 200);
+    });
+  }
+  
   revealOperatorNavigation();
   loadKeys();
 </script>

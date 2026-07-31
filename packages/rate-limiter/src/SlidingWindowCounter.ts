@@ -113,7 +113,7 @@ export class SlidingWindowCounterRateLimiter implements RateLimiter {
     `;
 
     try {
-      const response = await this.redis.eval<unknown[], [number, number, number]>(
+      const response = await this.redis.eval<unknown[], [number, number, number, number]>(
         luaScript,
         [key],
         [limit, windowMs, cost, now]

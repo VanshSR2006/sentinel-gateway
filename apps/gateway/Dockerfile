@@ -34,6 +34,7 @@ COPY packages/reputation/package.json packages/reputation/package.json
 RUN npm ci --omit=dev --workspace=gateway && npm cache clean --force
 
 COPY --from=build /app/apps/gateway/dist apps/gateway/dist
+COPY apps/gateway/src/migrations apps/gateway/src/migrations
 COPY apps/frontend apps/frontend
 COPY --from=build /app/packages/anomaly-detection/dist packages/anomaly-detection/dist
 COPY --from=build /app/packages/rate-limiter/dist packages/rate-limiter/dist

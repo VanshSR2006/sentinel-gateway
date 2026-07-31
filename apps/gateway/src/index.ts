@@ -33,6 +33,11 @@ app.use(tenantRouter);
 app.use(operatorRouter);
 
 const frontendDirectory = path.resolve(__dirname, '../../frontend');
+// Serve the marketing landing page at the site root before static middleware,
+// otherwise express.static serves index.html for "/" by default.
+app.get('/', (req, res) => {
+  res.sendFile(path.resolve(frontendDirectory, 'landing.html'));
+});
 app.use(express.static(frontendDirectory));
 
 app.get('/health', async (req, res) => {
@@ -122,7 +127,7 @@ async function recordCompletedRequest(
       [
         apiKeyId,
         endpoint,
-        statusCode === 429 ? 'throttle' : 'allow',
+        statusCode === 429 ? 'throttle' : 'block',
         JSON.stringify({ anomaly: anomaly.triggers }),
         reputation.overall,
       ]

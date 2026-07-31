@@ -1,7 +1,7 @@
 # Database Schema Document
 ## Adaptive API Gateway with Behavior-Aware Rate Limiting & Abuse Detection
 
-**Version:** 1.0
+**Version:** 1.1 — reflects migrations 003 (operator flag + whitelist), 004 (endpoint strategy/active), 005 (onboarding flag)
 **Companion to:** PRD_Adaptive_API_Gateway.md, TRD_Adaptive_API_Gateway.md
 **Databases:** Neon Postgres (durable/relational data) + Upstash Redis (hot-path/ephemeral state)
 
@@ -49,7 +49,11 @@ CREATE TABLE tenants (
   plan_tier     TEXT NOT NULL DEFAULT 'free'
                 CHECK (plan_tier IN ('free', 'pro', 'enterprise')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Added in migration 003: operator authorization flag (checked fresh on every operator API call)
+  is_operator   BOOLEAN NOT NULL DEFAULT false,
+  -- Added in migration 005: onboarding completion flag (set true after first-time setup)
+  has_completed_onboarding BOOLEAN NOT NULL DEFAULT false
 );
 
 CREATE INDEX idx_tenants_email ON tenants (email);
@@ -68,12 +72,16 @@ CREATE TABLE api_keys (
                CHECK (strategy IN ('token_bucket', 'sliding_window_log', 'sliding_window_counter')),
   active       BOOLEAN NOT NULL DEFAULT true,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  revoked_at   TIMESTAMPTZ
+  revoked_at   TIMESTAMPTZ,
+  -- Added in migration 003: operator whitelist suppresses anomaly logging when non-null and in the future
+  whitelisted_until TIMESTAMPTZ
 );
 
 CREATE INDEX idx_api_keys_tenant_id ON api_keys (tenant_id);
 CREATE INDEX idx_api_keys_key_hash ON api_keys (key_hash);
 CREATE INDEX idx_api_keys_active ON api_keys (active) WHERE active = true;
+-- Added in migration 003: partial index for the whitelist check query
+CREATE INDEX idx_api_keys_whitelisted_until ON api_keys (whitelisted_until) WHERE whitelisted_until IS NOT NULL;
 
 -- ============================================================
 -- ENDPOINT COST CONFIG
@@ -82,7 +90,11 @@ CREATE TABLE endpoint_costs (
   id           SERIAL PRIMARY KEY,
   path_pattern TEXT NOT NULL UNIQUE,        -- exact path match only, e.g. '/search', '/bulk-export'
   cost         INT NOT NULL DEFAULT 1 CHECK (cost > 0),
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Added in migration 004: per-endpoint default strategy and active flag for the Endpoint Config UI
+  strategy     TEXT NOT NULL DEFAULT 'token_bucket'
+               CHECK (strategy IN ('token_bucket', 'sliding_window_log', 'sliding_window_counter')),
+  active       BOOLEAN NOT NULL DEFAULT true
 );
 
 

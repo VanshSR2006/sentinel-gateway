@@ -17,7 +17,7 @@
           "surface-container-lowest": "#0c0e13", "surface-container-low": "#1a1b21",
           "surface-container": "#1e1f25", "surface-container-high": "#282a2f",
           "surface-container-highest": "#33353a", "surface-variant": "#33353a",
-          "on-secondary-fixed": "#181b25", "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "on-secondary-fixed": "#181b25", "primary": "#5B6EF5", "tertiary": "#ffb784",
           "surface-bright": "#37393f", "tertiary-container": "#db761d",
           "on-surface": "#e2e2e9", "outline-variant": "#454654",
           "background": "#111318", "error-container": "#93000a",
@@ -67,6 +67,7 @@
   .skeleton { background: linear-gradient(90deg, #1e1f25 25%, #282a2f 50%, #1e1f25 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; }
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
   .sidebar-active { background-color: #444652; color: #b2b4c2; font-weight: 700; border-right: 2px solid #bcc2ff; }
+  .custom-border { border: 1px solid #23283B; }
 </style>
 
 <style>
@@ -79,10 +80,11 @@
 </script>
 </head>
 <body class="font-body-md text-body-md overflow-hidden">
+  <div id="page-transition"></div>
 
 <!-- ══════════════════════════════════════════════════
      ACCESS GATE — shown when not operator-flagged
-══════════════════════════════════════════════════ -->
+ ══════════════════════════════════════════════════ -->
 <div id="accessGate" class="hidden fixed inset-0 z-[200] bg-surface flex flex-col items-center justify-center gap-6 p-8">
   <div class="w-16 h-16 rounded-xl bg-error-container/20 border border-error/30 flex items-center justify-center">
     <span class="material-symbols-outlined text-error text-3xl" style="font-variation-settings:'FILL' 1;">lock</span>
@@ -100,10 +102,10 @@
      SIDEBAR
 ══════════════════════════════════════════════════ -->
 <aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
-  <div class="px-6 mb-8">
+  <div class="px-gutter mb-8">
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings:'FILL' 1;">api</span>
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1;">api</span>
       </div>
       <div>
         <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
@@ -112,38 +114,38 @@
     </div>
   </div>
   <nav class="flex-1 space-y-1">
-    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="dashboard.html">
+    <a class="flex items-center px-gutter py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="dashboard.html">
       <span class="material-symbols-outlined mr-3">dashboard</span>
       <span class="font-body-md text-body-md">Dashboard</span>
     </a>
-    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="keys.html">
+    <a class="flex items-center px-gutter py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="keys.html">
       <span class="material-symbols-outlined mr-3">vpn_key</span>
       <span class="font-body-md text-body-md">API Keys</span>
     </a>
-    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="endpoints.html">
+    <a class="flex items-center px-gutter py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="endpoints.html">
       <span class="material-symbols-outlined mr-3">settings</span>
       <span class="font-body-md text-body-md">Endpoint Config</span>
     </a>
-    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="monitor.html">
+    <a class="flex items-center px-gutter py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="monitor.html">
       <span class="material-symbols-outlined mr-3">monitoring</span>
       <span class="font-body-md text-body-md">Live Monitor</span>
     </a>
-    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="decision.html">
+    <a class="flex items-center px-gutter py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="decision.html">
       <span class="material-symbols-outlined mr-3">policy</span>
       <span class="font-body-md text-body-md">Decision Log</span>
     </a>
-    <a id="operatorNavLink" class="sidebar-active hidden items-center px-6 py-2 transition-colors duration-150" href="operator.html">
+    <a id="operatorNavLink" class="sidebar-active hidden items-center px-gutter py-2 transition-colors duration-150" href="operator.html">
       <span class="material-symbols-outlined mr-3">admin_panel_settings</span>
       <span class="font-body-md text-body-md">Operator Control</span>
     </a>
-    <a class="flex items-center px-6 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="attack.html">
+    <a class="flex items-center px-gutter py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-150" href="attack.html">
       <span class="material-symbols-outlined mr-3">bug_report</span>
       <span class="font-body-md text-body-md">Attack Simulation</span>
     </a>
   </nav>
-  <div class="px-6 py-4 mt-auto border-t border-outline-variant">
+  <div class="px-gutter py-4 mt-auto border-t border-outline-variant">
     <div class="flex items-center gap-3">
-      <div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs">OP</div>
+      <div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs" id="userAvatar">OP</div>
       <div class="overflow-hidden flex-1 min-w-0">
         <p class="text-body-sm font-bold truncate" id="userLabel">Operator</p>
         <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Global Admin</p>
@@ -562,15 +564,8 @@ function closeModal(id, containerId) {
 // Response: { totalRequestsToday, activeAnomalies, topConsumers[] }
 // topConsumers: { email, key_prefix, request_count, current_reputation_score }
 //
-// NOTE: The backend overview query groups on ak.id but does not SELECT it.
-// To enable the drill-down (which needs a UUID), we need ak.id from the DB.
-// The cleanest approach without modifying the backend is to treat key_prefix
-// as a display-only field for the table, and require the operator to know
-// the key UUID via another path. For a complete UX with the existing backend,
-// we display the data and show "Inspect" only when we have a key id.
-// The topConsumers endpoint is extended in the in-memory allConsumers array
-// with a _keyId field if the backend provides it in a future version.
-// The current implementation works end-to-end with whatever the backend returns.
+// The backend /operator/overview query SELECTs ak.id AS api_key_id, so the
+// drill-down "Inspect" button is enabled for every consumer row that has a key id.
 // ──────────────────────────────────────────────────────────────────────────────
 let allConsumers = [];
 
@@ -646,10 +641,9 @@ function renderConsumers(consumers) {
     const anomalyClass = isAnomaly ? 'anomaly-row bg-tertiary-container/5' : '';
     const reqWidth = Math.round(((c.request_count || 0) / maxReqs) * 100);
     const initials = (c.email || '?').slice(0, 2).toUpperCase();
-    // The key_id (UUID) is stored on the consumer object if the backend returns it.
-    // The current backend overview doesn't return ak.id, so _keyId will be undefined.
-    // The drill-down "Inspect" button is enabled only when _keyId is present.
-    const hasKeyId = !!c.api_key_id; // backend may return this if extended
+    // The backend /operator/overview SELECTs ak.id AS api_key_id, so every
+    // consumer row has a key id and the "Inspect" button is always enabled.
+    const hasKeyId = !!c.api_key_id;
     const inspectBtn = hasKeyId
       ? `<button onclick="event.stopPropagation(); selectConsumer(${idx})"
            class="px-3 py-1 bg-surface-container-highest border border-outline-variant rounded text-body-sm hover:bg-surface-bright transition-colors opacity-0 group-hover:opacity-100">

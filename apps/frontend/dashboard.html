@@ -18,7 +18,7 @@
           "inverse-surface": "#e2e2e9", "surface-dim": "#111318",
           "surface-container-highest": "#33353a", "surface-container-low": "#1a1b21",
           "surface-variant": "#33353a", "on-secondary-fixed": "#181b25",
-          "primary": "#bcc2ff", "tertiary": "#ffb784",
+          "primary": "#5B6EF5", "tertiary": "#ffb784",
           "on-tertiary-fixed-variant": "#713700", "surface-bright": "#37393f",
           "tertiary-container": "#db761d", "on-surface": "#e2e2e9",
           "surface-tint": "#bcc2ff", "secondary-fixed": "#e0e2f0",
@@ -76,20 +76,35 @@
 <style>
   .material-symbols-outlined { opacity: 0; }
   .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
+  
+  /* Page transition to minimize flicker */
+  #page-transition {
+    position: fixed;
+    inset: 0;
+    background: #111318;
+    z-index: 9999;
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
+    pointer-events: none;
+  }
+  #page-transition.fade-out {
+    opacity: 0;
+  }
 </style>
 
-<script>
-  document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
-</script>
+  <script>
+    document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
+  </script>
 </head>
 <body class="flex overflow-hidden">
+  <div id="page-transition"></div>
 
 <!-- SideNavBar -->
 <aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
   <div class="px-gutter mb-8">
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-        <span class="material-symbols-outlined text-on-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
       </div>
       <div>
         <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
@@ -337,15 +352,6 @@
 
 <script src="api.js"></script>
 <script>
-async function revealOperatorNavigation() {
-  try {
-    const response = await apiFetch('/operator/overview');
-    if (response.ok) document.getElementById('operatorNavLink').classList.remove('hidden');
-  } catch (error) {
-    if (error instanceof Error && error.message === 'Not authenticated') return;
-  }
-}
-
   if (!getToken()) window.location.href = 'index.html';
 
   function signOut() { clearToken(); window.location.href = 'index.html'; }
@@ -368,7 +374,7 @@ async function revealOperatorNavigation() {
       const totalReqs = usage.reduce((s, r) => s + (r.request_count || 0), 0);
       const totalThrottled = usage.reduce((s, r) => s + (r.throttle_count || 0), 0);
       const throttleRate = totalReqs > 0 ? ((totalThrottled / totalReqs) * 100).toFixed(1) : 0;
-      const activeKeys = usage.filter(r => r.request_count > 0 || true); // all keys returned
+      const activeKeys = usage.filter(r => r.active !== false);
 
       removeSkeleton('totalRequests');
       document.getElementById('totalRequests').textContent = totalReqs.toLocaleString();
@@ -500,7 +506,7 @@ async function revealOperatorNavigation() {
         document.getElementById('userEmail').textContent = 'Tenant ' + payload.tenantId.slice(0, 8) + '…';
         document.getElementById('userAvatar').textContent = 'T';
         removeSkeleton('planTier');
-        document.getElementById('planTier').textContent = 'Active';
+        document.getElementById('planTier').textContent = payload.planTier || 'free';
       } catch { /* ignore */ }
 
     } catch (err) {
@@ -519,6 +525,15 @@ async function revealOperatorNavigation() {
     document.querySelectorAll('.animate-pulse').forEach(el => { el.style.opacity = el.style.opacity === '0.5' ? '1' : '0.5'; });
   }, 1000);
 
+  // Smooth page transition
+  const transition = document.getElementById('page-transition');
+  if (transition) {
+    requestAnimationFrame(() => {
+      transition.classList.add('fade-out');
+      setTimeout(() => transition.remove(), 200);
+    });
+  }
+  
   revealOperatorNavigation();
   loadDashboard();
 </script>
