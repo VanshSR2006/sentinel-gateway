@@ -26,11 +26,33 @@ const naiveDemoLimiter = new NaiveTokenBucketRateLimiter(redis);
 const reputationScorer = new ReputationScorer(redis);
 const anomalyDetector = new EwmaAnomalyDetector(redis);
 
-// Allow the origin declared in FRONTEND_URL, or all origins in local dev.
-const corsOptions: cors.CorsOptions = process.env.FRONTEND_URL
-  ? { origin: process.env.FRONTEND_URL }
-  : {};
+// Build an allowlist from FRONTEND_URL (single) or FRONTEND_URLS (comma-separated).
+// Falls back to allowing all origins in local dev (no env var set).
+const rawFrontendUrls = process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '';
+const allowedOrigins: Set<string> = new Set(
+  rawFrontendUrls
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean),
+);
+
+const corsOptions: cors.CorsOptions = {
+  origin: allowedOrigins.size === 0
+    // No env var → local dev: allow everything
+    ? true
+    : (requestOrigin, callback) => {
+        // Allow non-browser requests (e.g. curl, Postman) where origin is undefined
+        if (!requestOrigin) return callback(null, true);
+        if (allowedOrigins.has(requestOrigin)) return callback(null, true);
+        callback(new Error(`CORS: origin '${requestOrigin}' not allowed`));
+      },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Api-Key', 'x-api-key'],
+};
 app.use(cors(corsOptions));
+// Explicitly handle OPTIONS preflight so all routes respond 204 immediately.
+app.options('*', cors(corsOptions));
 app.use(express.json());
 app.use('/auth', authRouter);
 app.use(tenantRouter);
