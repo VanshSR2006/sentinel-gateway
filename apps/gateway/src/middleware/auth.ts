@@ -14,8 +14,8 @@ export function getJwtSecret(): string {
   return developmentJwtSecret;
 }
 
-export function issueTenantToken(tenantId: string): string {
-  return jwt.sign({ tenantId }, getJwtSecret(), { expiresIn: '1h' });
+export function issueTenantToken(tenantId: string, name?: string): string {
+  return jwt.sign({ tenantId, name }, getJwtSecret(), { expiresIn: '1h' });
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {

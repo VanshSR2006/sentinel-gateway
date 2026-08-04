@@ -19,6 +19,7 @@
   document.head.appendChild(style);
 })();
 
+// Update this to your deployed backend URL before deploying to Vercel.
 const API_BASE = 'http://localhost:3000';
 
 // Check if the current user has operator privileges and reveal the
@@ -81,7 +82,7 @@ async function apiFetch(path, init = {}) {
 
   if (response.status === 401) {
     clearToken();
-    window.location.href = 'index.html';
+    window.location.href = 'signup.html';
     throw new Error('Not authenticated');
   }
 

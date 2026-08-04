@@ -53,7 +53,10 @@ CREATE TABLE tenants (
   -- Added in migration 003: operator authorization flag (checked fresh on every operator API call)
   is_operator   BOOLEAN NOT NULL DEFAULT false,
   -- Added in migration 005: onboarding completion flag (set true after first-time setup)
-  has_completed_onboarding BOOLEAN NOT NULL DEFAULT false
+  has_completed_onboarding BOOLEAN NOT NULL DEFAULT false,
+  -- Added in migration 006: tenant profile fields for signup
+  name          TEXT,
+  phone         TEXT
 );
 
 CREATE INDEX idx_tenants_email ON tenants (email);

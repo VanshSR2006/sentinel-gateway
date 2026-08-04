@@ -352,9 +352,9 @@
 
 <script src="api.js"></script>
 <script>
-  if (!getToken()) window.location.href = 'index.html';
+  if (!getToken()) window.location.href = 'signup.html';
 
-  function signOut() { clearToken(); window.location.href = 'index.html'; }
+  function signOut() { clearToken(); window.location.href = 'signup.html'; }
 
   function removeSkeleton(id) {
     const el = document.getElementById(id);
@@ -503,8 +503,8 @@
       // 6. Populate user info from token decode
       try {
         const payload = JSON.parse(atob(getToken().split('.')[1]));
-        document.getElementById('userEmail').textContent = 'Tenant ' + payload.tenantId.slice(0, 8) + '…';
-        document.getElementById('userAvatar').textContent = 'T';
+        document.getElementById('userEmail').textContent = payload.name || 'Tenant ' + payload.tenantId.slice(0, 8) + '…';
+        document.getElementById('userAvatar').textContent = (payload.name || 'T').charAt(0).toUpperCase();
         removeSkeleton('planTier');
         document.getElementById('planTier').textContent = payload.planTier || 'free';
       } catch { /* ignore */ }

@@ -530,9 +530,9 @@
 // ──────────────────────────────────────────────────────────────────────────────
 // Auth / Access Gate
 // ──────────────────────────────────────────────────────────────────────────────
-if (!getToken()) window.location.href = 'index.html';
+if (!getToken()) window.location.href = 'signup.html';
 
-function signOut() { clearToken(); window.location.href = 'index.html'; }
+function signOut() { clearToken(); window.location.href = 'signup.html'; }
 
 // Populate user label from JWT payload (same pattern as dashboard.html / keys.html)
 try {

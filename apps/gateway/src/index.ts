@@ -26,7 +26,11 @@ const naiveDemoLimiter = new NaiveTokenBucketRateLimiter(redis);
 const reputationScorer = new ReputationScorer(redis);
 const anomalyDetector = new EwmaAnomalyDetector(redis);
 
-app.use(cors());
+// Allow the origin declared in FRONTEND_URL, or all origins in local dev.
+const corsOptions: cors.CorsOptions = process.env.FRONTEND_URL
+  ? { origin: process.env.FRONTEND_URL }
+  : {};
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use('/auth', authRouter);
 app.use(tenantRouter);

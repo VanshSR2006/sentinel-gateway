@@ -356,8 +356,8 @@
   // Token decode for user info
   try {
     const p = JSON.parse(atob(getToken().split('.')[1]));
-    document.getElementById('userEmail').textContent = 'Tenant ' + p.tenantId.slice(0, 8) + '…';
-    document.getElementById('userAvatar').textContent = 'T';
+    document.getElementById('userEmail').textContent = p.name || 'Tenant ' + p.tenantId.slice(0, 8) + '…';
+    document.getElementById('userAvatar').textContent = (p.name || 'T').charAt(0).toUpperCase();
     document.getElementById('userPlan').textContent = 'Active';
   } catch {}
 

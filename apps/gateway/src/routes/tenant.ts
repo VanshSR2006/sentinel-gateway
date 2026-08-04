@@ -17,6 +17,7 @@ interface TenantRow {
   email: string;
   password_hash: string;
   plan_tier: string;
+  name: string | null;
 }
 
 interface SignupTenantRow {
@@ -24,6 +25,7 @@ interface SignupTenantRow {
   email: string;
   plan_tier: string;
   has_completed_onboarding: boolean;
+  name: string | null;
 }
 
 interface ApiKeyRow {
@@ -67,21 +69,27 @@ export const tenantRouter = Router();
 authRouter.post('/signup', async (req: Request, res: Response) => {
   const email = readString(req.body, 'email')?.toLowerCase();
   const password = readString(req.body, 'password');
+  const name = readString(req.body, 'name');
+  const phone = readString(req.body, 'phone');
   if (!email || !/^\S+@\S+\.\S+$/.test(email) || !password || password.length < 8) {
     res.status(400).json({ error: 'A valid email and password of at least 8 characters are required' });
+    return;
+  }
+  if (!name) {
+    res.status(400).json({ error: 'Name is required' });
     return;
   }
 
   try {
     const passwordHash = await bcrypt.hash(password, passwordRounds);
     const result = await pool.query(
-      `INSERT INTO tenants (email, password_hash)
-       VALUES ($1, $2)
-       RETURNING id, email, plan_tier, has_completed_onboarding`,
-      [email, passwordHash]
+      `INSERT INTO tenants (email, password_hash, name, phone)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, email, plan_tier, has_completed_onboarding, name`,
+      [email, passwordHash, name, phone ?? null]
     );
     const tenant = result.rows[0] as SignupTenantRow;
-    res.status(201).json({ tenant, token: issueTenantToken(tenant.id) });
+    res.status(201).json({ tenant, token: issueTenantToken(tenant.id, tenant.name ?? undefined) });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
       res.status(409).json({ error: 'An account with this email already exists' });
@@ -103,7 +111,7 @@ authRouter.post('/login', async (req: Request, res: Response) => {
 
   try {
     const result = await pool.query(
-      `SELECT id, email, password_hash, plan_tier
+      `SELECT id, email, password_hash, plan_tier, name
        FROM tenants WHERE email = $1`,
       [email]
     );
@@ -118,8 +126,8 @@ authRouter.post('/login', async (req: Request, res: Response) => {
       return;
     }
     res.json({
-      tenant: { id: tenant.id, email: tenant.email, plan_tier: tenant.plan_tier },
-      token: issueTenantToken(tenant.id),
+      tenant: { id: tenant.id, email: tenant.email, plan_tier: tenant.plan_tier, name: tenant.name },
+      token: issueTenantToken(tenant.id, tenant.name ?? undefined),
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
@@ -326,4 +334,3 @@ tenantRouter.get('/dashboard/tenant/throughput', requireAuth, async (req: Reques
     res.status(500).json({ error: 'Unable to read tenant throughput' });
   }
 });
-
