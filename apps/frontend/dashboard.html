@@ -474,6 +474,9 @@
               <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">Points: ${counts.length}</span>
               <span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">1h Total: ${totalSum} reqs</span>`;
           } else {
+            // No real data — clear the static placeholder wave so it does not mislead.
+            document.getElementById('chartLine').setAttribute('d', 'M 0,180 L 800,180');
+            document.getElementById('chartArea').setAttribute('d', 'M 0,180 L 800,180 L 800,200 L 0,200 Z');
             document.getElementById('throughputBadges').innerHTML = `<span class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded font-mono-sm text-[10px]">No throughput activity yet</span>`;
           }
         }
