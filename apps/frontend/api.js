@@ -70,7 +70,7 @@ function clearToken() {
   localStorage.removeItem('agw_is_operator');
 }
 
-async function apiFetch(path, init = {}) {
+async function apiFetch(path, init = {}, { skipAuthRedirect = false } = {}) {
   const token = getToken();
   const headers = {
     'Content-Type': 'application/json',
@@ -80,7 +80,10 @@ async function apiFetch(path, init = {}) {
 
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers });
 
-  if (response.status === 401) {
+  // Redirect to login on 401 only for protected routes.
+  // Auth endpoints (/auth/login, /auth/signup) legitimately return 401 for
+  // wrong credentials — they must opt out so the error surfaces to the caller.
+  if (response.status === 401 && !skipAuthRedirect) {
     clearToken();
     window.location.href = 'signup.html';
     throw new Error('Not authenticated');
