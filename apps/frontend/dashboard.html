@@ -484,10 +484,9 @@
       if (usage.length > 0) {
         try {
           const token = getToken();
-          const demoRes = await fetch(`http://localhost:3000/demo/limited/dashboard-probe`, {
+          const demoRes = await apiFetch(`/demo/limited/dashboard-probe`, {
             headers: {
               'x-api-key': usage[0].api_key_id,
-              Authorization: `Bearer ${token}`,
             },
           });
           const effectiveLimit = demoRes.headers.get('X-Effective-Limit');
