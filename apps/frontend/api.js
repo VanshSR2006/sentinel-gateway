@@ -20,7 +20,7 @@
 })();
 
 // Update this to your deployed backend URL before deploying to Vercel.
-const API_BASE = 'http://localhost:3000';
+const API_BASE = 'https://sentinel-gateway-wuli.onrender.com';
 
 // Check if the current user has operator privileges and reveal the
 // Operator Control sidebar link accordingly.  The link starts hidden
