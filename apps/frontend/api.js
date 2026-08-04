@@ -85,7 +85,7 @@ async function apiFetch(path, init = {}, { skipAuthRedirect = false } = {}) {
   // wrong credentials — they must opt out so the error surfaces to the caller.
   if (response.status === 401 && !skipAuthRedirect) {
     clearToken();
-    window.location.href = 'signup.html';
+    window.location.href = 'landing.html';
     throw new Error('Not authenticated');
   }
 
