@@ -153,7 +153,7 @@ async function recordCompletedRequest(
       [
         apiKeyId,
         endpoint,
-        statusCode === 429 ? 'throttle' : 'block',
+        statusCode === 429 ? 'throttle' : 'allow',
         JSON.stringify({ anomaly: anomaly.triggers }),
         reputation.overall,
       ]

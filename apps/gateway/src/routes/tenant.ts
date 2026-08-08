@@ -75,11 +75,6 @@ authRouter.post('/signup', async (req: Request, res: Response) => {
     res.status(400).json({ error: 'A valid email and password of at least 8 characters are required' });
     return;
   }
-  if (!name) {
-    res.status(400).json({ error: 'Name is required' });
-    return;
-  }
-
   try {
     const passwordHash = await bcrypt.hash(password, passwordRounds);
     const result = await pool.query(

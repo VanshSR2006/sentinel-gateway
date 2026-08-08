@@ -395,8 +395,13 @@
     });
   }
   
-  loadEndpoints();
-  revealOperatorNavigation();
+  async function initializeOperatorPage() {
+    if (!await requireOperatorPage()) return;
+    loadEndpoints();
+    revealOperatorNavigation();
+  }
+
+  void initializeOperatorPage();
 </script>
 </body>
 </html>

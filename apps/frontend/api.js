@@ -22,23 +22,29 @@
 // Update this to your deployed backend URL before deploying to Vercel.
 const API_BASE = 'https://sentinel-gateway-wuli.onrender.com';
 
+function setOperatorNavigationVisible(isOperator) {
+  const endpointLinks = document.querySelectorAll('a[href="endpoints.html"]');
+  endpointLinks.forEach((endpointLink) => endpointLink.classList.toggle('hidden', !isOperator));
+
+  const operatorLink = document.getElementById('operatorNavLink');
+  if (operatorLink) operatorLink.classList.toggle('hidden', !isOperator);
+}
+
 // Check if the current user has operator privileges and reveal the
 // Operator Control sidebar link accordingly.  The link starts hidden
 // in the markup; this function only unhides it for operator accounts.
 // Status is cached in localStorage to prevent flickering on navigation.
 async function revealOperatorNavigation() {
-  const link = document.getElementById('operatorNavLink');
-  if (!link) return;
-
   // Check cached operator status first to avoid flickering
   const cachedStatus = localStorage.getItem('agw_is_operator');
   if (cachedStatus === 'true') {
-    link.classList.remove('hidden');
+    setOperatorNavigationVisible(true);
     return;
   }
 
   // If we've already checked and it's false, keep it hidden
   if (cachedStatus === 'false') {
+    setOperatorNavigationVisible(false);
     return;
   }
 
@@ -46,14 +52,44 @@ async function revealOperatorNavigation() {
   try {
     const response = await apiFetch('/operator/overview');
     if (response.ok) {
-      link.classList.remove('hidden');
       localStorage.setItem('agw_is_operator', 'true');
+      setOperatorNavigationVisible(true);
     } else {
       localStorage.setItem('agw_is_operator', 'false');
+      setOperatorNavigationVisible(false);
     }
   } catch (error) {
     if (error instanceof Error && error.message === 'Not authenticated') return;
     localStorage.setItem('agw_is_operator', 'false');
+    setOperatorNavigationVisible(false);
+  }
+}
+
+// Guard pages that manage global gateway configuration. Authorization remains
+// enforced by the API, while this prevents tenant accounts from rendering an
+// operator-only screen or issuing follow-up operator requests.
+async function requireOperatorPage() {
+  if (!getToken()) {
+    window.location.replace('landing.html');
+    return false;
+  }
+
+  try {
+    const response = await apiFetch('/operator/overview');
+    if (response.ok) {
+      localStorage.setItem('agw_is_operator', 'true');
+      return true;
+    }
+
+    if (response.status === 403) {
+      localStorage.setItem('agw_is_operator', 'false');
+      window.location.replace('dashboard.html');
+      return false;
+    }
+
+    return false;
+  } catch (error) {
+    return false;
   }
 }
 

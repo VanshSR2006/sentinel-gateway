@@ -128,9 +128,9 @@ describe('tenant-facing auth and API-key routes', () => {
     });
     expect(login.statusCode).toBe(200);
 
-    const loginPage = fs.readFileSync(path.resolve(__dirname, '../../frontend/index.html'), 'utf8');
-    expect(loginPage).toMatch(/handleSignup[\s\S]*window\.location\.href = 'onboarding\.html'/);
-    expect(loginPage).toMatch(/handleLogin[\s\S]*window\.location\.href = 'dashboard\.html'/);
+    const landingPage = fs.readFileSync(path.resolve(__dirname, '../../frontend/landing.html'), 'utf8');
+    expect(landingPage).toMatch(/handleSignup[\s\S]*window\.location\.href = 'onboarding\.html'/);
+    expect(landingPage).toMatch(/handleLogin[\s\S]*window\.location\.href = 'dashboard\.html'/);
   });
 
   test('logs in a valid tenant and rejects a wrong password', async () => {
