@@ -107,7 +107,9 @@ describe('gateway reputation integration', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    queryMock.mockResolvedValue({ rows: [] } as never);
+    // Default: key-existence check passes (active key found), all subsequent
+    // DB calls return empty rows unless a specific test overrides them.
+    queryMock.mockResolvedValue({ rows: [{ id: 'reputation-test-key' }] } as never);
     mockedResolveStrategy.mockResolvedValue({ strategy: 'token_bucket', baseLimit: 100 });
     mockedGetLimiter.mockReturnValue(limiter as unknown as ReturnType<typeof getLimiter>);
     limiter.checkLimit.mockResolvedValue({
@@ -198,6 +200,12 @@ describe('gateway reputation integration', () => {
     reputation.getReputationScore.mockResolvedValue(score(100));
     reputation.recordOutcome.mockResolvedValue(score(100));
     anomalyDetector.detectAnomaly.mockResolvedValue(anomaly);
+    // First call: key-existence check → key is active.
+    // Second call (inside recordCompletedRequest): whitelist check → key is NOT whitelisted,
+    // so the decision_log INSERT should proceed.
+    queryMock
+      .mockResolvedValueOnce({ rows: [{ id: 'reputation-test-key' }] } as never)
+      .mockResolvedValueOnce({ rows: [] } as never);
 
     const response = await request(port, '/demo/limited/anomaly-log');
     await waitForFinishHandler();
@@ -227,7 +235,11 @@ describe('gateway reputation integration', () => {
     reputation.getReputationScore.mockResolvedValue(score(100));
     reputation.recordOutcome.mockResolvedValue(score(100));
     anomalyDetector.detectAnomaly.mockResolvedValue(anomaly);
-    queryMock.mockResolvedValueOnce({ rows: [{ exists: 1 }] } as never);
+    // First call: key-existence check → active key found.
+    // Second call (inside recordCompletedRequest): whitelist check → key IS whitelisted.
+    queryMock
+      .mockResolvedValueOnce({ rows: [{ id: 'reputation-test-key' }] } as never)
+      .mockResolvedValueOnce({ rows: [{ exists: 1 }] } as never);
 
     const response = await request(port, '/demo/limited/whitelisted-anomaly');
     await waitForFinishHandler();
@@ -245,11 +257,15 @@ describe('gateway reputation integration', () => {
   });
 
   test('rejects an inactive key before consulting the rate limiter', async () => {
-    mockedResolveStrategy.mockRejectedValueOnce(new Error('API key is inactive: reputation-test-key'));
+    // Override the default to simulate the key-existence check returning no rows
+    // (i.e., the key is inactive or revoked in the DB).
+    // The guard in index.ts returns 401 before resolveStrategy or checkLimit are called.
+    queryMock.mockResolvedValueOnce({ rows: [] } as never);
 
     const response = await request(port, '/demo/limited/blocked-key');
 
-    expect(response.statusCode).toBe(500);
+    expect(response.statusCode).toBe(401);
     expect(limiter.checkLimit).not.toHaveBeenCalled();
+    expect(mockedResolveStrategy).not.toHaveBeenCalled();
   });
 });

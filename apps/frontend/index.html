@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-  <link rel="icon" href="favicon.ico" type="image/x-icon"/>
+  <meta charset="utf-8"/>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Sentinel Gateway</title>
-<script>
-  // Redirect to unified landing page with persistent header navigation
-  window.location.href = 'landing.html';
-</script>
+  <meta http-equiv="refresh" content="0; url=landing.html"/>
+  <title>Sentinel Gateway</title>
+  <script>
+    // Replace history so 'index.html' never appears in the address bar
+    history.replaceState(null, '', '/');
+    window.location.replace('landing.html');
+  </script>
 </head>
 <body>
   <p>Redirecting to <a href="landing.html">Sentinel Gateway</a>...</p>

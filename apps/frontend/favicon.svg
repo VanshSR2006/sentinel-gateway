@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7586FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5B6EF5;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#bcc2ff;stop-opacity:0.4" />
+      <stop offset="100%" style="stop-color:#5B6EF5;stop-opacity:0" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="32" height="32" rx="7" fill="#0B0D12"/>
+
+  <!-- Shield body -->
+  <path d="M16 4 L26 8 L26 18 C26 23 21 27 16 29 C11 27 6 23 6 18 L6 8 Z"
+        fill="url(#shieldGrad)" opacity="0.15"/>
+
+  <!-- Shield outline with glow -->
+  <path d="M16 4 L26 8 L26 18 C26 23 21 27 16 29 C11 27 6 23 6 18 L6 8 Z"
+        fill="none" stroke="url(#shieldGrad)" stroke-width="1.5" filter="url(#glow)"/>
+
+  <!-- Inner shield highlight -->
+  <path d="M16 6.5 L24 10 L24 18 C24 22 20 25.5 16 27 C12 25.5 8 22 8 18 L8 10 Z"
+        fill="none" stroke="#bcc2ff" stroke-width="0.5" opacity="0.3"/>
+
+  <!-- Lightning bolt / gateway arrow in center -->
+  <path d="M18.5 11 L14 17 L17 17 L13.5 23 L19 16 L15.5 16 Z"
+        fill="url(#shieldGrad)" filter="url(#glow)"/>
+</svg>

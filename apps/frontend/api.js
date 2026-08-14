@@ -22,6 +22,23 @@
 // Update this to your deployed backend URL before deploying to Vercel.
 const API_BASE = 'https://sentinel-gateway-wuli.onrender.com';
 
+// ─── KEY BOUNDARY ────────────────────────────────────────────────────────────
+// This file is served to and executed in the browser.
+// NEVER place any of the following here:
+//   • JWT_SECRET, DATABASE_URL, UPSTASH_REDIS_REST_TOKEN, or any env-var secret
+//   • A raw API key that carries operator / admin privileges (GATEWAY_ADMIN_KEY)
+//   • Any credential read from process.env
+//
+// What the browser legitimately holds:
+//   • A short-lived JWT Bearer token (scoped to one tenant, stored in localStorage)
+//   • The public API_BASE URL above
+//
+// All privileged operations (operator actions, DB writes) are performed
+// server-side and gated by the requireOperator middleware in auth.ts.
+// The admin/operator key never leaves the server.
+// ─────────────────────────────────────────────────────────────────────────────
+
+
 function setOperatorNavigationVisible(isOperator) {
   const endpointLinks = document.querySelectorAll('a[href="endpoints.html"]');
   endpointLinks.forEach((endpointLink) => endpointLink.classList.toggle('hidden', !isOperator));

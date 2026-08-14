@@ -179,6 +179,28 @@ app.get('/demo/limited/:runId', async (req, res) => {
     return;
   }
 
+  // Ownership / existence guard ─────────────────────────────────────────────
+  // Confirm the supplied key ID maps to an active, non-revoked api_keys row
+  // before it touches any rate-limiter state or decision_log data.  This
+  // prevents arbitrary or fabricated UUIDs from polluting Redis counters and
+  // the analytics tables.
+  try {
+    const keyCheck = await pool.query(
+      `SELECT id FROM api_keys WHERE id = $1 AND active = true AND revoked_at IS NULL`,
+      [apiKeyId],
+    );
+    if (keyCheck.rows.length === 0) {
+      res.status(401).json({ error: 'Invalid or inactive API key' });
+      return;
+    }
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('Error validating API key existence:', message);
+    res.status(500).json({ error: 'Unable to validate API key' });
+    return;
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
   res.once('finish', () => {
     void recordCompletedRequest(apiKeyId, req.path, res.statusCode);
   });

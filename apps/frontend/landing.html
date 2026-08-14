@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>Sentinel Gateway | Behavioral Security Engine</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -683,15 +683,15 @@ app.get(<span class="text-primary-tint">'/v1/resource'</span>, (req, res) => {
       if (tab === 'get-started') {
         viewGetStarted.classList.remove('hidden');
         navGetStartedTab.classList.add('active');
-        window.location.hash = 'get-started';
+        history.replaceState(null, '', '#get-started');
       } else if (tab === 'why-gateway') {
         viewWhyGateway.classList.remove('hidden');
         navWhyTab.classList.add('active');
-        window.location.hash = 'why-gateway';
+        history.replaceState(null, '', '#why-gateway');
       } else {
         viewProduct.classList.remove('hidden');
         navProductTab.classList.add('active');
-        window.location.hash = 'product';
+        history.replaceState(null, '', window.location.pathname);
       }
     }
 

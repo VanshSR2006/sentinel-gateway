@@ -1,0 +1,17 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/landing.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/operator", "destination": "/operator.html" },
+    { "source": "/onboarding", "destination": "/onboarding.html" },
+    { "source": "/keys", "destination": "/keys.html" },
+    { "source": "/decision", "destination": "/decision.html" },
+    { "source": "/anomaly", "destination": "/anomaly.html" },
+    { "source": "/attack", "destination": "/attack.html" },
+    { "source": "/monitor", "destination": "/monitor.html" },
+    { "source": "/endpoints", "destination": "/endpoints.html" },
+    { "source": "/signup", "destination": "/signup.html" }
+  ]
+}
