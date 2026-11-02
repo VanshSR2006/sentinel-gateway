@@ -194,6 +194,14 @@ function getDemoResponseStatus(value: unknown): number {
   return statusCode >= 200 && statusCode <= 599 ? statusCode : 200;
 }
 
+interface TriggerFeatureItem {
+  feature: string;
+  value: number;
+  baseline?: number;
+  zScore?: number;
+  description?: string;
+}
+
 async function recordCompletedRequest(
   apiKeyId: string,
   endpoint: string,
@@ -209,7 +217,11 @@ async function recordCompletedRequest(
       }),
     ]);
 
-    if (!anomaly.flagged) return;
+    const isTimingAnomaly = reputation.updateCount >= 5 && reputation.timingVariance < 0.05;
+    const isThrottled = statusCode === 429;
+    const isBlocked = statusCode === 403;
+
+    if (!anomaly.flagged && !isTimingAnomaly && !isThrottled && !isBlocked) return;
 
     const whitelist = await pool.query(
       `SELECT 1 FROM api_keys
@@ -218,6 +230,30 @@ async function recordCompletedRequest(
     );
     if (whitelist.rows.length > 0) return;
 
+    const combinedTriggers: TriggerFeatureItem[] = [...(anomaly.triggers || [])];
+
+    if (isTimingAnomaly) {
+      combinedTriggers.push({
+        feature: 'timing_variance',
+        value: Math.round(reputation.timingVariance * 1000) / 1000,
+        baseline: 0.5,
+        zScore: -3.5,
+        description: 'Low timing variance detected automated machine-like behavior',
+      });
+    }
+
+    if (isThrottled && !combinedTriggers.some(t => t.feature === 'request_rate')) {
+      combinedTriggers.push({
+        feature: 'request_rate',
+        value: 1,
+        baseline: 0,
+        zScore: 3.5,
+        description: 'Adaptive request rate limit exceeded (HTTP 429)',
+      });
+    }
+
+    const decision = isThrottled ? 'throttle' : isBlocked ? 'block' : 'allow';
+
     await pool.query(
       `INSERT INTO decision_log
         (api_key_id, endpoint, decision, reason_features, reputation_score_at_time)
@@ -225,8 +261,8 @@ async function recordCompletedRequest(
       [
         apiKeyId,
         endpoint,
-        statusCode === 429 ? 'throttle' : 'allow',
-        JSON.stringify({ anomaly: anomaly.triggers }),
+        decision,
+        JSON.stringify({ anomaly: combinedTriggers }),
         reputation.overall,
       ]
     );

@@ -1179,7 +1179,7 @@
                 endpoint: d.endpoint,
                 decision: d.decision,
                 keyPrefix: d.key_prefix,
-                reputationScore: Number(d.reputation_score_at_time || 50),
+                reputationScore: Number(d.reputation_score_at_time || 100),
                 reasonFeatures: d.reason_features,
                 createdAt: d.created_at,
               });
@@ -1212,13 +1212,21 @@
       const rawFeatures = d.reasonFeatures;
       const triggers = (rawFeatures && Array.isArray(rawFeatures.anomaly)) ? rawFeatures.anomaly : [];
 
-      const triggersHtml = triggers.length > 0 ? triggers.map(t => `
-        <div class="flex items-center justify-between text-[11px] bg-surface-container/60 p-1.5 rounded border border-outline-variant/30">
-          <span class="text-primary font-bold">${t.feature}: ${Number(t.value).toFixed(2)}</span>
-          <span class="text-on-surface-variant">vs baseline ${Number(t.baseline).toFixed(2)}</span>
-          <span class="text-tertiary font-bold">z-score: ${Number(t.zScore).toFixed(2)}</span>
-        </div>
-      `).join('') : '<p class="text-[10px] text-on-surface-variant">Adaptive threshold policy decision</p>';
+      const triggersHtml = triggers.length > 0 ? triggers.map(t => {
+        const featVal = t.value !== undefined && Number.isFinite(Number(t.value)) ? Number(t.value).toFixed(2) : 'N/A';
+        const baselineVal = t.baseline !== undefined && Number.isFinite(Number(t.baseline))
+          ? `vs baseline ${Number(t.baseline).toFixed(2)}`
+          : (t.mean !== undefined && Number.isFinite(Number(t.mean)) ? `vs mean ${Number(t.mean).toFixed(2)}` : (t.reason || ''));
+        const zScoreVal = t.zScore !== undefined && Number.isFinite(Number(t.zScore)) ? `z-score: ${Number(t.zScore).toFixed(2)}` : '';
+
+        return `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-[11px] bg-surface-container/60 p-1.5 rounded border border-outline-variant/30">
+            <span class="text-primary font-bold">${t.feature || 'anomaly'}: ${featVal}</span>
+            <span class="text-on-surface-variant">${baselineVal}</span>
+            ${zScoreVal ? `<span class="text-tertiary font-bold">${zScoreVal}</span>` : ''}
+          </div>
+        `;
+      }).join('') : '<p class="text-[10px] text-on-surface-variant">Adaptive threshold policy decision</p>';
 
       return `
         <div class="p-3 bg-surface-container-lowest border border-outline-variant rounded-lg space-y-2">

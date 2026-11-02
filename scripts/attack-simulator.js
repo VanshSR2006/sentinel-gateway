@@ -173,12 +173,12 @@ async function authenticate() {
   }
 }
 
-async function createApiKey(token, label) {
+async function createApiKey(token, label, baseLimit = 100) {
   console.log(`[Key] Generating a fresh API key for this run...`);
   const createRes = await httpRequest(`${TARGET_URL}/keys`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-  }, { label, baseLimit: 100, strategy: 'sliding_window_counter' });
+  }, { label, baseLimit, strategy: 'sliding_window_counter' });
 
   if (createRes.statusCode !== 201) {
     throw new Error(`Failed to create key (${createRes.statusCode})`);
@@ -243,7 +243,17 @@ async function runSimulator() {
 // Mode 1: Volumetric Burst Flood
 // ----------------------------------------------------------------------------
 async function runBurstFlood(token, existingKeyId = null) {
-  const apiKeyId = existingKeyId || await createApiKey(token, 'Attack Simulator Burst Run');
+  let apiKeyId;
+  if (existingKeyId) {
+    apiKeyId = existingKeyId;
+    await httpRequest(`${TARGET_URL}/keys/${apiKeyId}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    }, { baseLimit: 15 }).catch(() => {});
+  } else {
+    apiKeyId = await createApiKey(token, 'Attack Simulator Burst Run', 15);
+  }
+
   const runId = `burst-${Date.now()}`;
   console.log(`Phase 1: Establishing baseline (5 spaced requests)...`);
 

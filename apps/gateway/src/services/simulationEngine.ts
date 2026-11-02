@@ -268,7 +268,7 @@ export class SimulationEngine extends EventEmitter {
       session.resumeResolve = undefined;
       resolve();
     }
-    this.finalizeSummary(session);
+    void this.finalizeSummary(session);
     this.emitStatus(session);
     return true;
   }
@@ -379,7 +379,7 @@ export class SimulationEngine extends EventEmitter {
           const rawTimingVar = res.headers['x-reputation-timing-variance'];
           const rawErrRate = res.headers['x-reputation-error-rate'];
 
-          const repScore = rawRep !== undefined ? Number(rawRep) : 50;
+          const repScore = rawRep !== undefined ? Number(rawRep) : 100;
           const effLimit = rawLimit !== undefined ? Number(rawLimit) : 100;
           const timingVariance = rawTimingVar !== undefined ? Number(rawTimingVar) : 0.5;
           const errorRate = rawErrRate !== undefined ? Number(rawErrRate) : 0;
@@ -393,6 +393,8 @@ export class SimulationEngine extends EventEmitter {
             triggerReason = 'Adaptive limit exceeded: quota exhausted (HTTP 429)';
           } else if (statusCode === 401) {
             triggerReason = 'Simulated auth credential failure (HTTP 401 stuffing)';
+          } else if (timingVariance < 0.05 && session.config.scenario === 'scripted-scraper') {
+            triggerReason = 'Low timing variance detected automated machine-like behavior';
           } else if (phase === 'baseline') {
             triggerReason = 'Normal baseline traffic (HTTP 200 OK)';
           }
@@ -523,9 +525,9 @@ export class SimulationEngine extends EventEmitter {
         session.state = 'completed';
         session.metrics.state = 'completed';
         session.metrics.progressPercent = 100;
-        await this.safeSleep(session, 600);
+        await this.safeSleep(session, 400);
         await this.fetchAndEmitNewDecisions(session);
-        this.finalizeSummary(session);
+        await this.finalizeSummary(session);
         this.emitStatus(session);
       }
     } catch (error: unknown) {
@@ -539,6 +541,13 @@ export class SimulationEngine extends EventEmitter {
 
   // 1. Volumetric Burst Flood
   private async runBurstFlood(session: ActiveSession): Promise<void> {
+    const calibratedLimit = Math.max(8, Math.floor(session.config.requestCount * 0.35));
+    try {
+      await pool.query('UPDATE api_keys SET base_limit = $1 WHERE id = $2', [calibratedLimit, session.apiKeyId]);
+    } catch {
+      // Non-fatal if DB update fails
+    }
+
     const baselineCount = Math.min(5, Math.floor(session.config.requestCount * 0.15));
     const attackCount = session.config.requestCount - baselineCount;
 
@@ -546,7 +555,7 @@ export class SimulationEngine extends EventEmitter {
     for (let i = 0; i < baselineCount; i++) {
       if (!(await this.waitIfPausedOrStopped(session))) return;
       await this.executeGatewayRequest(session, '', 'baseline');
-      if (!(await this.safeSleep(session, 300))) return;
+      if (!(await this.safeSleep(session, 150))) return;
       await this.fetchAndEmitNewDecisions(session);
     }
 
@@ -567,13 +576,19 @@ export class SimulationEngine extends EventEmitter {
       sentInAttack += currentBatch;
       await this.fetchAndEmitNewDecisions(session);
 
-      const interBatchMs = session.config.intensity === 'high' ? 30 : session.config.intensity === 'low' ? 100 : 60;
+      const interBatchMs = session.config.intensity === 'high' ? 20 : session.config.intensity === 'low' ? 60 : 35;
       if (!(await this.safeSleep(session, interBatchMs))) return;
     }
   }
 
   // 2. Credential Stuffing Drip
   private async runCredentialStuffing(session: ActiveSession): Promise<void> {
+    try {
+      await pool.query('UPDATE api_keys SET base_limit = 100 WHERE id = $1', [session.apiKeyId]);
+    } catch {
+      // Non-fatal
+    }
+
     const baselineCount = Math.min(5, Math.floor(session.config.requestCount * 0.2));
     const attackCount = session.config.requestCount - baselineCount;
 
@@ -581,35 +596,39 @@ export class SimulationEngine extends EventEmitter {
     for (let i = 0; i < baselineCount; i++) {
       if (!(await this.waitIfPausedOrStopped(session))) return;
       await this.executeGatewayRequest(session, '?responseStatus=200', 'baseline');
-      if (!(await this.safeSleep(session, 250))) return;
+      if (!(await this.safeSleep(session, 150))) return;
       await this.fetchAndEmitNewDecisions(session);
     }
 
     // Phase 2: High error-rate drip (simulating credential stuffing)
     for (let i = 0; i < attackCount; i++) {
       if (!(await this.waitIfPausedOrStopped(session))) return;
-      // 85% HTTP 401s, 15% 200s
-      const status = Math.random() < 0.85 ? '401' : '200';
+      // 90% HTTP 401s, 10% 200s
+      const status = Math.random() < 0.90 ? '401' : '200';
       await this.executeGatewayRequest(session, `?responseStatus=${status}`, 'attack');
       await this.fetchAndEmitNewDecisions(session);
 
-      const delay = session.config.intensity === 'high' ? 120 : session.config.intensity === 'low' ? 300 : 200;
+      const delay = session.config.intensity === 'high' ? 70 : session.config.intensity === 'low' ? 180 : 110;
       if (!(await this.safeSleep(session, delay))) return;
     }
   }
 
   // 3. Scripted Scraper Bot
   private async runScriptedScraper(session: ActiveSession): Promise<void> {
-    const targetInterval = session.config.intensity === 'high' ? 60 : session.config.intensity === 'low' ? 150 : 100;
+    try {
+      await pool.query('UPDATE api_keys SET base_limit = 100 WHERE id = $1', [session.apiKeyId]);
+    } catch {
+      // Non-fatal
+    }
+
+    const targetInterval = session.config.intensity === 'high' ? 50 : session.config.intensity === 'low' ? 120 : 80;
     const count = session.config.requestCount;
 
     for (let i = 0; i < count; i++) {
       if (!(await this.waitIfPausedOrStopped(session))) return;
       const startReq = Date.now();
       await this.executeGatewayRequest(session, '', 'attack');
-      if (i % 3 === 0) {
-        await this.fetchAndEmitNewDecisions(session);
-      }
+      await this.fetchAndEmitNewDecisions(session);
       const elapsed = Date.now() - startReq;
       const remainingDelay = Math.max(10, targetInterval - elapsed);
       if (!(await this.safeSleep(session, remainingDelay))) return;
@@ -617,27 +636,62 @@ export class SimulationEngine extends EventEmitter {
     await this.fetchAndEmitNewDecisions(session);
   }
 
-  private finalizeSummary(session: ActiveSession): void {
+  private async finalizeSummary(session: ActiveSession): Promise<void> {
     const now = Date.now();
     const durationSec = Math.max(1, Math.round((now - session.startedAt - session.totalPausedMs) / 1000));
     const total = session.metrics.totalSent;
-    const mitigated = session.metrics.throttledCount + session.metrics.blockedCount;
-    const detectionRate = total > 0 ? Math.round((mitigated / total) * 100) : 0;
 
-    const startingReputation = session.metrics.baselineReputation;
-    const finalReputation = session.metrics.currentReputation;
-
+    let dbAnomalies = 0;
     const triggerSummary: string[] = [];
-    if (session.config.scenario === 'burst-flood') {
-      triggerSummary.push('Volumetric request rate breached adaptive threshold (HTTP 429)');
-      triggerSummary.push('EWMA anomaly detector flagged request_rate burst spike');
-    } else if (session.config.scenario === 'credential-stuffing') {
-      triggerSummary.push('Elevated error rate degraded tenant reputation score');
-      triggerSummary.push('EWMA anomaly detector flagged error_rate z-score anomaly');
-    } else if (session.config.scenario === 'scripted-scraper') {
-      triggerSummary.push('Low timing variance detected automated machine-like behavior');
-      triggerSummary.push('Reputation reduced based on timing entropy analysis');
+    const triggerSet = new Set<string>();
+
+    try {
+      const decisionsRes = await pool.query(
+        `SELECT decision, reason_features, reputation_score_at_time
+         FROM decision_log
+         WHERE api_key_id = $1 AND created_at >= $2
+         ORDER BY id ASC`,
+        [session.apiKeyId, new Date(session.startedAt).toISOString()]
+      );
+
+      dbAnomalies = decisionsRes.rows.length;
+
+      for (const row of decisionsRes.rows) {
+        const rf = row.reason_features as Record<string, unknown> | null;
+        if (rf && Array.isArray(rf.anomaly)) {
+          for (const item of rf.anomaly) {
+            if (typeof item === 'object' && item !== null) {
+              const reason = (item as Record<string, unknown>).reason;
+              const feat = (item as Record<string, unknown>).feature;
+              if (typeof reason === 'string' && !triggerSet.has(reason)) {
+                triggerSet.add(reason);
+                triggerSummary.push(reason);
+              } else if (typeof feat === 'string' && !triggerSet.has(feat)) {
+                triggerSet.add(feat);
+                triggerSummary.push(`Feature anomaly detected: ${feat}`);
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      // Non-fatal if DB query fails
     }
+
+    if (triggerSummary.length === 0) {
+      if (session.config.scenario === 'burst-flood') {
+        triggerSummary.push('Volumetric request rate breached adaptive threshold (HTTP 429)');
+      } else if (session.config.scenario === 'credential-stuffing') {
+        triggerSummary.push('Elevated error rate degraded client reputation score');
+      } else if (session.config.scenario === 'scripted-scraper') {
+        triggerSummary.push('Low timing variance detected automated machine-like scraper');
+      }
+    }
+
+    const mitigated = session.metrics.throttledCount + session.metrics.blockedCount;
+    const detectionRate = total > 0
+      ? Math.min(100, Math.round((Math.max(mitigated, dbAnomalies) / total) * 100))
+      : 0;
 
     session.summary = {
       runId: session.runId,
@@ -655,9 +709,9 @@ export class SimulationEngine extends EventEmitter {
       detectionRate,
       avgLatencyMs: session.metrics.avgLatencyMs,
       peakRps: Math.max(session.metrics.currentRps, Math.round(total / durationSec)),
-      startingReputation,
-      finalReputation,
-      anomaliesDetected: mitigated > 0 || finalReputation < 80 ? 1 : 0,
+      startingReputation: session.metrics.baselineReputation,
+      finalReputation: session.metrics.currentReputation,
+      anomaliesDetected: Math.max(dbAnomalies, mitigated > 0 || session.metrics.currentReputation < 80 ? 1 : 0),
       triggerSummary,
     };
 

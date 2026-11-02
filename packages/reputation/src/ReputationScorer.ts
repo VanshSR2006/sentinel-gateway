@@ -82,7 +82,10 @@ export class ReputationScorer implements ReputationTracker {
         end
       end
 
-      local timingScore = math.min(1, math.sqrt(timingVariance) / timingCap)
+      local timingScore = 1.0
+      if updateCount > 2 then
+        timingScore = math.min(1, math.sqrt(timingVariance) / timingCap)
+      end
       local score = 100 * (
         (0.5 * (1 - errorRate)) +
         (0.25 * timingScore) +
@@ -130,7 +133,7 @@ export class ReputationScorer implements ReputationTracker {
       }
 
       return {
-        overall: this.asNumber(state.score, 50),
+        overall: this.asNumber(state.score, 100),
         errorRate: this.asNumber(state.error_rate, 0),
         timingVariance: this.asNumber(state.timing_variance, 0),
         sequenceScore: this.asNumber(state.sequence_score, 1),
@@ -146,7 +149,7 @@ export class ReputationScorer implements ReputationTracker {
 
   private fromEvalResponse(response: unknown[], fallbackTimestamp: number): ReputationScore {
     return {
-      overall: this.asNumber(response[0], 50),
+      overall: this.asNumber(response[0], 100),
       errorRate: this.asNumber(response[1], 0),
       timingVariance: this.asNumber(response[2], 0),
       sequenceScore: this.asNumber(response[3], 1),
@@ -170,7 +173,7 @@ export class ReputationScorer implements ReputationTracker {
 
   private fallback(updatedAt: number, reason?: string): ReputationScore {
     return {
-      overall: 50,
+      overall: 100,
       errorRate: 0,
       timingVariance: 0,
       sequenceScore: 1,

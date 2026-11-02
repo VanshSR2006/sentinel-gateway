@@ -45,7 +45,10 @@ function createRedisMock(): {
         }
       }
 
-      const timingScore = Math.min(1, Math.sqrt(timingVariance) / timingCap);
+      let timingScore = 1.0;
+      if (updateCount > 2) {
+        timingScore = Math.min(1, Math.sqrt(timingVariance) / timingCap);
+      }
       const overall = 100 * (
         (0.5 * (1 - errorRate)) + (0.25 * timingScore) + (0.25 * sequenceScore)
       );
