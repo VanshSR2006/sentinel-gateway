@@ -2,13 +2,13 @@
 <html class="dark" lang="en">
 <head>
 <meta charset="utf-8"/>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
-  
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Attack Simulation | API Gateway</title>
+<title>Interactive Attack Simulation | Sentinel API Gateway</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script id="tailwind-config">
   tailwind.config = {
     darkMode: "class",
@@ -35,6 +35,9 @@
           "error-container": "#93000a",
           "tertiary": "#ffb784",
           "tertiary-container": "#db761d",
+          "cyber-green": "#4ade80",
+          "cyber-amber": "#fbbf24",
+          "cyber-red": "#f87171",
         },
         spacing: {
           "gutter": "16px",
@@ -44,21 +47,8 @@
           "stack-md": "16px",
         },
         fontFamily: {
-          "body-sm": ["Inter"],
-          "body-md": ["Inter"],
-          "title-sm": ["Inter"],
-          "headline-md": ["Inter"],
-          "display-lg": ["Inter"],
-          "mono-sm": ["JetBrains Mono"],
-          "mono-md": ["JetBrains Mono"],
-          "label-caps": ["Inter"],
-        },
-        fontSize: {
-          "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
-          "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-          "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
-          "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
-          "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "sans": ["Inter", "sans-serif"],
+          "mono": ["JetBrains Mono", "monospace"],
         }
       }
     }
@@ -74,6 +64,9 @@
     font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     vertical-align: middle;
   }
+  .filled-icon {
+    font-variation-settings: 'FILL' 1;
+  }
   .custom-border {
     border: 1px solid #23283B;
   }
@@ -87,13 +80,27 @@
     background-color: #050608;
     border: 1px solid #23283B;
   }
-</style>
-
-<style>
-  .material-symbols-outlined { opacity: 0; }
-  .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity 0.2s ease; }
-  
-  /* Page transition to minimize flicker */
+  .pulse-dot {
+    animation: pulseGlow 1.8s infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.9); }
+  }
+  .custom-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scroll::-webkit-scrollbar-track {
+    background: #111318;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: #33353a;
+    border-radius: 3px;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: #454654;
+  }
   #page-transition {
     position: fixed;
     inset: 0;
@@ -107,238 +114,1281 @@
     opacity: 0;
   }
 </style>
-
-<script>
-  document.fonts.ready.then(() => document.documentElement.classList.add('fonts-loaded'));
-</script>
 </head>
 <body class="flex overflow-hidden">
   <div id="page-transition"></div>
+
 <!-- Sidebar -->
 <aside class="w-sidebar-width h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-md z-50">
   <div class="px-gutter mb-8">
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1;">api</span>
+        <span class="material-symbols-outlined text-white text-xl filled-icon">security</span>
       </div>
       <div>
-        <h1 class="font-headline-md text-headline-md font-bold text-on-surface">API Gateway</h1>
-        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Prod-Region-1</p>
+        <h1 class="text-base font-bold text-on-surface">API Gateway</h1>
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Sentinel Defense</p>
       </div>
     </div>
   </div>
   <nav class="flex-1 space-y-1">
     <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="dashboard.html">
       <span class="material-symbols-outlined">dashboard</span>
-      <span class="font-body-md text-body-md">Dashboard</span>
+      <span class="text-sm">Dashboard</span>
     </a>
     <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="keys.html">
       <span class="material-symbols-outlined">vpn_key</span>
-      <span class="font-body-md text-body-md">API Keys</span>
+      <span class="text-sm">API Keys</span>
     </a>
     <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="endpoints.html">
       <span class="material-symbols-outlined">settings</span>
-      <span class="font-body-md text-body-md">Endpoint Config</span>
+      <span class="text-sm">Endpoint Config</span>
     </a>
     <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="monitor.html">
       <span class="material-symbols-outlined">monitoring</span>
-      <span class="font-body-md text-body-md">Live Monitor</span>
+      <span class="text-sm">Live Monitor</span>
     </a>
     <a class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="decision.html">
       <span class="material-symbols-outlined">policy</span>
-      <span class="font-body-md text-body-md">Decision Log</span>
+      <span class="text-sm">Decision Log</span>
     </a>
     <a id="operatorNavLink" class="hidden text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="operator.html">
       <span class="material-symbols-outlined">admin_panel_settings</span>
-      <span class="font-body-md text-body-md">Operator Control</span>
+      <span class="text-sm">Operator Control</span>
     </a>
     <a class="sidebar-active flex items-center px-gutter py-3 gap-3 transition-colors duration-150" href="attack.html">
-      <span class="material-symbols-outlined">bug_report</span>
-      <span class="font-body-md text-body-md">Attack Simulation</span>
+      <span class="material-symbols-outlined filled-icon text-primary">bug_report</span>
+      <span class="text-sm font-semibold">Attack Simulation</span>
     </a>
   </nav>
+
+  <!-- User / Guest Profile Info -->
   <div class="mt-auto px-gutter pt-stack-md border-t border-outline-variant">
     <div class="flex items-center gap-3 py-2">
-      <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-xs" id="userAvatar">--</div>
+      <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-xs" id="userAvatar">G</div>
       <div class="flex-1 min-w-0">
-        <p class="text-body-sm font-bold truncate" id="userEmail">Loading…</p>
-        <p class="text-[10px] text-on-surface-variant" id="userPlan">—</p>
+        <p class="text-xs font-bold truncate" id="userEmail">Guest Sandbox</p>
+        <p class="text-[10px] text-tertiary flex items-center gap-1" id="userPlan">
+          <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Isolated Demo
+        </p>
       </div>
-      <button onclick="signOut()" class="text-on-surface-variant hover:text-error transition-colors" title="Sign out">
-        <span class="material-symbols-outlined text-sm">logout</span>
+      <button onclick="resetDemoTenant()" class="text-on-surface-variant hover:text-error transition-colors" title="Reset Demo Sandbox">
+        <span class="material-symbols-outlined text-sm">restart_alt</span>
       </button>
     </div>
   </div>
 </aside>
 
 <!-- Main Content Shell -->
-<main class="ml-sidebar-width h-screen flex flex-col overflow-y-auto bg-surface-container-lowest flex-1">
+<main class="ml-sidebar-width h-screen flex flex-col overflow-y-auto bg-surface-container-lowest flex-1 custom-scroll">
   <!-- Top App Bar -->
-  <header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface border-b border-outline-variant">
-    <div class="flex items-center gap-4">
-      <h2 class="text-title-sm font-title-sm font-bold">Attack Simulation & Abuse Testing</h2>
+  <header class="flex items-center justify-between h-14 px-gutter sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-primary text-xl">shield</span>
+      <h2 class="text-sm md:text-base font-bold tracking-tight">Interactive Security Abuse & Simulation Lab</h2>
+      <span id="sessionScopeBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-primary/20 text-[#bcc2ff] border border-primary/30 font-semibold">
+        Recruiter Guest
+      </span>
     </div>
-    <div class="flex items-center gap-4">
-      <span class="px-2.5 py-0.5 bg-tertiary-container/20 text-tertiary font-mono-sm text-xs rounded uppercase font-bold border border-tertiary/40">CLI Execution Mode</span>
-      <button onclick="loadAttackResults()" class="px-3 py-1 bg-surface-container border border-outline-variant rounded font-mono-sm text-xs hover:bg-surface-container-highest flex items-center gap-1">
-        <span class="material-symbols-outlined text-sm">refresh</span> Refresh Results
+    <div class="flex items-center gap-3">
+      <!-- Connection Status Badge -->
+      <div id="connStatusBadge" class="flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-[11px] font-mono">
+        <span id="connStatusDot" class="w-2 h-2 rounded-full bg-yellow-400 pulse-dot"></span>
+        <span id="connStatusText" class="text-on-surface-variant">Connecting…</span>
+      </div>
+
+      <!-- Demo Reset Button -->
+      <button onclick="resetDemoTenant()" class="px-3 py-1 bg-surface-container border border-outline-variant rounded text-xs font-mono hover:bg-surface-container-highest transition-colors flex items-center gap-1.5 text-on-surface" title="Clear simulation decisions & reset reputation">
+        <span class="material-symbols-outlined text-sm text-tertiary">restart_alt</span> Reset Demo
+      </button>
+      <!-- New Guest Session Button -->
+      <button onclick="initGuestDemoSession(true)" class="px-3 py-1 bg-primary/20 border border-primary/40 text-primary-container rounded text-xs font-mono hover:bg-primary/30 transition-colors flex items-center gap-1.5" title="Generate fresh guest demo session">
+        <span class="material-symbols-outlined text-sm">person_add</span> New Guest
       </button>
     </div>
   </header>
 
   <!-- Content Canvas -->
-  <div class="p-margin-page space-y-stack-md max-w-container-max mx-auto w-full">
-    <!-- Informational Note -->
-    <div class="bg-surface-container border border-outline-variant p-4 rounded-lg flex items-start gap-4">
-      <span class="material-symbols-outlined text-tertiary text-2xl mt-0.5">security</span>
-      <div>
-        <h3 class="font-title-sm text-title-sm text-on-surface font-bold">CLI Attack Simulator</h3>
-        <p class="font-body-sm text-on-surface-variant max-w-3xl">
-          To maintain security boundaries, live traffic generation runs explicitly via the Node.js CLI tool (<code class="font-mono-sm text-primary">scripts/attack-simulator.js</code>). Select a vector below to view the command and inspect resulting decision logs in real time.
-        </p>
+  <div class="p-6 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
+
+    <!-- Interactive Recruiter Demo Banner -->
+    <div id="guestDemoBanner" class="bg-gradient-to-r from-primary/15 via-surface-container to-surface-container custom-border p-4 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
+          <span class="material-symbols-outlined text-primary text-2xl">bolt</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white">Browser-Based Security Attack Lab</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono font-bold uppercase">Live Gateway</span>
+          </div>
+          <p class="text-xs text-on-surface-variant mt-0.5 max-w-3xl leading-relaxed">
+            Execute real distributed attack scenarios against Sentinel Gateway's live sliding-window rate limiters, EWMA anomaly detectors, and dynamic reputation scoring engine. Observe explainable throttling decisions streamed in real time.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end md:self-auto shrink-0 font-mono text-xs text-on-surface-variant">
+        <span>Active Key:</span>
+        <code id="activeKeyBadge" class="px-2 py-1 bg-surface-container-lowest border border-outline-variant rounded text-primary font-bold">ak_demo_••••</code>
       </div>
     </div>
 
-    <!-- Layout Grid -->
+    <!-- Error / Alert Banner -->
+    <div id="globalAlert" class="hidden bg-error-container/40 border border-error/50 p-3 rounded-lg text-xs text-error flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">warning</span>
+        <span id="globalAlertMsg">Alert message</span>
+      </div>
+      <button onclick="dismissAlert()" class="text-error hover:text-white"><span class="material-symbols-outlined text-sm">close</span></button>
+    </div>
+
+    <!-- Top Grid: Attack Vectors + Controls & Live Stream -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left: Simulator Controls & Command Generator -->
+
+      <!-- Left Column: Attack Vector Selector & Configuration (5 cols) -->
       <div class="lg:col-span-5 space-y-6">
-        <div class="bg-surface-container-low rounded-xl custom-border p-6 space-y-6">
+
+        <!-- Attack Scenario Selection -->
+        <div class="bg-surface-container-low rounded-xl custom-border p-5 space-y-4">
           <div class="flex justify-between items-center border-b border-outline-variant pb-3">
-            <span class="font-title-sm text-title-sm font-bold">Select Attack Vector</span>
+            <h3 class="text-xs font-mono uppercase font-bold text-on-surface-variant tracking-wider flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-base">radar</span> 1. Select Attack Vector
+            </h3>
+            <span class="text-[11px] font-mono text-primary font-semibold" id="selectedScenarioLabel">BURST FLOOD</span>
           </div>
 
           <div class="space-y-3">
-            <button id="mode-burst" onclick="selectMode('burst-flood')" class="w-full p-4 text-left rounded-lg border border-[#5B6EF5] bg-[#1C202E] transition-all flex items-start justify-between">
-              <div>
-                <p class="font-bold text-body-md text-on-surface">1. Volumetric Burst Flood</p>
-                <p class="text-xs text-on-surface-variant mt-1">Fires rapid request spikes. Triggers HTTP 429 throttling & request_rate z-score anomaly.</p>
+            <!-- Scenario 1: Volumetric Burst Flood -->
+            <button id="scenario-burst-flood" onclick="selectScenario('burst-flood')" class="w-full p-3.5 text-left rounded-lg border-2 border-primary bg-[#1C202E] transition-all flex items-start gap-3.5 group hover:border-primary">
+              <div class="w-8 h-8 rounded-md bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-primary text-lg">bolt</span>
               </div>
-              <span class="material-symbols-outlined text-[#5B6EF5]">bolt</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-xs text-white">Volumetric Burst Flood</p>
+                  <span class="text-[10px] font-mono text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30">HTTP 429</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant mt-1 leading-normal">
+                  Rapid spike exceeding token capacity. Triggers sliding window rate limiter & flags <code class="text-primary font-mono">request_rate</code> EWMA z-score anomaly.
+                </p>
+              </div>
             </button>
 
-            <button id="mode-cred" onclick="selectMode('credential-stuffing')" class="w-full p-4 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-[#5B6EF5] transition-all flex items-start justify-between">
-              <div>
-                <p class="font-bold text-body-md text-on-surface">2. Credential Stuffing Drip</p>
-                <p class="text-xs text-on-surface-variant mt-1">Slow drip of HTTP 401 errors. Degrades reputation score and triggers error_rate anomaly.</p>
+            <!-- Scenario 2: Credential Stuffing Drip -->
+            <button id="scenario-credential-stuffing" onclick="selectScenario('credential-stuffing')" class="w-full p-3.5 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-tertiary transition-all flex items-start gap-3.5 group">
+              <div class="w-8 h-8 rounded-md bg-tertiary/20 border border-tertiary/40 flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-tertiary text-lg">lock_reset</span>
               </div>
-              <span class="material-symbols-outlined text-tertiary">lock_reset</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-xs text-white">Credential Stuffing Drip</p>
+                  <span class="text-[10px] font-mono text-tertiary px-1.5 py-0.5 rounded bg-tertiary/10 border border-tertiary/30">REP DEGRADE</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant mt-1 leading-normal">
+                  Slow stealth drip of HTTP 401s under rate limits. Drives up error rate, degrades reputation score from 100 to 0, and triggers <code class="text-tertiary font-mono">error_rate</code> anomaly.
+                </p>
+              </div>
             </button>
 
-            <button id="mode-scraper" onclick="selectMode('scripted-scraper')" class="w-full p-4 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-[#5B6EF5] transition-all flex items-start justify-between">
-              <div>
-                <p class="font-bold text-body-md text-on-surface">3. Scripted Scraper Bot</p>
-                <p class="text-xs text-on-surface-variant mt-1">Fixed 100ms exact intervals. Tests timing_variance bot detection without exceeding rate limits.</p>
+            <!-- Scenario 3: Scripted Scraper Bot -->
+            <button id="scenario-scripted-scraper" onclick="selectScenario('scripted-scraper')" class="w-full p-3.5 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-cyan-400 transition-all flex items-start gap-3.5 group">
+              <div class="w-8 h-8 rounded-md bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-cyan-400 text-lg">smart_toy</span>
               </div>
-              <span class="material-symbols-outlined text-error">smart_toy</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-xs text-white">Scripted Scraper Bot</p>
+                  <span class="text-[10px] font-mono text-cyan-400 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">ZERO VARIANCE</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant mt-1 leading-normal">
+                  Sends requests at exact, robotic intervals (e.g. 100ms). Tests entropy analysis & <code class="text-cyan-400 font-mono">timing_variance</code> bot detection.
+                </p>
+              </div>
             </button>
           </div>
+        </div>
 
-          <!-- CLI Command Box -->
-          <div class="space-y-2">
-            <label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Terminal Command</label>
-            <div class="code-container p-4 rounded-lg font-mono-sm text-xs flex justify-between items-center text-primary">
-              <code id="cliCmd">node scripts/attack-simulator.js --mode=burst-flood</code>
-              <button onclick="copyCmd()" class="text-on-surface-variant hover:text-on-surface" title="Copy to clipboard">
-                <span class="material-symbols-outlined text-sm">content_copy</span>
+        <!-- Simulation Configuration & Controls -->
+        <div class="bg-surface-container-low rounded-xl custom-border p-5 space-y-5">
+          <div class="flex justify-between items-center border-b border-outline-variant pb-3">
+            <h3 class="text-xs font-mono uppercase font-bold text-on-surface-variant tracking-wider flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-base">tune</span> 2. Execution Parameters
+            </h3>
+            <span class="text-[10px] font-mono text-on-surface-variant">Safely Bounded</span>
+          </div>
+
+          <!-- Intensity Selector -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-on-surface">Attack Intensity</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="intensity-low" onclick="setIntensity('low')" class="py-2 text-xs font-mono rounded border border-outline-variant bg-surface-container-lowest hover:border-primary transition-all text-on-surface-variant">
+                Low (25 req)
+              </button>
+              <button id="intensity-medium" onclick="setIntensity('medium')" class="py-2 text-xs font-mono rounded border-2 border-primary bg-primary/20 text-white font-bold transition-all">
+                Med (40 req)
+              </button>
+              <button id="intensity-high" onclick="setIntensity('high')" class="py-2 text-xs font-mono rounded border border-outline-variant bg-surface-container-lowest hover:border-primary transition-all text-on-surface-variant">
+                High (60 req)
               </button>
             </div>
           </div>
+
+          <!-- Request Count Slider -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-medium text-on-surface">Target Requests</span>
+              <span id="requestCountDisplay" class="font-mono text-primary font-bold">40 requests</span>
+            </div>
+            <input id="requestCountSlider" type="range" min="15" max="80" step="5" value="40" oninput="onRequestCountChange(this.value)" class="w-full accent-primary h-1.5 bg-surface-container rounded-lg cursor-pointer"/>
+            <div class="flex justify-between text-[10px] font-mono text-on-surface-variant">
+              <span>Min: 15</span>
+              <span>Default: 40</span>
+              <span>Max: 80</span>
+            </div>
+          </div>
+
+          <!-- Simulation Action Buttons -->
+          <div class="pt-2 border-t border-outline-variant space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btnStart" onclick="startSimulation()" class="py-2.5 px-4 bg-primary hover:bg-primary-container text-white font-bold text-xs rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/25 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-base">play_arrow</span> Launch Attack
+              </button>
+              <button id="btnPause" onclick="pauseSimulation()" disabled class="py-2.5 px-4 bg-surface-container hover:bg-surface-container-highest border border-outline-variant text-on-surface font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-base">pause</span> Pause
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btnResume" onclick="resumeSimulation()" disabled class="py-2 px-3 bg-surface-container hover:bg-surface-container-highest border border-outline-variant text-primary font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-base">play_circle</span> Resume
+              </button>
+              <button id="btnStop" onclick="stopSimulation()" disabled class="py-2 px-3 bg-surface-container hover:bg-error/20 border border-outline-variant hover:border-error/50 text-error font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-base">stop</span> Stop Run
+              </button>
+            </div>
+          </div>
+
+          <!-- CLI Command Display -->
+          <div class="pt-2 border-t border-outline-variant space-y-1.5">
+            <div class="flex justify-between items-center text-[10px] font-mono uppercase tracking-wider text-on-surface-variant">
+              <span>Equivalent CLI Command</span>
+              <button onclick="copyCliCommand()" class="text-primary hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">content_copy</span> Copy
+              </button>
+            </div>
+            <div class="code-container p-2.5 rounded font-mono text-[11px] text-primary flex items-center justify-between">
+              <code id="cliCommandText">node scripts/attack-simulator.js --mode=burst-flood --demo</code>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Right Column: Live Metrics, Visual Charts, and Execution Telemetry (7 cols) -->
+      <div class="lg:col-span-7 space-y-6 flex flex-col">
+
+        <!-- Real-time Progress Bar & Status Pill -->
+        <div class="bg-surface-container-low custom-border rounded-xl p-5 space-y-3">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+              <span id="statePulseDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+              <span id="stateText" class="text-xs font-mono font-bold uppercase tracking-wider text-on-surface">STATUS: IDLE</span>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-xs">
+              <span id="progressText" class="text-on-surface-variant">0 / 40 requests</span>
+              <span id="progressPercent" class="text-primary font-bold">0%</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-primary transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Metrics Tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Total Sent -->
+          <div class="bg-surface-container-low custom-border rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex justify-between items-start text-on-surface-variant">
+              <span class="text-[11px] font-mono uppercase font-semibold">Total Sent</span>
+              <span class="material-symbols-outlined text-sm text-primary">outbound</span>
+            </div>
+            <div class="mt-2">
+              <p id="metricTotalSent" class="text-2xl font-mono font-bold text-white">0</p>
+              <p id="metricRps" class="text-[10px] font-mono text-on-surface-variant mt-0.5">0.0 req/s</p>
+            </div>
+          </div>
+
+          <!-- Allowed Requests -->
+          <div class="bg-surface-container-low custom-border rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex justify-between items-start text-on-surface-variant">
+              <span class="text-[11px] font-mono uppercase font-semibold">Allowed</span>
+              <span class="material-symbols-outlined text-sm text-cyber-green">check_circle</span>
+            </div>
+            <div class="mt-2">
+              <p id="metricAllowed" class="text-2xl font-mono font-bold text-cyber-green">0</p>
+              <p class="text-[10px] font-mono text-on-surface-variant mt-0.5">HTTP 200 OK</p>
+            </div>
+          </div>
+
+          <!-- Throttled 429 -->
+          <div class="bg-surface-container-low custom-border rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex justify-between items-start text-on-surface-variant">
+              <span class="text-[11px] font-mono uppercase font-semibold">Throttled</span>
+              <span class="material-symbols-outlined text-sm text-cyber-amber">speed</span>
+            </div>
+            <div class="mt-2">
+              <p id="metricThrottled" class="text-2xl font-mono font-bold text-cyber-amber">0</p>
+              <p class="text-[10px] font-mono text-on-surface-variant mt-0.5">HTTP 429 Quota</p>
+            </div>
+          </div>
+
+          <!-- Client Reputation -->
+          <div class="bg-surface-container-low custom-border rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex justify-between items-start text-on-surface-variant">
+              <span class="text-[11px] font-mono uppercase font-semibold">Reputation</span>
+              <span class="material-symbols-outlined text-sm text-tertiary">trending_down</span>
+            </div>
+            <div class="mt-2">
+              <p id="metricReputation" class="text-2xl font-mono font-bold text-white">100.0</p>
+              <p id="metricRepDelta" class="text-[10px] font-mono text-emerald-400 mt-0.5">Baseline: 100.0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Interactive Charts (SVG Based) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Chart 1: Live RPS & Traffic Rate -->
+          <div class="bg-surface-container-low custom-border rounded-xl p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-mono font-bold uppercase text-on-surface flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-primary"></span> Traffic Rate (req/s)
+              </span>
+              <span id="chartPeakRps" class="text-[10px] font-mono text-on-surface-variant">Peak: 0.0/s</span>
+            </div>
+            <div class="h-28 w-full bg-surface-container-lowest rounded border border-outline-variant/40 relative overflow-hidden flex items-end">
+              <svg id="rpsChartSvg" class="w-full h-full" viewBox="0 0 300 100" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="rpsGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5B6EF5" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#5B6EF5" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path id="rpsChartArea" d="M 0,100 L 300,100 Z" fill="url(#rpsGrad)"></path>
+                <path id="rpsChartLine" d="M 0,100 L 300,100" fill="none" stroke="#5B6EF5" stroke-width="2"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Chart 2: Client Reputation Trend -->
+          <div class="bg-surface-container-low custom-border rounded-xl p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-mono font-bold uppercase text-on-surface flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-tertiary"></span> Reputation Score (0–100)
+              </span>
+              <span id="chartRepScore" class="text-[10px] font-mono text-tertiary font-bold">100.0</span>
+            </div>
+            <div class="h-28 w-full bg-surface-container-lowest rounded border border-outline-variant/40 relative overflow-hidden flex items-end">
+              <svg id="repChartSvg" class="w-full h-full" viewBox="0 0 300 100" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="repGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffb784" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#ffb784" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path id="repChartArea" d="M 0,10 L 300,10 L 300,100 L 0,100 Z" fill="url(#repGrad)"></path>
+                <path id="repChartLine" d="M 0,10 L 300,10" fill="none" stroke="#ffb784" stroke-width="2"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom Section: Live Feeds with Tabs (Decisions vs Request Stream) -->
+    <div class="bg-surface-container-low custom-border rounded-xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-outline-variant pb-3">
+        <!-- Tabs -->
+        <div class="flex items-center gap-2">
+          <button id="tabBtnDecisions" onclick="switchFeedTab('decisions')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-primary text-white flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">policy</span> Real Gateway Decisions (<span id="decisionsCount">0</span>)
+          </button>
+          <button id="tabBtnRequests" onclick="switchFeedTab('requests')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-on-surface-variant hover:text-white hover:bg-surface-container flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">list_alt</span> Live Request Stream (<span id="requestsCount">0</span>)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-mono text-on-surface-variant">
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-cyber-green"></span> Allow
+          </span>
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-cyber-amber"></span> Throttle (429)
+          </span>
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-cyber-red"></span> Block (403/401)
+          </span>
+          <button onclick="clearFeeds()" class="ml-2 hover:text-white" title="Clear Feed Displays">
+            <span class="material-symbols-outlined text-sm">clear_all</span>
+          </button>
         </div>
       </div>
 
-      <!-- Right: Live Results Feed -->
-      <div class="lg:col-span-7 bg-surface-container-low custom-border rounded-xl p-6 space-y-4 flex flex-col">
-        <div class="flex justify-between items-center border-b border-outline-variant pb-3">
-          <h3 class="font-title-sm text-title-sm font-bold flex items-center gap-2">
-            <span class="material-symbols-outlined text-[#5B6EF5]">radar</span> Verification Log Feed
-          </h3>
-          <span class="text-xs font-mono-sm text-on-surface-variant">Live from GET /dashboard/tenant/decisions</span>
+      <!-- Tab Content 1: Decision Log Feed -->
+      <div id="decisionsFeedContainer" class="space-y-3 max-h-[380px] overflow-y-auto custom-scroll pr-1 font-mono text-xs">
+        <div id="decisionsEmptyState" class="p-8 text-center text-on-surface-variant border border-dashed border-outline-variant/60 rounded-lg">
+          <span class="material-symbols-outlined text-3xl text-outline mb-2">policy</span>
+          <p class="font-bold text-on-surface">No decision logs recorded yet</p>
+          <p class="text-[11px] mt-1 text-on-surface-variant">
+            Click <strong class="text-primary font-bold">Launch Attack</strong> above. When the simulation spikes traffic or error rates, the EWMA anomaly detector flags the requests and logs explainable audit entries here!
+          </p>
         </div>
+        <div id="decisionsFeedList" class="space-y-2.5"></div>
+      </div>
 
-        <div id="simDecisionsFeed" class="flex-1 space-y-3 max-h-[480px] overflow-y-auto font-mono-sm text-xs">
-          <div class="p-4 text-center text-on-surface-variant">Loading decision log entries…</div>
+      <!-- Tab Content 2: Raw Request Stream -->
+      <div id="requestsFeedContainer" class="hidden space-y-2 max-h-[380px] overflow-y-auto custom-scroll pr-1 font-mono text-xs">
+        <div id="requestsEmptyState" class="p-8 text-center text-on-surface-variant border border-dashed border-outline-variant/60 rounded-lg">
+          <span class="material-symbols-outlined text-3xl text-outline mb-2">radar</span>
+          <p class="font-bold text-on-surface">Request telemetry will appear here in real-time</p>
+          <p class="text-[11px] mt-1 text-on-surface-variant">Launch any scenario to stream every outbound HTTP request, latency, and status code.</p>
         </div>
+        <div id="requestsFeedList" class="space-y-1.5"></div>
       </div>
     </div>
+
+    <!-- Post-Attack Summary Card (Appears upon scenario completion) -->
+    <div id="summaryCard" class="hidden bg-gradient-to-br from-surface-container to-[#1a1b26] border-2 border-primary/50 rounded-xl p-6 space-y-5 shadow-2xl">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-outline-variant pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-xl">verified</span>
+            <h3 class="text-base font-bold text-white">Simulation Completed — Audit Defense Summary</h3>
+          </div>
+          <p class="text-xs text-on-surface-variant mt-0.5" id="summaryScenarioName">Scenario: Volumetric Burst Flood</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="dismissSummary()" class="px-3 py-1 bg-surface-container border border-outline-variant hover:bg-surface-container-highest rounded text-xs font-mono text-on-surface">
+            Dismiss
+          </button>
+          <button onclick="resetDemoTenant()" class="px-3 py-1 bg-primary text-white font-bold rounded text-xs font-mono hover:bg-primary-container">
+            Clean Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-xs">
+        <div class="p-3 bg-surface-container-lowest/80 border border-outline-variant/60 rounded-lg">
+          <p class="text-on-surface-variant uppercase text-[10px]">Detection Rate</p>
+          <p id="sumMitigationRate" class="text-xl font-bold text-cyber-green mt-1">100%</p>
+          <p id="sumTotalCounts" class="text-[10px] text-on-surface-variant mt-0.5">40 / 40 mitigated</p>
+        </div>
+
+        <div class="p-3 bg-surface-container-lowest/80 border border-outline-variant/60 rounded-lg">
+          <p class="text-on-surface-variant uppercase text-[10px]">Reputation Impact</p>
+          <p id="sumRepScore" class="text-xl font-bold text-tertiary mt-1">100 → 42.5</p>
+          <p id="sumRepChange" class="text-[10px] text-cyber-red mt-0.5">-57.5 pts degraded</p>
+        </div>
+
+        <div class="p-3 bg-surface-container-lowest/80 border border-outline-variant/60 rounded-lg">
+          <p class="text-on-surface-variant uppercase text-[10px]">Duration & Throughput</p>
+          <p id="sumDuration" class="text-xl font-bold text-white mt-1">4.2s</p>
+          <p id="sumPeakRps" class="text-[10px] text-on-surface-variant mt-0.5">Peak: 18.5 req/s</p>
+        </div>
+
+        <div class="p-3 bg-surface-container-lowest/80 border border-outline-variant/60 rounded-lg">
+          <p class="text-on-surface-variant uppercase text-[10px]">Anomalies Flagged</p>
+          <p id="sumAnomalies" class="text-xl font-bold text-primary mt-1">Yes</p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5">EWMA z-score breach</p>
+        </div>
+      </div>
+
+      <!-- Explanatory Defense Insights -->
+      <div class="p-4 bg-surface-container-lowest/60 border border-outline-variant/50 rounded-lg space-y-2">
+        <h4 class="text-xs font-mono font-bold uppercase text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm text-primary">security_update_good</span> Detection & Defense Analysis
+        </h4>
+        <ul id="sumTriggerList" class="text-xs text-on-surface-variant space-y-1 font-mono list-disc list-inside">
+          <li>Volumetric request rate breached adaptive threshold (HTTP 429)</li>
+          <li>EWMA anomaly detector flagged request_rate burst spike</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 </main>
 
 <script src="api.js"></script>
 <script>
-  let activeMode = 'burst-flood';
+  // Global State
+  let currentScenario = 'burst-flood';
+  let currentIntensity = 'medium';
+  let currentRequestCount = 40;
+  let activeTenant = null;
+  let activeApiKeyId = null;
+  let activeKeyPrefix = null;
 
-  function selectMode(mode) {
-    activeMode = mode;
-    ['burst-flood', 'credential-stuffing', 'scripted-scraper'].forEach(m => {
-      const btn = document.getElementById(m === 'burst-flood' ? 'mode-burst' : m === 'credential-stuffing' ? 'mode-cred' : 'mode-scraper');
-      if (m === mode) {
-        btn.className = 'w-full p-4 text-left rounded-lg border border-[#5B6EF5] bg-[#1C202E] transition-all flex items-start justify-between';
-      } else {
-        btn.className = 'w-full p-4 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-[#5B6EF5] transition-all flex items-start justify-between';
+  let isRunning = false;
+  let isPaused = false;
+  let socket = null;
+  let restPollInterval = null;
+
+  // Chart data buffers
+  const rpsHistory = new Array(30).fill(0);
+  const repHistory = new Array(30).fill(100);
+
+  // Lists
+  const recordedDecisions = [];
+  const recordedRequests = [];
+
+  // =========================================================================
+  // 1. Initialization & Guest Session Management
+  // =========================================================================
+  async function initDashboard() {
+    const existingToken = getToken();
+
+    if (!existingToken) {
+      // Logged out visitor: auto-initialize an isolated recruiter guest demo session
+      await initGuestDemoSession(false);
+    } else {
+      // Validate existing token
+      try {
+        const payload = JSON.parse(atob(existingToken.split('.')[1]));
+        activeTenant = {
+          id: payload.tenantId,
+          name: payload.name || 'Tenant',
+          isDemoUser: Boolean(payload.isDemoUser),
+        };
+        updateTenantUI(payload);
+        // Ensure API key is fetched or provisioned
+        await ensureActiveKey();
+      } catch (e) {
+        // Corrupted or expired token -> re-issue guest demo
+        await initGuestDemoSession(false);
       }
-    });
-    document.getElementById('cliCmd').textContent = `node scripts/attack-simulator.js --mode=${mode}`;
-  }
+    }
 
-  function copyCmd() {
-    const text = document.getElementById('cliCmd').textContent;
-    navigator.clipboard.writeText(text);
-    alert('Copied command to clipboard:\n' + text);
-  }
+    // Connect real-time communications
+    setupSocketIO();
+    startRestPolling();
 
-  async function loadAttackResults() {
-    try {
-      const res = await apiFetch('/dashboard/tenant/decisions');
-      if (!res.ok) {
-        document.getElementById('simDecisionsFeed').innerHTML = `<div class="p-4 text-center text-error">Failed to load decisions feed. Make sure tenant token is active.</div>`;
-        return;
-      }
-      const { decisions } = await res.json();
-      const feed = document.getElementById('simDecisionsFeed');
+    // Load initial decisions
+    await fetchDecisionLogs();
 
-      if (!decisions || decisions.length === 0) {
-        feed.innerHTML = `<div class="p-4 text-center text-on-surface-variant">No attack simulation decision logs recorded yet.<br/>Run <code class="text-primary font-bold">node scripts/attack-simulator.js --mode=burst-flood</code> in your shell!</div>`;
-        return;
-      }
+    revealOperatorNavigation();
 
-      feed.innerHTML = decisions.map((d, i) => `
-        <div class="p-3 bg-surface-container-lowest border border-outline-variant rounded space-y-1">
-          <div class="flex justify-between items-center">
-            <span class="font-bold ${d.decision === 'throttle' ? 'text-error' : 'text-primary'}">[${d.decision.toUpperCase()}] ${d.endpoint}</span>
-            <span class="text-on-surface-variant text-[11px]">${new Date(d.created_at).toLocaleTimeString()}</span>
-          </div>
-          <p class="text-on-surface-variant text-[11px]">Key: <span class="text-on-surface">${d.key_prefix}••••</span> | Rep Score: <span class="text-tertiary font-bold">${Number(d.reputation_score_at_time || 50).toFixed(1)}</span></p>
-          <div class="text-[11px] text-on-surface-variant bg-surface-container/50 p-2 rounded mt-1 overflow-x-auto">
-            <code>${JSON.stringify(d.reason_features || {})}</code>
-          </div>
-        </div>
-      `).join('');
-    } catch (err) {
-      document.getElementById('simDecisionsFeed').innerHTML = `<div class="p-4 text-center text-error">${err.message}</div>`;
+    // Smooth page fade-in
+    const transition = document.getElementById('page-transition');
+    if (transition) {
+      requestAnimationFrame(() => {
+        transition.classList.add('fade-out');
+        setTimeout(() => transition.remove(), 200);
+      });
     }
   }
 
-  // Token decode for user info
-  try {
-    const p = JSON.parse(atob(getToken().split('.')[1]));
-    document.getElementById('userEmail').textContent = p.name || 'Tenant ' + p.tenantId.slice(0, 8) + '…';
-    document.getElementById('userAvatar').textContent = (p.name || 'T').charAt(0).toUpperCase();
-    document.getElementById('userPlan').textContent = 'Active';
-  } catch {}
+  async function initGuestDemoSession(forceNew = false) {
+    setConnStatus('Connecting…', 'yellow');
+    try {
+      if (forceNew) {
+        clearToken();
+      }
+      const res = await fetch(`${API_BASE}/simulation/demo-session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) {
+        throw new Error('Failed to create guest demo session');
+      }
+      const data = await res.json();
+      setToken(data.token);
 
-  // Smooth page transition
-  const transition = document.getElementById('page-transition');
-  if (transition) {
-    requestAnimationFrame(() => {
-      transition.classList.add('fade-out');
-      setTimeout(() => transition.remove(), 200);
-    });
+      activeTenant = data.tenant;
+      activeApiKeyId = data.apiKeyId;
+      activeKeyPrefix = data.keyPrefix;
+
+      updateTenantUI({
+        tenantId: data.tenant.id,
+        name: data.tenant.name,
+        isDemoUser: true,
+      });
+
+      if (data.keyPrefix) {
+        document.getElementById('activeKeyBadge').textContent = `${data.keyPrefix}••••`;
+      }
+
+      // Reconnect socket with new token
+      if (socket) {
+        socket.disconnect();
+      }
+      setupSocketIO();
+      clearFeeds();
+      showGlobalAlert('Guest sandbox session ready! Select an attack vector and click Launch Attack.', 'info');
+    } catch (err) {
+      showGlobalAlert('Unable to initialize guest session. Please check gateway connection.', 'error');
+    }
   }
-  
-  loadAttackResults();
-  setInterval(loadAttackResults, 5000);
-  revealOperatorNavigation();
+
+  function updateTenantUI(payload) {
+    const isGuest = Boolean(payload.isDemoUser || (payload.email && payload.email.includes('demo')));
+    document.getElementById('userEmail').textContent = payload.name || (isGuest ? 'Guest Recruiter' : 'Tenant ' + payload.tenantId.slice(0, 6));
+    document.getElementById('userAvatar').textContent = (payload.name || 'G').charAt(0).toUpperCase();
+    document.getElementById('userPlan').innerHTML = isGuest
+      ? '<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Isolated Demo'
+      : '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active Account';
+
+    if (isGuest) {
+      document.getElementById('sessionScopeBadge').classList.remove('hidden');
+    }
+  }
+
+  async function ensureActiveKey() {
+    try {
+      const res = await apiFetch('/keys');
+      if (res.ok) {
+        const { keys } = await res.json();
+        const active = (keys || []).find(k => k.active && !k.revoked_at);
+        if (active) {
+          activeApiKeyId = active.id;
+          activeKeyPrefix = active.key_prefix;
+          document.getElementById('activeKeyBadge').textContent = `${active.key_prefix}••••`;
+        }
+      }
+    } catch {}
+  }
+
+  // =========================================================================
+  // 2. Real-Time Socket.IO & Fallback Polling
+  // =========================================================================
+  function setupSocketIO() {
+    const token = getToken();
+    if (!token) return;
+
+    try {
+      if (typeof io === 'undefined') {
+        setConnStatus('REST POLLING', 'amber');
+        return;
+      }
+
+      socket = io(API_BASE, {
+        path: '/socket.io',
+        auth: { token },
+        query: { token },
+        transports: ['websocket', 'polling'],
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
+      });
+
+      socket.on('connect', () => {
+        setConnStatus('SOCKET LIVE', 'green');
+      });
+
+      socket.on('disconnect', () => {
+        setConnStatus('REST POLLING', 'amber');
+      });
+
+      socket.on('connect_error', () => {
+        setConnStatus('REST POLLING', 'amber');
+      });
+
+      // Simulation engine event handlers
+      socket.on('simulation:status', onStatusUpdate);
+      socket.on('simulation:request', onRequestEvent);
+      socket.on('simulation:metrics', onMetricsUpdate);
+      socket.on('simulation:decision', onDecisionEvent);
+      socket.on('simulation:complete', onSimulationComplete);
+      socket.on('simulation:error', onSimulationError);
+
+    } catch (e) {
+      setConnStatus('REST POLLING', 'amber');
+    }
+  }
+
+  function startRestPolling() {
+    if (restPollInterval) clearInterval(restPollInterval);
+    // Poll simulation status and decision logs every 1500ms
+    restPollInterval = setInterval(async () => {
+      if (!getToken()) return;
+      try {
+        const res = await apiFetch('/simulation/status', {}, { skipAuthRedirect: true });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.state) {
+            onStatusUpdate(data);
+          }
+        }
+      } catch {}
+    }, 1500);
+  }
+
+  function setConnStatus(text, color) {
+    const dot = document.getElementById('connStatusDot');
+    const label = document.getElementById('connStatusText');
+    if (!dot || !label) return;
+
+    label.textContent = text;
+    dot.className = 'w-2 h-2 rounded-full pulse-dot';
+    if (color === 'green') {
+      dot.classList.add('bg-emerald-400');
+      label.className = 'text-emerald-400 font-bold';
+    } else if (color === 'amber') {
+      dot.classList.add('bg-amber-400');
+      label.className = 'text-amber-400 font-bold';
+    } else {
+      dot.classList.add('bg-yellow-400');
+      label.className = 'text-on-surface-variant';
+    }
+  }
+
+  // =========================================================================
+  // 3. Scenario Selection & Parameters
+  // =========================================================================
+  function selectScenario(scenario) {
+    currentScenario = scenario;
+    ['burst-flood', 'credential-stuffing', 'scripted-scraper'].forEach(s => {
+      const btn = document.getElementById(`scenario-${s}`);
+      if (s === scenario) {
+        btn.className = 'w-full p-3.5 text-left rounded-lg border-2 border-primary bg-[#1C202E] transition-all flex items-start gap-3.5 group';
+      } else {
+        btn.className = 'w-full p-3.5 text-left rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-primary transition-all flex items-start gap-3.5 group';
+      }
+    });
+
+    const labels = {
+      'burst-flood': 'BURST FLOOD',
+      'credential-stuffing': 'CREDENTIAL STUFFING',
+      'scripted-scraper': 'SCRIPTED SCRAPER',
+    };
+    document.getElementById('selectedScenarioLabel').textContent = labels[scenario] || scenario;
+    updateCliCommand();
+  }
+
+  function setIntensity(intensity) {
+    currentIntensity = intensity;
+    ['low', 'medium', 'high'].forEach(lvl => {
+      const btn = document.getElementById(`intensity-${lvl}`);
+      if (lvl === intensity) {
+        btn.className = 'py-2 text-xs font-mono rounded border-2 border-primary bg-primary/20 text-white font-bold transition-all';
+      } else {
+        btn.className = 'py-2 text-xs font-mono rounded border border-outline-variant bg-surface-container-lowest hover:border-primary transition-all text-on-surface-variant';
+      }
+    });
+
+    const counts = { low: 25, medium: 40, high: 60 };
+    onRequestCountChange(counts[intensity]);
+  }
+
+  function onRequestCountChange(val) {
+    currentRequestCount = Number(val);
+    document.getElementById('requestCountSlider').value = val;
+    document.getElementById('requestCountDisplay').textContent = `${val} requests`;
+    updateCliCommand();
+  }
+
+  function updateCliCommand() {
+    const cmd = `node scripts/attack-simulator.js --mode=${currentScenario} --demo`;
+    document.getElementById('cliCommandText').textContent = cmd;
+  }
+
+  function copyCliCommand() {
+    const text = document.getElementById('cliCommandText').textContent;
+    navigator.clipboard.writeText(text);
+    showGlobalAlert('Copied CLI command to clipboard!', 'info');
+  }
+
+  // =========================================================================
+  // 4. Simulation Execution Controls (Start, Pause, Resume, Stop, Reset)
+  // =========================================================================
+  async function startSimulation() {
+    dismissAlert();
+    dismissSummary();
+
+    const config = {
+      scenario: currentScenario,
+      intensity: currentIntensity,
+      requestCount: currentRequestCount,
+      targetApiKeyId: activeApiKeyId || undefined,
+    };
+
+    updateButtonStates('running');
+
+    if (socket && socket.connected) {
+      socket.emit('simulation:start', config, (res) => {
+        if (!res || !res.ok) {
+          showGlobalAlert(res?.error || 'Failed to start simulation', 'error');
+          updateButtonStates('idle');
+        }
+      });
+    } else {
+      // Fallback REST call
+      try {
+        const res = await apiFetch('/simulation/start', {
+          method: 'POST',
+          body: JSON.stringify(config),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showGlobalAlert(data.error || 'Failed to start simulation', 'error');
+          updateButtonStates('idle');
+        }
+      } catch (err) {
+        showGlobalAlert(err.message, 'error');
+        updateButtonStates('idle');
+      }
+    }
+  }
+
+  async function pauseSimulation() {
+    if (socket && socket.connected) {
+      socket.emit('simulation:pause', {}, (res) => {
+        if (res && res.ok) updateButtonStates('paused');
+      });
+    } else {
+      await apiFetch('/simulation/pause', { method: 'POST' });
+      updateButtonStates('paused');
+    }
+  }
+
+  async function resumeSimulation() {
+    if (socket && socket.connected) {
+      socket.emit('simulation:resume', {}, (res) => {
+        if (res && res.ok) updateButtonStates('running');
+      });
+    } else {
+      await apiFetch('/simulation/resume', { method: 'POST' });
+      updateButtonStates('running');
+    }
+  }
+
+  async function stopSimulation() {
+    if (socket && socket.connected) {
+      socket.emit('simulation:stop', {}, (res) => {
+        updateButtonStates('stopped');
+      });
+    } else {
+      await apiFetch('/simulation/stop', { method: 'POST' });
+      updateButtonStates('stopped');
+    }
+  }
+
+  async function resetDemoTenant() {
+    if (!confirm('Reset simulation state, decision logs, and reputation cache for this demo environment?')) return;
+    try {
+      const res = await apiFetch('/simulation/demo-reset', { method: 'POST' });
+      if (res.ok) {
+        clearFeeds();
+        resetMetricsUI();
+        updateButtonStates('idle');
+        dismissSummary();
+        showGlobalAlert('Demo environment reset to clean neutral state.', 'info');
+      }
+    } catch (e) {
+      showGlobalAlert('Reset failed: ' + e.message, 'error');
+    }
+  }
+
+  function updateButtonStates(state) {
+    const btnStart = document.getElementById('btnStart');
+    const btnPause = document.getElementById('btnPause');
+    const btnResume = document.getElementById('btnResume');
+    const btnStop = document.getElementById('btnStop');
+
+    if (state === 'running') {
+      btnStart.disabled = true;
+      btnPause.disabled = false;
+      btnResume.disabled = true;
+      btnStop.disabled = false;
+      setEngineStateVisual('RUNNING', 'bg-emerald-400');
+    } else if (state === 'paused') {
+      btnStart.disabled = true;
+      btnPause.disabled = true;
+      btnResume.disabled = false;
+      btnStop.disabled = false;
+      setEngineStateVisual('PAUSED', 'bg-amber-400');
+    } else if (state === 'stopped') {
+      btnStart.disabled = false;
+      btnPause.disabled = true;
+      btnResume.disabled = true;
+      btnStop.disabled = true;
+      setEngineStateVisual('STOPPED', 'bg-red-400');
+    } else if (state === 'completed') {
+      btnStart.disabled = false;
+      btnPause.disabled = true;
+      btnResume.disabled = true;
+      btnStop.disabled = true;
+      setEngineStateVisual('COMPLETED', 'bg-primary');
+    } else {
+      btnStart.disabled = false;
+      btnPause.disabled = true;
+      btnResume.disabled = true;
+      btnStop.disabled = true;
+      setEngineStateVisual('IDLE', 'bg-slate-500');
+    }
+  }
+
+  function setEngineStateVisual(text, dotColor) {
+    document.getElementById('stateText').textContent = `STATUS: ${text}`;
+    const dot = document.getElementById('statePulseDot');
+    dot.className = `w-2.5 h-2.5 rounded-full ${dotColor} ${text === 'RUNNING' ? 'pulse-dot' : ''}`;
+  }
+
+  // =========================================================================
+  // 5. Real-Time Telemetry & Metric Event Handlers
+  // =========================================================================
+  function onStatusUpdate(data) {
+    if (!data) return;
+    const state = data.state || 'idle';
+    updateButtonStates(state);
+
+    if (data.metrics) {
+      onMetricsUpdate(data.metrics);
+    }
+    if (data.summary) {
+      renderSummaryCard(data.summary);
+    }
+  }
+
+  function onMetricsUpdate(m) {
+    if (!m) return;
+    document.getElementById('metricTotalSent').textContent = m.totalSent;
+    document.getElementById('metricRps').textContent = `${m.currentRps.toFixed(1)} req/s`;
+    document.getElementById('metricAllowed').textContent = m.allowedCount;
+    document.getElementById('metricThrottled').textContent = m.throttledCount;
+
+    const rep = m.currentReputation !== undefined ? m.currentReputation.toFixed(1) : '100.0';
+    document.getElementById('metricReputation').textContent = rep;
+
+    const repDelta = Math.round((m.currentReputation - m.baselineReputation) * 10) / 10;
+    const repDeltaEl = document.getElementById('metricRepDelta');
+    if (repDelta < 0) {
+      repDeltaEl.textContent = `${repDelta} pts`;
+      repDeltaEl.className = 'text-[10px] font-mono text-cyber-red mt-0.5';
+    } else {
+      repDeltaEl.textContent = 'Baseline: 100.0';
+      repDeltaEl.className = 'text-[10px] font-mono text-emerald-400 mt-0.5';
+    }
+
+    // Progress
+    const pct = m.progressPercent || 0;
+    document.getElementById('progressBar').style.width = `${pct}%`;
+    document.getElementById('progressPercent').textContent = `${pct}%`;
+    document.getElementById('progressText').textContent = `${m.totalSent} / ${m.targetRequests} requests`;
+
+    // Push into charts
+    pushChartData(m.currentRps, m.currentReputation);
+  }
+
+  function onRequestEvent(event) {
+    if (!event) return;
+    recordedRequests.unshift(event);
+    if (recordedRequests.length > 80) recordedRequests.pop();
+
+    document.getElementById('requestsCount').textContent = recordedRequests.length;
+    renderRequestsFeed();
+  }
+
+  function onDecisionEvent(decision) {
+    if (!decision) return;
+    // Prepend if not already present
+    if (!recordedDecisions.some(d => d.id === decision.id)) {
+      recordedDecisions.unshift(decision);
+      if (recordedDecisions.length > 50) recordedDecisions.pop();
+    }
+    document.getElementById('decisionsCount').textContent = recordedDecisions.length;
+    renderDecisionsFeed();
+  }
+
+  function onSimulationComplete(summary) {
+    updateButtonStates('completed');
+    if (summary) {
+      renderSummaryCard(summary);
+    }
+    fetchDecisionLogs();
+  }
+
+  function onSimulationError(err) {
+    updateButtonStates('idle');
+    showGlobalAlert(err?.error || 'Simulation encountered an error', 'error');
+  }
+
+  // =========================================================================
+  // 6. SVG Real-Time Charts Rendering
+  // =========================================================================
+  function pushChartData(rps, reputation) {
+    rpsHistory.push(rps);
+    if (rpsHistory.length > 30) rpsHistory.shift();
+
+    repHistory.push(reputation);
+    if (repHistory.length > 30) repHistory.shift();
+
+    renderRpsChart();
+    renderRepChart();
+  }
+
+  function renderRpsChart() {
+    const maxVal = Math.max(10, ...rpsHistory);
+    document.getElementById('chartPeakRps').textContent = `Peak: ${Math.max(...rpsHistory).toFixed(1)}/s`;
+
+    const points = rpsHistory.map((val, idx) => {
+      const x = (idx / (rpsHistory.length - 1)) * 300;
+      const y = 100 - (val / maxVal) * 85;
+      return { x, y };
+    });
+
+    const lineD = 'M ' + points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ');
+    const areaD = lineD + ' L 300,100 L 0,100 Z';
+
+    document.getElementById('rpsChartLine').setAttribute('d', lineD);
+    document.getElementById('rpsChartArea').setAttribute('d', areaD);
+  }
+
+  function renderRepChart() {
+    const currentRep = repHistory[repHistory.length - 1] || 100;
+    document.getElementById('chartRepScore').textContent = currentRep.toFixed(1);
+
+    const points = repHistory.map((val, idx) => {
+      const x = (idx / (repHistory.length - 1)) * 300;
+      // map 0-100 to y (90 to 10)
+      const y = 90 - (val / 100) * 80;
+      return { x, y };
+    });
+
+    const lineD = 'M ' + points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ');
+    const areaD = lineD + ' L 300,100 L 0,100 Z';
+
+    document.getElementById('repChartLine').setAttribute('d', lineD);
+    document.getElementById('repChartArea').setAttribute('d', areaD);
+  }
+
+  // =========================================================================
+  // 7. Decision Log & Request Telemetry Feeds
+  // =========================================================================
+  async function fetchDecisionLogs() {
+    try {
+      const res = await apiFetch('/dashboard/tenant/decisions', {}, { skipAuthRedirect: true });
+      if (res.ok) {
+        const { decisions } = await res.json();
+        if (Array.isArray(decisions)) {
+          decisions.forEach(d => {
+            if (!recordedDecisions.some(x => x.id === d.id)) {
+              recordedDecisions.push({
+                id: d.id,
+                endpoint: d.endpoint,
+                decision: d.decision,
+                keyPrefix: d.key_prefix,
+                reputationScore: Number(d.reputation_score_at_time || 50),
+                reasonFeatures: d.reason_features,
+                createdAt: d.created_at,
+              });
+            }
+          });
+          document.getElementById('decisionsCount').textContent = recordedDecisions.length;
+          renderDecisionsFeed();
+        }
+      }
+    } catch {}
+  }
+
+  function renderDecisionsFeed() {
+    const emptyState = document.getElementById('decisionsEmptyState');
+    const list = document.getElementById('decisionsFeedList');
+
+    if (recordedDecisions.length === 0) {
+      emptyState.classList.remove('hidden');
+      list.innerHTML = '';
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    list.innerHTML = recordedDecisions.map((d, idx) => {
+      const isThrottle = d.decision === 'throttle';
+      const badgeClass = isThrottle
+        ? 'bg-cyber-amber/20 text-cyber-amber border-cyber-amber/40'
+        : 'bg-cyber-green/20 text-cyber-green border-cyber-green/40';
+
+      const rawFeatures = d.reasonFeatures;
+      const triggers = (rawFeatures && Array.isArray(rawFeatures.anomaly)) ? rawFeatures.anomaly : [];
+
+      const triggersHtml = triggers.length > 0 ? triggers.map(t => `
+        <div class="flex items-center justify-between text-[11px] bg-surface-container/60 p-1.5 rounded border border-outline-variant/30">
+          <span class="text-primary font-bold">${t.feature}: ${Number(t.value).toFixed(2)}</span>
+          <span class="text-on-surface-variant">vs baseline ${Number(t.baseline).toFixed(2)}</span>
+          <span class="text-tertiary font-bold">z-score: ${Number(t.zScore).toFixed(2)}</span>
+        </div>
+      `).join('') : '<p class="text-[10px] text-on-surface-variant">Adaptive threshold policy decision</p>';
+
+      return `
+        <div class="p-3 bg-surface-container-lowest border border-outline-variant rounded-lg space-y-2">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${badgeClass}">
+                ${d.decision}
+              </span>
+              <span class="font-bold text-white">${d.endpoint}</span>
+            </div>
+            <span class="text-on-surface-variant text-[10px]">${new Date(d.createdAt).toLocaleTimeString()}</span>
+          </div>
+          <div class="flex items-center gap-4 text-[11px] text-on-surface-variant">
+            <span>Key: <code class="text-on-surface">${d.keyPrefix || 'ak_demo'}••••</code></span>
+            <span>Reputation: <strong class="text-tertiary">${d.reputationScore.toFixed(1)}</strong></span>
+          </div>
+          <!-- Anomaly triggers drill-down -->
+          <div class="space-y-1 pt-1">
+            ${triggersHtml}
+          </div>
+          <!-- Expandable Raw Features -->
+          <details class="text-[10px] text-on-surface-variant">
+            <summary class="cursor-pointer hover:text-primary transition-colors">Show raw reason_features</summary>
+            <pre class="mt-1 p-2 bg-surface-container/80 rounded border border-outline-variant/40 overflow-x-auto text-[10px] font-mono text-[#bcc2ff]">${JSON.stringify(rawFeatures || {}, null, 2)}</pre>
+          </details>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderRequestsFeed() {
+    const emptyState = document.getElementById('requestsEmptyState');
+    const list = document.getElementById('requestsFeedList');
+
+    if (recordedRequests.length === 0) {
+      emptyState.classList.remove('hidden');
+      list.innerHTML = '';
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    list.innerHTML = recordedRequests.map((r) => {
+      let statusColor = 'text-cyber-green';
+      if (r.statusCode === 429) statusColor = 'text-cyber-amber font-bold';
+      else if (r.statusCode >= 400) statusColor = 'text-cyber-red font-bold';
+
+      return `
+        <div class="flex items-center justify-between p-2 bg-surface-container-lowest border border-outline-variant/60 rounded text-[11px]">
+          <div class="flex items-center gap-2.5">
+            <span class="text-on-surface-variant text-[10px]">#${r.index}</span>
+            <span class="font-bold ${statusColor}">HTTP ${r.statusCode}</span>
+            <span class="text-white truncate max-w-[200px]">${r.endpoint}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-on-surface-variant">${r.latencyMs}ms</span>
+            <span class="text-tertiary">Rep: ${r.reputationScore}</span>
+            <span class="text-[10px] uppercase font-bold ${r.decision === 'throttle' ? 'text-cyber-amber' : 'text-cyber-green'}">[${r.decision}]</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function switchFeedTab(tab) {
+    const tabDec = document.getElementById('tabBtnDecisions');
+    const tabReq = document.getElementById('tabBtnRequests');
+    const contDec = document.getElementById('decisionsFeedContainer');
+    const contReq = document.getElementById('requestsFeedContainer');
+
+    if (tab === 'decisions') {
+      tabDec.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-primary text-white flex items-center gap-1.5';
+      tabReq.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-on-surface-variant hover:text-white hover:bg-surface-container flex items-center gap-1.5';
+      contDec.classList.remove('hidden');
+      contReq.classList.add('hidden');
+    } else {
+      tabReq.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-primary text-white flex items-center gap-1.5';
+      tabDec.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-on-surface-variant hover:text-white hover:bg-surface-container flex items-center gap-1.5';
+      contReq.classList.remove('hidden');
+      contDec.classList.add('hidden');
+    }
+  }
+
+  function clearFeeds() {
+    recordedDecisions.length = 0;
+    recordedRequests.length = 0;
+    document.getElementById('decisionsCount').textContent = '0';
+    document.getElementById('requestsCount').textContent = '0';
+    renderDecisionsFeed();
+    renderRequestsFeed();
+  }
+
+  function resetMetricsUI() {
+    document.getElementById('metricTotalSent').textContent = '0';
+    document.getElementById('metricRps').textContent = '0.0 req/s';
+    document.getElementById('metricAllowed').textContent = '0';
+    document.getElementById('metricThrottled').textContent = '0';
+    document.getElementById('metricReputation').textContent = '100.0';
+    document.getElementById('metricRepDelta').textContent = 'Baseline: 100.0';
+    document.getElementById('metricRepDelta').className = 'text-[10px] font-mono text-emerald-400 mt-0.5';
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('progressPercent').textContent = '0%';
+    document.getElementById('progressText').textContent = '0 / 40 requests';
+
+    rpsHistory.fill(0);
+    repHistory.fill(100);
+    renderRpsChart();
+    renderRepChart();
+  }
+
+  // =========================================================================
+  // 8. Session Summary Card
+  // =========================================================================
+  function renderSummaryCard(summary) {
+    if (!summary) return;
+    const card = document.getElementById('summaryCard');
+    card.classList.remove('hidden');
+
+    const scenarioTitles = {
+      'burst-flood': 'Volumetric Burst Flood Spikes',
+      'credential-stuffing': 'Credential Stuffing Error-Rate Drip',
+      'scripted-scraper': 'Scripted Scraper Bot Periodicity',
+    };
+    document.getElementById('summaryScenarioName').textContent = `Scenario: ${scenarioTitles[summary.scenario] || summary.scenario}`;
+    document.getElementById('sumMitigationRate').textContent = `${summary.detectionRate}%`;
+    document.getElementById('sumTotalCounts').textContent = `${summary.throttledRequests + summary.blockedRequests} of ${summary.totalRequests} mitigated`;
+
+    document.getElementById('sumRepScore').textContent = `${summary.startingReputation.toFixed(1)} → ${summary.finalReputation.toFixed(1)}`;
+    const repDrop = Math.round((summary.finalReputation - summary.startingReputation) * 10) / 10;
+    document.getElementById('sumRepChange').textContent = repDrop <= 0 ? `${repDrop} pts degraded` : `+${repDrop} pts`;
+
+    document.getElementById('sumDuration').textContent = `${summary.durationSec}s`;
+    document.getElementById('sumPeakRps').textContent = `Peak: ${summary.peakRps.toFixed(1)} req/s`;
+    document.getElementById('sumAnomalies').textContent = summary.anomaliesDetected > 0 ? 'Yes' : 'None';
+
+    const triggerList = document.getElementById('sumTriggerList');
+    if (summary.triggerSummary && summary.triggerSummary.length > 0) {
+      triggerList.innerHTML = summary.triggerSummary.map(t => `<li>${t}</li>`).join('');
+    } else {
+      triggerList.innerHTML = '<li>Behavior remained within baseline tolerances</li>';
+    }
+
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function dismissSummary() {
+    document.getElementById('summaryCard').classList.add('hidden');
+  }
+
+  // =========================================================================
+  // 9. Alert Banners
+  // =========================================================================
+  function showGlobalAlert(msg, type = 'error') {
+    const alert = document.getElementById('globalAlert');
+    const text = document.getElementById('globalAlertMsg');
+    text.textContent = msg;
+
+    if (type === 'error') {
+      alert.className = 'bg-error-container/40 border border-error/50 p-3 rounded-lg text-xs text-error flex items-center justify-between';
+    } else {
+      alert.className = 'bg-primary/20 border border-primary/40 p-3 rounded-lg text-xs text-primary-container flex items-center justify-between';
+    }
+    alert.classList.remove('hidden');
+  }
+
+  function dismissAlert() {
+    document.getElementById('globalAlert').classList.add('hidden');
+  }
+
+  // Launch on page load
+  window.addEventListener('DOMContentLoaded', initDashboard);
 </script>
 </body>
 </html>

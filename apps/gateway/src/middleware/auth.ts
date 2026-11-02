@@ -14,8 +14,8 @@ export function getJwtSecret(): string {
   return developmentJwtSecret;
 }
 
-export function issueTenantToken(tenantId: string, name?: string): string {
-  return jwt.sign({ tenantId, name }, getJwtSecret(), { expiresIn: '1h' });
+export function issueTenantToken(tenantId: string, name?: string, isDemoUser?: boolean): string {
+  return jwt.sign({ tenantId, name, isDemoUser: Boolean(isDemoUser) }, getJwtSecret(), { expiresIn: '2h' });
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
@@ -34,6 +34,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       return;
     }
     req.tenantId = (payload as JwtPayload).tenantId as string;
+    req.isDemoUser = Boolean((payload as JwtPayload).isDemoUser);
     next();
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
@@ -44,6 +45,11 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 
 export function requireOperator(req: Request, res: Response, next: NextFunction): void {
   requireAuth(req, res, () => {
+    if (req.isDemoUser) {
+      res.status(403).json({ error: 'Operator authorization is forbidden for guest demo users' });
+      return;
+    }
+
     const tenantId = req.tenantId;
     if (!tenantId) {
       res.status(401).json({ error: 'Invalid authentication token' });

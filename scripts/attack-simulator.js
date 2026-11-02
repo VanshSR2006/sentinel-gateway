@@ -41,6 +41,7 @@ const http = require('http');
 const TARGET_URL = process.env.TARGET_URL || 'http://localhost:3000';
 const EMAIL = process.env.EMAIL || 'sim-tenant@example.com';
 const PASSWORD = process.env.PASSWORD || 'password123';
+const isDemoMode = process.argv.includes('--demo') || process.argv.includes('--guest') || Boolean(process.env.DEMO_MODE);
 
 // Parse Mode
 function getMode() {
@@ -121,8 +122,27 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Step 1: Authenticate (Login or Signup)
+// Step 1: Authenticate (Login or Signup, or Guest Demo)
 async function authenticate() {
+  if (isDemoMode) {
+    console.log(`\n[Auth] Initializing isolated recruiter demo session via POST /simulation/demo-session...`);
+    try {
+      const res = await httpRequest(`${TARGET_URL}/simulation/demo-session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (res.statusCode !== 200 || !res.data || !res.data.token) {
+        throw new Error(`Demo session initialization failed (${res.statusCode}): ${JSON.stringify(res.data)}`);
+      }
+      console.log(`[Auth] Demo session created successfully. Scoped demo token obtained.`);
+      return { token: res.data.token, apiKeyId: res.data.apiKeyId };
+    } catch (err) {
+      console.error(`[Demo Auth Error] ${err.message}`);
+      console.error(`Make sure the gateway server is running on ${TARGET_URL}!`);
+      process.exit(1);
+    }
+  }
+
   console.log(`\n[Auth] Authenticating as ${EMAIL}...`);
   try {
     let res = await httpRequest(`${TARGET_URL}/auth/login`, {
@@ -144,9 +164,10 @@ async function authenticate() {
 
     const token = res.data.token;
     console.log(`[Auth] Authenticated successfully. JWT token obtained.`);
-    return token;
+    return { token, apiKeyId: null };
   } catch (err) {
     console.error(`[Auth Error] ${err.message}`);
+    console.error(`Tip: You can also run with --demo to use an instant guest demo session!`);
     console.error(`Make sure the gateway server is running on ${TARGET_URL}!`);
     process.exit(1);
   }
@@ -197,7 +218,9 @@ async function runSimulator() {
   console.log(`  Target Server: ${TARGET_URL}`);
   console.log(`====================================================================`);
 
-  const token = await authenticate();
+  const authData = await authenticate();
+  const token = authData.token;
+  const initialKeyId = authData.apiKeyId;
 
   console.log(`\n====================================================================`);
   console.log(`  STARTING ATTACK SIMULATION: ${mode}`);
@@ -205,11 +228,11 @@ async function runSimulator() {
 
   let apiKeyId;
   if (mode === 'burst-flood') {
-    apiKeyId = await runBurstFlood(token);
+    apiKeyId = await runBurstFlood(token, initialKeyId);
   } else if (mode === 'credential-stuffing') {
-    apiKeyId = await runCredentialStuffing(token);
+    apiKeyId = await runCredentialStuffing(token, initialKeyId);
   } else if (mode === 'scripted-scraper') {
-    apiKeyId = await runScriptedScraper(token);
+    apiKeyId = await runScriptedScraper(token, initialKeyId);
   }
 
   // Verify decision log recorded the attack
@@ -219,8 +242,8 @@ async function runSimulator() {
 // ----------------------------------------------------------------------------
 // Mode 1: Volumetric Burst Flood
 // ----------------------------------------------------------------------------
-async function runBurstFlood(token) {
-  const apiKeyId = await createApiKey(token, 'Attack Simulator Burst Run');
+async function runBurstFlood(token, existingKeyId = null) {
+  const apiKeyId = existingKeyId || await createApiKey(token, 'Attack Simulator Burst Run');
   const runId = `burst-${Date.now()}`;
   console.log(`Phase 1: Establishing baseline (5 spaced requests)...`);
 
@@ -276,8 +299,8 @@ async function runBurstFlood(token) {
 // ----------------------------------------------------------------------------
 // Mode 2: Credential Stuffing Drip (High Error Rate)
 // ----------------------------------------------------------------------------
-async function runCredentialStuffing(token) {
-  const apiKeyId = await createApiKey(token, 'Attack Simulator Credential Stuffing Run');
+async function runCredentialStuffing(token, existingKeyId = null) {
+  const apiKeyId = existingKeyId || await createApiKey(token, 'Attack Simulator Credential Stuffing Run');
   const runId = `credstuff-${Date.now()}`;
   console.log(`Phase 1: Establishing clean baseline (5 normal requests)...`);
 
@@ -312,8 +335,8 @@ async function runCredentialStuffing(token) {
 // ----------------------------------------------------------------------------
 // Mode 3: Scripted Scraper Bot (Fixed Timing Variance)
 // ----------------------------------------------------------------------------
-async function runScriptedScraper(token) {
-  const apiKeyId = await createApiKey(token, 'Attack Simulator Scripted Scraper Run');
+async function runScriptedScraper(token, existingKeyId = null) {
+  const apiKeyId = existingKeyId || await createApiKey(token, 'Attack Simulator Scripted Scraper Run');
   const runId = `scraper-${Date.now()}`;
   console.log(`Sending 20 requests at EXACT 100ms intervals (simulating automated scraper bot)...`);
 

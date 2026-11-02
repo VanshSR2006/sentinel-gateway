@@ -19,8 +19,10 @@
   document.head.appendChild(style);
 })();
 
-// Update this to your deployed backend URL before deploying to Vercel.
-const API_BASE = 'https://sentinel-gateway-wuli.onrender.com';
+// Dynamic backend URL: points to local origin when running locally, or deployed backend on Render.
+const API_BASE = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+  ? (window.location.port ? `${window.location.protocol}//${window.location.hostname}:${window.location.port}` : 'http://localhost:3000')
+  : 'https://sentinel-gateway-wuli.onrender.com';
 
 // ─── KEY BOUNDARY ────────────────────────────────────────────────────────────
 // This file is served to and executed in the browser.

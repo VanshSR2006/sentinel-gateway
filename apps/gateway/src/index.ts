@@ -1,7 +1,10 @@
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import jwt from 'jsonwebtoken';
+import { Server as SocketIOServer } from 'socket.io';
 import {
   getLimiter,
   NaiveTokenBucketRateLimiter,
@@ -12,6 +15,9 @@ import { pool } from './config/db';
 import { redis } from './config/redis';
 import { authRouter, tenantRouter } from './routes/tenant';
 import { operatorRouter } from './routes/operator';
+import { simulationRouter } from './routes/simulation';
+import { simulationEngine } from './services/simulationEngine';
+import { getJwtSecret } from './middleware/auth';
 import { resolveStrategy } from './services/resolveStrategy';
 
 dotenv.config();
@@ -122,6 +128,7 @@ app.use(express.json());
 app.use('/auth', authRouter);
 app.use(tenantRouter);
 app.use(operatorRouter);
+app.use(simulationRouter);
 
 const frontendDirectory = path.resolve(__dirname, '../../frontend');
 // Serve the marketing landing page at the site root before static middleware,
@@ -323,10 +330,110 @@ app.get('/demo/limited/:runId', async (req, res) => {
   }
 });
 
-export { app };
+const server = http.createServer(app);
+
+const io = new SocketIOServer(server, {
+  cors: corsOptions,
+  path: '/socket.io',
+});
+
+// Socket.io authentication and room attachment
+io.use((socket, next) => {
+  const token = (socket.handshake.auth?.token || socket.handshake.query?.token) as string | undefined;
+  if (!token || typeof token !== 'string') {
+    return next(new Error('Authentication token required'));
+  }
+  try {
+    const payload = jwt.verify(token, getJwtSecret()) as { tenantId?: string; name?: string; isDemoUser?: boolean };
+    if (!payload || !payload.tenantId) {
+      return next(new Error('Invalid token'));
+    }
+    socket.data.tenantId = payload.tenantId;
+    socket.data.name = payload.name;
+    socket.data.isDemoUser = Boolean(payload.isDemoUser);
+    next();
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    next(new Error(`Authentication failed: ${message}`));
+  }
+});
+
+server.on('listening', () => {
+  const addr = server.address();
+  if (addr && typeof addr === 'object' && addr.port) {
+    simulationEngine.setPort(addr.port);
+  }
+});
+
+io.on('connection', (socket) => {
+  const tenantId = socket.data.tenantId as string;
+  socket.join(`tenant:${tenantId}`);
+
+  // Send initial status on connect
+  const status = simulationEngine.getStatus(tenantId);
+  socket.emit('simulation:status', { tenantId, ...status });
+
+  socket.on('simulation:start', async (config, cb) => {
+    try {
+      const res = await simulationEngine.start(tenantId, config || { scenario: 'burst-flood' });
+      if (typeof cb === 'function') cb({ ok: true, ...res });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (typeof cb === 'function') cb({ ok: false, error: msg });
+    }
+  });
+
+  socket.on('simulation:pause', (_data, cb) => {
+    const ok = simulationEngine.pause(tenantId);
+    if (typeof cb === 'function') cb({ ok });
+  });
+
+  socket.on('simulation:resume', (_data, cb) => {
+    const ok = simulationEngine.resume(tenantId);
+    if (typeof cb === 'function') cb({ ok });
+  });
+
+  socket.on('simulation:stop', (_data, cb) => {
+    const ok = simulationEngine.stop(tenantId);
+    if (typeof cb === 'function') cb({ ok });
+  });
+
+  socket.on('simulation:reset', (_data, cb) => {
+    const ok = simulationEngine.reset(tenantId);
+    if (typeof cb === 'function') cb({ ok });
+  });
+});
+
+// Forward simulation engine events to tenant rooms
+simulationEngine.on('status', (data: { tenantId: string }) => {
+  io.to(`tenant:${data.tenantId}`).emit('simulation:status', data);
+});
+
+simulationEngine.on('request', (data: { tenantId: string; event: unknown }) => {
+  io.to(`tenant:${data.tenantId}`).emit('simulation:request', data.event);
+});
+
+simulationEngine.on('metrics', (data: { tenantId: string; metrics: unknown }) => {
+  io.to(`tenant:${data.tenantId}`).emit('simulation:metrics', data.metrics);
+});
+
+simulationEngine.on('decision', (data: { tenantId: string; decision: unknown }) => {
+  io.to(`tenant:${data.tenantId}`).emit('simulation:decision', data.decision);
+});
+
+simulationEngine.on('complete', (data: { tenantId: string; summary: unknown }) => {
+  io.to(`tenant:${data.tenantId}`).emit('simulation:complete', data.summary);
+});
+
+simulationEngine.on('error', (data: { tenantId: string; message: string }) => {
+  io.to(`tenant:${data.tenantId}`).emit('simulation:error', { error: data.message });
+});
+
+export { app, server, io };
 
 if (require.main === module) {
-  app.listen(port, () => {
+  simulationEngine.setPort(Number(port));
+  server.listen(port, () => {
     console.log(`Gateway service starting on port ${port}`);
     console.log(`Healthcheck endpoint available at http://localhost:${port}/health`);
     console.log(`Rate limiter mode: ${rateLimiterMode}; instance: ${instanceId}`);

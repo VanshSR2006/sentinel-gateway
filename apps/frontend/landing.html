@@ -223,8 +223,8 @@
         <span class="font-headline-md text-headline-md font-extrabold text-on-surface tracking-tight group-hover:text-primary transition-colors">Sentinel Gateway</span>
       </div>
 
-      <!-- MAIN HEADER TABS: Product | Why Sentinel Gateway? | Get Started -->
-      <nav class="hidden md:flex items-center gap-8 ml-6">
+      <!-- MAIN HEADER TABS: Product | Why Sentinel Gateway? | Get Started | Live Demo -->
+      <nav class="hidden md:flex items-center gap-6 ml-6">
         <button id="nav-product-tab" onclick="switchTab('product')" class="nav-tab font-title-sm text-title-sm text-on-surface-variant hover:text-white transition-colors active">
           Product
         </button>
@@ -234,11 +234,17 @@
         <button id="nav-get-started-tab" onclick="switchTab('get-started')" class="get-started-tab-btn px-4 py-1.5 rounded-lg font-title-sm text-title-sm text-white flex items-center gap-2">
           <span class="material-symbols-outlined text-sm text-primary">rocket_launch</span> Get Started
         </button>
+        <a href="attack.html" class="px-3 py-1.5 rounded-lg bg-primary/20 border border-primary/40 text-primary-container hover:bg-primary/30 transition-all font-title-sm text-xs font-bold flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm">bug_report</span> Live Security Demo
+        </a>
       </nav>
     </div>
 
     <!-- TECHNICAL SYSTEM BADGE -->
     <div class="flex items-center gap-4">
+      <a href="attack.html" class="sm:hidden px-2.5 py-1 rounded bg-primary/20 border border-primary/40 text-primary-container text-xs font-bold flex items-center gap-1">
+        <span class="material-symbols-outlined text-xs">bug_report</span> Demo
+      </a>
       <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 bg-surface-container-lowest border border-outline-variant/60 rounded-full">
         <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
         <span class="font-label-caps text-[10px] tracking-wider text-on-surface-variant font-bold uppercase">ATOMIC REDIS LUA • RACE-FREE</span>
@@ -291,9 +297,12 @@
           </div>
 
           <!-- ACTIONS -->
-          <div class="mt-4 flex gap-4 items-center">
-            <button onclick="switchTab('get-started')" class="get-started-tab-btn px-8 py-3 rounded-xl text-white font-title-sm text-base flex items-center gap-3">
-              <span class="material-symbols-outlined">rocket_launch</span> Get Started Now
+          <div class="mt-4 flex flex-wrap gap-4 items-center">
+            <a href="attack.html" class="get-started-tab-btn px-6 py-3 rounded-xl text-white font-title-sm text-base flex items-center gap-2.5 shadow-[0_0_25px_rgba(91,110,245,0.45)]">
+              <span class="material-symbols-outlined text-primary text-xl">bug_report</span> Try Interactive Demo
+            </a>
+            <button onclick="switchTab('get-started')" class="px-6 py-3 bg-surface-container border border-outline-variant/60 rounded-xl text-on-surface font-title-sm hover:bg-surface-container-highest transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">rocket_launch</span> Get Started
             </button>
             <button onclick="switchTab('why-gateway')" class="px-6 py-3 border border-outline-variant/60 rounded-xl text-on-surface font-title-sm hover:bg-surface-container-highest transition-colors">
               Why Sentinel Gateway?
@@ -551,6 +560,20 @@ app.get(<span class="text-primary-tint">'/v1/resource'</span>, (req, res) => {
     <div id="view-get-started" class="hidden transition-opacity duration-300">
       <section class="max-w-container-max mx-auto px-margin-page py-12 relative z-10 flex flex-col items-center justify-center">
         <div class="w-full max-w-md glass-card rounded-2xl p-8 border border-outline-variant/60 shadow-2xl relative">
+
+          <!-- RECRUITER / GUEST INSTANT DEMO CALLOUT -->
+          <div class="mb-6 p-3.5 bg-primary/15 border border-primary/40 rounded-xl flex items-center justify-between shadow-[0_0_20px_rgba(91,110,245,0.25)]">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-primary text-xl">bug_report</span>
+              <div class="text-left">
+                <p class="text-xs font-bold text-white">Recruiter or evaluator?</p>
+                <p class="text-[11px] text-on-surface-variant">Skip signup & launch live security demo</p>
+              </div>
+            </div>
+            <a href="attack.html" class="px-3 py-1.5 bg-primary hover:bg-primary-container text-white font-title-sm text-xs font-bold rounded-lg transition-all shrink-0">
+              Try Demo
+            </a>
+          </div>
 
           <!-- AUTH TAB SELECTOR -->
           <div class="flex border-b border-outline-variant/60 mb-6">
