@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "build": "npm run build --workspace=@adaptive-api-gateway/anomaly-detection && npm run build --workspace=@adaptive-api-gateway/rate-limiter && npm run build --workspace=@adaptive-api-gateway/reputation && npm run build --workspace=gateway",
     "test": "npm run test --workspaces --if-present",
     "test:concurrency": "node scripts/concurrency-test.js"
   },

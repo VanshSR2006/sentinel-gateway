@@ -131,7 +131,11 @@ async function apiFetch(path, init = {}, { skipAuthRedirect = false } = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
-  const response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: 'include',
+    ...init,
+    headers,
+  });
 
   // Redirect to login on 401 only for protected routes.
   // Auth endpoints (/auth/login, /auth/signup) legitimately return 401 for

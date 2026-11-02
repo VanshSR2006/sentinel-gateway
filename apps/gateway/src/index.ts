@@ -26,32 +26,78 @@ const naiveDemoLimiter = new NaiveTokenBucketRateLimiter(redis);
 const reputationScorer = new ReputationScorer(redis);
 const anomalyDetector = new EwmaAnomalyDetector(redis);
 
-// Build an allowlist from FRONTEND_URL (single) or FRONTEND_URLS (comma-separated).
-// Falls back to allowing all origins in local dev (no env var set).
-const rawFrontendUrls = process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '';
-const allowedOrigins: Set<string> = new Set(
-  rawFrontendUrls
-    .split(',')
-    .map((u) => u.trim())
-    .filter(Boolean),
-);
+// Always explicitly allow the exact Vercel frontend origin
+const defaultAllowedOrigins = [
+  'https://sentinel-gateway.vercel.app',
+];
 
-const corsOptions: cors.CorsOptions = {
-  origin: allowedOrigins.size === 0
-    // No env var → local dev: allow everything
-    ? true
-    : (requestOrigin, callback) => {
-        // Allow non-browser requests (e.g. curl, Postman) where origin is undefined
-        if (!requestOrigin) return callback(null, true);
-        if (allowedOrigins.has(requestOrigin)) return callback(null, true);
-        callback(new Error(`CORS: origin '${requestOrigin}' not allowed`));
-      },
+// Helper to normalize origins: trim whitespace, strip surrounding quotes, and remove trailing slashes.
+export function normalizeOrigin(url: string): string {
+  return url.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+}
+
+// Build an allowlist from FRONTEND_URL (single) or FRONTEND_URLS (comma-separated).
+const rawFrontendUrls = process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '';
+const configuredOrigins = rawFrontendUrls
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const devOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173',
+];
+
+export const allowedOrigins: Set<string> = new Set([
+  ...defaultAllowedOrigins.map(normalizeOrigin),
+  ...configuredOrigins,
+  ...devOrigins,
+]);
+
+export const corsOptions: cors.CorsOptions = {
+  origin: (requestOrigin, callback) => {
+    // Allow non-browser requests (e.g. curl, Postman, health checks) where origin is undefined
+    if (!requestOrigin) {
+      return callback(null, true);
+    }
+    const normalized = normalizeOrigin(requestOrigin);
+    if (allowedOrigins.has(normalized)) {
+      return callback(null, true);
+    }
+    // Deny origin safely without throwing an Error to prevent Express 500 error responses
+    callback(null, false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Api-Key', 'x-api-key'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Api-Key',
+    'x-api-key',
+    'Accept',
+    'Origin',
+    'X-Requested-With',
+  ],
+  exposedHeaders: [
+    'X-RateLimit-Limit',
+    'X-Effective-Limit',
+    'X-Reputation-Score',
+    'X-Reputation-Error-Rate',
+    'X-Reputation-Timing-Variance',
+    'X-Reputation-Sequence-Score',
+    'X-RateLimit-Remaining',
+    'X-Gateway-Instance',
+    'Retry-After',
+  ],
+  maxAge: 86400,
+  optionsSuccessStatus: 204,
 };
+
+// Ensure CORS middleware runs before all API routes
 app.use(cors(corsOptions));
-// Explicitly handle OPTIONS preflight so all routes respond 204 immediately.
+// Handle OPTIONS preflight requests for all routes
 app.options('*', cors(corsOptions));
 app.use(express.json());
 app.use('/auth', authRouter);
