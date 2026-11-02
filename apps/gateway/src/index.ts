@@ -26,14 +26,20 @@ const naiveDemoLimiter = new NaiveTokenBucketRateLimiter(redis);
 const reputationScorer = new ReputationScorer(redis);
 const anomalyDetector = new EwmaAnomalyDetector(redis);
 
-// Always explicitly allow the exact Vercel frontend origin
+// Always explicitly allow the production Vercel frontend origins (both with and without hyphen)
 const defaultAllowedOrigins = [
+  'https://sentinelgateway.vercel.app',
   'https://sentinel-gateway.vercel.app',
 ];
 
 // Helper to normalize origins: trim whitespace, strip surrounding quotes, and remove trailing slashes.
 export function normalizeOrigin(url: string): string {
   return url.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+}
+
+// Pattern matching for Sentinel Gateway Vercel production and preview deployment URLs
+export function isAllowedVercelOrigin(origin: string): boolean {
+  return /^https:\/\/(sentinel-?gateway)(-[a-z0-9-]+)?\.vercel\.app$/.test(origin);
 }
 
 // Build an allowlist from FRONTEND_URL (single) or FRONTEND_URLS (comma-separated).
@@ -63,7 +69,7 @@ export const corsOptions: cors.CorsOptions = {
       return callback(null, true);
     }
     const normalized = normalizeOrigin(requestOrigin);
-    if (allowedOrigins.has(normalized)) {
+    if (allowedOrigins.has(normalized) || isAllowedVercelOrigin(normalized)) {
       return callback(null, true);
     }
     // Deny origin safely without throwing an Error to prevent Express 500 error responses
@@ -94,6 +100,19 @@ export const corsOptions: cors.CorsOptions = {
   maxAge: 86400,
   optionsSuccessStatus: 204,
 };
+
+// Request logger middleware: makes every request and preflight visible in Render live logs
+app.use((req, res, next) => {
+  const start = Date.now();
+  const origin = req.headers.origin || 'no-origin';
+  res.on('finish', () => {
+    console.log(
+      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl || req.url} ` +
+      `status=${res.statusCode} origin=${origin} (${Date.now() - start}ms)`
+    );
+  });
+  next();
+});
 
 // Ensure CORS middleware runs before all API routes
 app.use(cors(corsOptions));

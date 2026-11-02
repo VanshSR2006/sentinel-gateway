@@ -9,7 +9,7 @@ jest.mock('../src/config/redis', () => ({
   redis: {},
 }));
 
-import { app, normalizeOrigin, allowedOrigins } from '../src/index';
+import { app, normalizeOrigin, allowedOrigins, isAllowedVercelOrigin } from '../src/index';
 
 interface HttpResponse {
   statusCode: number;
@@ -103,14 +103,46 @@ describe('CORS configuration and preflight handling', () => {
     });
   });
 
-  describe('Allowed origins set', () => {
-    it('contains the exact production Vercel origin', () => {
+  describe('Allowed origins set and Vercel pattern matching', () => {
+    it('contains both sentinelgateway.vercel.app and sentinel-gateway.vercel.app', () => {
+      expect(allowedOrigins.has('https://sentinelgateway.vercel.app')).toBe(true);
       expect(allowedOrigins.has('https://sentinel-gateway.vercel.app')).toBe(true);
+    });
+
+    it('validates Vercel pattern matching for preview domains', () => {
+      expect(isAllowedVercelOrigin('https://sentinelgateway.vercel.app')).toBe(true);
+      expect(isAllowedVercelOrigin('https://sentinel-gateway.vercel.app')).toBe(true);
+      expect(isAllowedVercelOrigin('https://sentinelgateway-preview-12.vercel.app')).toBe(true);
+      expect(isAllowedVercelOrigin('https://sentinel-gateway-git-main.vercel.app')).toBe(true);
+      expect(isAllowedVercelOrigin('https://evil-sentinelgateway.com')).toBe(false);
+      expect(isAllowedVercelOrigin('https://otherapp.vercel.app')).toBe(false);
     });
   });
 
   describe('OPTIONS preflight handling', () => {
-    it('correctly handles OPTIONS preflight for /auth/signup from Vercel origin', async () => {
+    it('correctly handles OPTIONS preflight for /auth/signup from sentinelgateway.vercel.app (no hyphen)', async () => {
+      const res = await sendRequest(
+        port,
+        'OPTIONS',
+        '/auth/signup',
+        {
+          Origin: 'https://sentinelgateway.vercel.app',
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers': 'Content-Type,Authorization',
+        },
+      );
+
+      expect(res.statusCode).toBe(204);
+      expect(res.headers['access-control-allow-origin']).toBe(
+        'https://sentinelgateway.vercel.app',
+      );
+      expect(res.headers['access-control-allow-credentials']).toBe('true');
+      expect(res.headers['access-control-allow-methods']).toContain('POST');
+      expect(res.headers['access-control-allow-headers']).toContain('Content-Type');
+      expect(res.headers['access-control-max-age']).toBe('86400');
+    });
+
+    it('correctly handles OPTIONS preflight for /auth/signup from sentinel-gateway.vercel.app (with hyphen)', async () => {
       const res = await sendRequest(
         port,
         'OPTIONS',
@@ -132,13 +164,13 @@ describe('CORS configuration and preflight handling', () => {
       expect(res.headers['access-control-max-age']).toBe('86400');
     });
 
-    it('correctly handles OPTIONS preflight for /auth/login from Vercel origin', async () => {
+    it('correctly handles OPTIONS preflight for /auth/login from sentinelgateway.vercel.app', async () => {
       const res = await sendRequest(
         port,
         'OPTIONS',
         '/auth/login',
         {
-          Origin: 'https://sentinel-gateway.vercel.app',
+          Origin: 'https://sentinelgateway.vercel.app',
           'Access-Control-Request-Method': 'POST',
           'Access-Control-Request-Headers': 'Content-Type',
         },
@@ -146,7 +178,7 @@ describe('CORS configuration and preflight handling', () => {
 
       expect(res.statusCode).toBe(204);
       expect(res.headers['access-control-allow-origin']).toBe(
-        'https://sentinel-gateway.vercel.app',
+        'https://sentinelgateway.vercel.app',
       );
       expect(res.headers['access-control-allow-credentials']).toBe('true');
     });
